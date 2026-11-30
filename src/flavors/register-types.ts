@@ -77,12 +77,16 @@ import "./calconnect/index.js";
 // runtime registration.
 import "./ccsds/model.js";
 import "./doi/index.js";
-import "./easc/index.js";
-import "./ecma/index.js";
+// easc / ecma / gb / iana / ietf / ogc (pubid/pubid-grammar#158, wave 5
+// batch 3): the same move — the classes live on <flavor>/model.js now
+// that the index carries the substrate's node-only runtime
+// registration.
+import "./easc/model.js";
+import "./ecma/model.js";
 import "./etsi/model.js";
-import "./gb/index.js";
-import "./iana/index.js";
-import "./ietf/index.js";
+import "./gb/model.js";
+import "./iana/model.js";
+import "./ietf/model.js";
 import "./iho/index.js";
 import "./isbn/index.js";
 // eu / jcgm / oasis / sae / xsf (pubid/pubid-grammar#158, wave 5
@@ -95,12 +99,12 @@ import "./jcgm/model.js";
 // jis/model.js now that the index carries the substrate's node-only
 // runtime registration.
 import "./jis/model.js";
-import "./ogc/index.js";
 import "./oasis/model.js";
 // omg / tgpp / w3c (pubid/pubid-grammar#158, wave 5 batch 1): the same
 // move — the classes live on <flavor>/model.js now that the index
 // carries the substrate's node-only runtime registration.
 import "./omg/model.js";
+import "./ogc/model.js";
 import "./plateau/index.js";
 import "./sae/model.js";
 import "./tgpp/model.js";

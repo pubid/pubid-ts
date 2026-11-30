@@ -1,96 +1,27 @@
-import { Grammar, P, match, str } from "../../grammar/engine.js";
-import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
-import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
-import { BaseIdentifier, registerType } from "../../model/identifier.js";
-import type { IdentifierStatic } from "../../model/identifier.js";
-import { extendAttributes, keyValue } from "../../model/attribute.js";
-import { BaseUrnGenerator } from "../../model/urn-generator.js";
-import { BaseBuilder } from "../../model/builder.js";
+//! The ogc node entry: the parse lane is the GENERATED substrate
+//! (pubid/pubid-grammar#158) driving the wasm artifact runtime — the
+//! baked ogc.json is the only parsing input. The hand entry's
+//! combinator re-transcription retired from this lane (the pure-TS port
+//! rides the worker entry, grammar.worker.ts). The semantic delta lives
+//! in implementation.ts.
 
-/**
- * 1:1 port of lib/pubid/ogc/ on the unified model. "<yy>-<nnn>[<revision>]"
- * with no publisher token in the printed form; strings preserve zero
- * padding; the revision normalizes to lower case. URN:
- * urn:ogc:<year>:<number>[:<revision>] (the Ruby flavor's generator).
- */
+import type { TreeObject } from "../../grammar/engine.js";
+import { PubidRuntime } from "../../parg/runtime.js";
+import type { FlavorImplementation } from "../../conformance/implementation.js";
+import * as substrate from "./generated/substrate.js";
+import { makeOgcGrammarImplementation } from "./implementation.js";
 
-function buildRules(): Record<string, P> {
-  const rules: Record<string, P> = {};
-  const rule = (name: string, build: () => P) => {
-    rules[name] = build();
-  };
-  const space = match("[\\s]").repeat(1, Infinity);
-  const digits = match("[0-9]").repeat(1, Infinity);
-  const revision = match("[A-Za-z0-9]").repeat(1, Infinity).as("revision");
+export * from "./model.js";
 
-  rule("publisher", () => str("OGC").then(space).maybe());
-  rule("identifier", () =>
-    rules["publisher"]!
-      .then(digits.as("year"), str("-"), digits.as("number"))
-      .then(revision.maybe())
-      .then(space.maybe()),
-  );
-  rule("root", () => rules["identifier"]!);
-  return rules;
-}
-
-export const ogcGrammar: Grammar = { rules: buildRules(), root: "root" };
-
-class OgcUrnGenerator extends BaseUrnGenerator<OgcIdentifier> {
-  generate(): string {
-    const parts = ["urn", "ogc", this.identifier.year, this.identifier.number];
-    if (this.identifier.revision !== undefined) parts.push(this.identifier.revision);
-    return parts.join(":");
-  }
-}
-
-export class OgcIdentifier extends BaseIdentifier {
-  static polymorphicName = "pubid:ogc:document";
-  static attributes = extendAttributes(BaseIdentifier, {
-    year: { type: "string" },
-    number: { type: "string" },
-    revision: { type: "string" },
-  });
-  static mappings = keyValue(
-    { wire: "year", to: "year" },
-    { wire: "number", to: "number" },
-    { wire: "revision", to: "revision" },
-  );
-  static urnGenerator = OgcUrnGenerator;
-
-  declare readonly year: string;
-  declare readonly number: string;
-  declare readonly revision: string | undefined;
-
-  render(): string {
-    return `${this.year}-${this.number}${this.revision ?? ""}`;
-  }
-}
-registerType(OgcIdentifier as unknown as IdentifierStatic);
-
-class OgcBuilder extends BaseBuilder {
-  protected defaultIdentifierClass() {
-    return OgcIdentifier as unknown as IdentifierStatic;
-  }
-
-  protected cast(key: string, value: unknown): unknown {
-    if (key === "revision") {
-      const normalized = String(value).trim().toLowerCase();
-      return normalized === "" ? null : { revision: normalized };
-    }
-    return value;
-  }
-}
+// The generated substrate drives the wasm artifact runtime — registered
+// once at module init. Node-only (the runtime walks to the artifacts
+// through node:fs).
+substrate.registerRuntime(() =>
+  PubidRuntime.load(substrate.FLAVOR, substrate.ENTRY),
+);
 
 export function ogcGrammarImplementation(): FlavorImplementation {
-  const builder = new OgcBuilder();
-  return {
-    parse(input: string): Identifier {
-      const tree = parseGrammar(ogcGrammar, input);
-      if (typeof tree !== "object" || tree === null || Array.isArray(tree)) {
-        throw new ParseFailed("OGC: unexpected parse tree", 0);
-      }
-      return builder.build(tree as Record<string, unknown>) as unknown as Identifier;
-    },
-  };
+  return makeOgcGrammarImplementation(
+    (body) => substrate.boundToWire(substrate.parseBound(body)) as TreeObject,
+  );
 }

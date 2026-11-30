@@ -22,7 +22,9 @@
 //! The wave-2 substrate flavors (pubid/pubid-grammar#158) — api,
 //! ashrae, asme, astm, cie, csa, gost, iala, like evs before them —
 //! register the pure-TS worker engine as their substrate runtime:
-//! node-only modules never enter this graph.
+//! node-only modules never enter this graph. Waves 5 batch 1-3
+//! (omg/w3c/tgpp, sae/jcgm/oasis/xsf, then easc/ecma/gb/iana/ietf/ogc)
+//! ride the same wiring.
 //!
 //! No `node:*` module and nothing beyond relative imports appears in
 //! this graph — pinned by `test/worker-graph.test.ts`.
@@ -35,19 +37,32 @@ import * as xsfSubstrate from "./xsf/generated/substrate.js";
 import { xsfWorkerRuntime } from "./xsf/grammar.worker.js";
 import { makeXsfGrammarImplementation } from "./xsf/implementation.js";
 import { doiGrammarImplementation } from "./doi/index.js";
-import { ianaGrammarImplementation } from "./iana/index.js";
 import { unGrammarImplementation } from "./un/index.js";
 import { plateauGrammarImplementation } from "./plateau/index.js";
-import { ogcGrammarImplementation } from "./ogc/index.js";
 import { isbnGrammarImplementation } from "./isbn/index.js";
-import { eascGrammarImplementation } from "./easc/index.js";
-import { ecmaGrammarImplementation } from "./ecma/index.js";
+import * as eascSubstrate from "./easc/generated/substrate.js";
+import { eascWorkerRuntime } from "./easc/grammar.worker.js";
+import { makeEascGrammarImplementation } from "./easc/implementation.js";
+import * as ecmaSubstrate from "./ecma/generated/substrate.js";
+import { ecmaWorkerRuntime } from "./ecma/grammar.worker.js";
+import { makeEcmaGrammarImplementation } from "./ecma/implementation.js";
+import * as ianaSubstrate from "./iana/generated/substrate.js";
+import { ianaWorkerRuntime } from "./iana/grammar.worker.js";
+import { makeIanaGrammarImplementation } from "./iana/implementation.js";
+import * as ietfSubstrate from "./ietf/generated/substrate.js";
+import { ietfWorkerRuntime } from "./ietf/grammar.worker.js";
+import { makeIetfGrammarImplementation } from "./ietf/implementation.js";
+import * as ogcSubstrate from "./ogc/generated/substrate.js";
+import { ogcWorkerRuntime } from "./ogc/grammar.worker.js";
+import { makeOgcGrammarImplementation } from "./ogc/implementation.js";
 import * as oasisSubstrate from "./oasis/generated/substrate.js";
 import { oasisWorkerRuntime } from "./oasis/grammar.worker.js";
 import { makeOasisGrammarImplementation } from "./oasis/implementation.js";
 import { ihoGrammarImplementation } from "./iho/index.js";
 import { calconnectGrammarImplementation } from "./calconnect/index.js";
-import { gbGrammarImplementation } from "./gb/index.js";
+import * as gbSubstrate from "./gb/generated/substrate.js";
+import { gbWorkerRuntime } from "./gb/grammar.worker.js";
+import { makeGbGrammarImplementation } from "./gb/implementation.js";
 import * as jcgmSubstrate from "./jcgm/generated/substrate.js";
 import { jcgmWorkerRuntime } from "./jcgm/grammar.worker.js";
 import { makeJcgmGrammarImplementation } from "./jcgm/implementation.js";
@@ -136,7 +151,12 @@ export function workerForeignResolver(): ForeignResolver {
       );
     })(),
     doi: doiGrammarImplementation(),
-    iana: ianaGrammarImplementation(),
+    iana: (() => {
+      ianaSubstrate.registerRuntime(ianaWorkerRuntime);
+      return makeIanaGrammarImplementation(
+        (body) => ianaSubstrate.boundToWire(ianaSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     un: unGrammarImplementation(),
     plateau: plateauGrammarImplementation(),
     w3c: (() => {
@@ -151,10 +171,25 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => omgSubstrate.boundToWire(omgSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    ogc: ogcGrammarImplementation(),
+    ogc: (() => {
+      ogcSubstrate.registerRuntime(ogcWorkerRuntime);
+      return makeOgcGrammarImplementation(
+        (body) => ogcSubstrate.boundToWire(ogcSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     isbn: isbnGrammarImplementation(),
-    easc: eascGrammarImplementation(),
-    ecma: ecmaGrammarImplementation(),
+    easc: (() => {
+      eascSubstrate.registerRuntime(eascWorkerRuntime);
+      return makeEascGrammarImplementation(
+        (body) => eascSubstrate.boundToWire(eascSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
+    ecma: (() => {
+      ecmaSubstrate.registerRuntime(ecmaWorkerRuntime);
+      return makeEcmaGrammarImplementation(
+        (body) => ecmaSubstrate.boundToWire(ecmaSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     tgpp: (() => {
       tgppSubstrate.registerRuntime(tgppWorkerRuntime);
       return makeTgppGrammarImplementation(
@@ -169,7 +204,12 @@ export function workerForeignResolver(): ForeignResolver {
     })(),
     iho: ihoGrammarImplementation(),
     calconnect: calconnectGrammarImplementation(),
-    gb: gbGrammarImplementation(),
+    gb: (() => {
+      gbSubstrate.registerRuntime(gbWorkerRuntime);
+      return makeGbGrammarImplementation(
+        (body) => gbSubstrate.boundToWire(gbSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     jcgm: (() => {
       jcgmSubstrate.registerRuntime(jcgmWorkerRuntime);
       return makeJcgmGrammarImplementation(
@@ -288,7 +328,12 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => ituSubstrate.boundToWire(ituSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    ietf: ietfGrammarImplementation(),
+    ietf: (() => {
+      ietfSubstrate.registerRuntime(ietfWorkerRuntime);
+      return makeIetfGrammarImplementation(
+        (body) => ietfSubstrate.boundToWire(ietfSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     iala: (() => {
       ialaSubstrate.registerRuntime(ialaWorkerRuntime);
       return makeIalaGrammarImplementation(
