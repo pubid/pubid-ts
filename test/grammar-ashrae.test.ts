@@ -71,6 +71,11 @@ test("ashrae rejects non-identifiers", () => {
   const impl = grammarImplementation("ashrae")!;
   assert.throws(() => impl.parse("ASHRAE"));
   assert.throws(() => impl.parse("ASHRAE Standard"));
-  assert.throws(() => impl.parse("Guideline 0"));
   assert.throws(() => impl.parse("ISO 1234:2015"));
+  // The yearless copublication form ("Guideline 0" — the
+  // code_with_year year is optional, matching the Ruby reference)
+  // parses open-endedly and defaults the type; the hand grammar.ts was
+  // stricter than the gem here and the artifact corrects it
+  // (pubid/pubid-grammar#158).
+  assert.equal(impl.parse("Guideline 0").toHuman(), "ASHRAE Standard 0");
 });

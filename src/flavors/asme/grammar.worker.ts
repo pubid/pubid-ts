@@ -1,4 +1,27 @@
+//! The asme worker engine (pubid/pubid-ts#236 contract): a pure-TS
+//! parslet port of grammars/asme.parg — synchronous, no `node:*`
+//! module, no wasm — for the worker entries, where the artifact
+//! runtime's node:fs walk (and the lazy wasm init) cannot run. Its
+//! captures are the artifact's DECLARED wire, so the shared delta in
+//! implementation.ts reads one shape on both engines, and the codegen
+//! differential (pubid-grammar#158's parity scaffold) pins the artifact
+//! against the hand mirror on every corpus row.
+//!
+//! Wire note carried from asme.parg's edition-2 conversion: the BPVC
+//! composite forms capture as designator_code (raw, the hash the
+//! builder walks) while the plain codes capture as designator (string)
+//! — the hand grammar wrapped both in one `designator` key.
+//!
+//! Retirement: this file dies when a worker entry can register the
+//! artifact runtime (the #232 bundled-artifact pattern is async — wasm
+//! init — while the parse API is sync; the gap is a parsanol-ts
+//! follow-up). Until then the differential gate keeps the two engines
+//! locked.
+
 import { Grammar, P, match, ref, str } from "../../grammar/engine.js";
+import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
+import type { TreeObject } from "../../grammar/engine.js";
+import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
  * Port of lib/pubid/asme/parser.rb — 1:1. Root: identifier.
@@ -147,9 +170,12 @@ function buildRules(): Record<string, P> {
 
   rule("publisher", () => ref(rules, "asme_publisher").then(ref(rules, "space")));
 
+  // The artifact's designator split (asme.parg edition 2): the BPVC
+  // composite hashes bind as designator_code (raw); the plain codes
+  // bind as designator (string).
   rule("designator", () =>
     (
-      ref(rules, "bpvc_subdivision")
+      ref(rules, "bpvc_subdivision").as("designator_code")
         .or(ref(rules, "multi_char_code"))
         .or(str("ISO"))
         .or(str("CSA"))
@@ -343,7 +369,22 @@ function buildRules(): Record<string, P> {
   return rules;
 }
 
-export const asmeGrammar: Grammar = {
+export const asmeWorkerGrammar: Grammar = {
   rules: buildRules(),
   root: "identifier",
 };
+
+/** The worker engine as a substrate runtime: parse only (the artifact's
+ * other services — materialize/render/derive/tests — stay engine-side). */
+export function asmeWorkerRuntime(): SubstrateRuntime {
+  return {
+    parseAndBind(input: string): Record<string, unknown> | null {
+      try {
+        return parseGrammar(asmeWorkerGrammar, input) as TreeObject;
+      } catch (err) {
+        if (err instanceof ParseFailed) return null;
+        throw err;
+      }
+    },
+  };
+}

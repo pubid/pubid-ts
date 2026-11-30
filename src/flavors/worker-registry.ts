@@ -18,9 +18,10 @@
 //! (a consumer can inject them via their `*/worker.js` entries with
 //! `workerForeignResolverWith`).
 //!
-//! evs rides the generated substrate (pubid/pubid-grammar#158) with the
-//! pure-TS worker engine registered as its runtime: node-only modules
-//! never enter this graph.
+//! The wave-2 substrate flavors (pubid/pubid-grammar#158) — api,
+//! ashrae, asme, astm, cie, csa, gost, iala, like evs before them —
+//! register the pure-TS worker engine as their substrate runtime:
+//! node-only modules never enter this graph.
 //!
 //! No `node:*` module and nothing beyond relative imports appears in
 //! this graph — pinned by `test/worker-graph.test.ts`.
@@ -49,25 +50,41 @@ import { jcgmGrammarImplementation } from "./jcgm/index.js";
 import { etsiGrammarImplementation } from "./etsi/index.js";
 import { jisGrammarImplementation } from "./jis/index.js";
 import { iecGrammarImplementation } from "./iec/index.js";
-import { cieGrammarImplementation } from "./cie/index.js";
+import * as cieSubstrate from "./cie/generated/substrate.js";
+import { cieWorkerRuntime } from "./cie/grammar.worker.js";
+import { makeCieGrammarImplementation } from "./cie/implementation.js";
 import { bipmGrammarImplementation } from "./bipm/index.js";
 import { isoGrammarImplementation } from "./iso/index.js";
 import { cenCenelecGrammarImplementation } from "./cen_cenelec/index.js";
-import { astmGrammarImplementation } from "./astm/index.js";
+import * as astmSubstrate from "./astm/generated/substrate.js";
+import { astmWorkerRuntime } from "./astm/grammar.worker.js";
+import { makeAstmGrammarImplementation } from "./astm/implementation.js";
 import { idfGrammarImplementation } from "./idf/index.js";
-import { gostGrammarImplementation } from "./gost/index.js";
+import * as gostSubstrate from "./gost/generated/substrate.js";
+import { gostWorkerRuntime } from "./gost/grammar.worker.js";
+import { makeGostGrammarImplementation } from "./gost/implementation.js";
 import * as evsSubstrate from "./evs/generated/substrate.js";
 import { evsWorkerRuntime } from "./evs/grammar.worker.js";
 import { makeEvsGrammarImplementation } from "./evs/implementation.js";
-import { ashraeGrammarImplementation } from "./ashrae/index.js";
+import * as ashraeSubstrate from "./ashrae/generated/substrate.js";
+import { ashraeWorkerRuntime } from "./ashrae/grammar.worker.js";
+import { makeAshraeGrammarImplementation } from "./ashrae/implementation.js";
 import { bsiGrammarImplementation } from "./bsi/index.js";
-import { csaGrammarImplementation } from "./csa/index.js";
-import { asmeGrammarImplementation } from "./asme/index.js";
+import * as csaSubstrate from "./csa/generated/substrate.js";
+import { csaWorkerRuntime } from "./csa/grammar.worker.js";
+import { makeCsaGrammarImplementation } from "./csa/implementation.js";
+import * as asmeSubstrate from "./asme/generated/substrate.js";
+import { asmeWorkerRuntime } from "./asme/grammar.worker.js";
+import { makeAsmeGrammarImplementation } from "./asme/implementation.js";
 import { amcaGrammarImplementation } from "./amca/index.js";
-import { apiGrammarImplementation } from "./api/index.js";
+import * as apiSubstrate from "./api/generated/substrate.js";
+import { apiWorkerRuntime } from "./api/grammar.worker.js";
+import { makeApiGrammarImplementation } from "./api/implementation.js";
 import { ituGrammarImplementation } from "./itu/index.js";
 import { ietfGrammarImplementation } from "./ietf/index.js";
-import { ialaGrammarImplementation } from "./iala/index.js";
+import * as ialaSubstrate from "./iala/generated/substrate.js";
+import { ialaWorkerRuntime } from "./iala/grammar.worker.js";
+import { makeIalaGrammarImplementation } from "./iala/implementation.js";
 
 /** The worker-available flavor implementations, wired to each other:
  * every member's foreign lookups run over this same set (so bsi's
@@ -100,13 +117,29 @@ export function workerForeignResolver(): ForeignResolver {
     etsi: etsiGrammarImplementation(),
     jis: jisGrammarImplementation(),
     iec: iecGrammarImplementation(),
-    cie: cieGrammarImplementation(),
+    cie: (() => {
+      cieSubstrate.registerRuntime(cieWorkerRuntime);
+      return makeCieGrammarImplementation(
+        (body) => cieSubstrate.boundToWire(cieSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     bipm: bipmGrammarImplementation(),
     iso: isoGrammarImplementation(),
     cen_cenelec: cenCenelecGrammarImplementation(resolve),
-    astm: astmGrammarImplementation(),
+    astm: (() => {
+      astmSubstrate.registerRuntime(astmWorkerRuntime);
+      return makeAstmGrammarImplementation(
+        (body) => astmSubstrate.boundToWire(astmSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     idf: idfGrammarImplementation(),
-    gost: gostGrammarImplementation(resolve),
+    gost: (() => {
+      gostSubstrate.registerRuntime(gostWorkerRuntime);
+      return makeGostGrammarImplementation(
+        (body) => gostSubstrate.boundToWire(gostSubstrate.parseBound(body)) as TreeObject,
+        resolve,
+      );
+    })(),
     evs: (() => {
       // The substrate with the pure-TS worker engine (node-only modules
       // never enter this graph); the delta is the shared implementation.
@@ -117,15 +150,41 @@ export function workerForeignResolver(): ForeignResolver {
         resolve,
       );
     })(),
-    ashrae: ashraeGrammarImplementation(),
+    ashrae: (() => {
+      ashraeSubstrate.registerRuntime(ashraeWorkerRuntime);
+      return makeAshraeGrammarImplementation(
+        (body) => ashraeSubstrate.boundToWire(ashraeSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     bsi: bsiGrammarImplementation(resolve),
-    csa: csaGrammarImplementation(resolve),
-    asme: asmeGrammarImplementation(),
+    csa: (() => {
+      csaSubstrate.registerRuntime(csaWorkerRuntime);
+      return makeCsaGrammarImplementation(
+        (body) => csaSubstrate.boundToWire(csaSubstrate.parseBound(body)) as TreeObject,
+        resolve,
+      );
+    })(),
+    asme: (() => {
+      asmeSubstrate.registerRuntime(asmeWorkerRuntime);
+      return makeAsmeGrammarImplementation(
+        (body) => asmeSubstrate.boundToWire(asmeSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     amca: amcaGrammarImplementation(),
-    api: apiGrammarImplementation(),
+    api: (() => {
+      apiSubstrate.registerRuntime(apiWorkerRuntime);
+      return makeApiGrammarImplementation(
+        (body) => apiSubstrate.boundToWire(apiSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     itu: ituGrammarImplementation(),
     ietf: ietfGrammarImplementation(),
-    iala: ialaGrammarImplementation(),
+    iala: (() => {
+      ialaSubstrate.registerRuntime(ialaWorkerRuntime);
+      return makeIalaGrammarImplementation(
+        (body) => ialaSubstrate.boundToWire(ialaSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
   };
   return resolve;
 }

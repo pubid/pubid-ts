@@ -52,6 +52,7 @@ import "./gost/model.js";
 import "./idf/model.js";
 import "./iec/model.js";
 import "./ieee/model.js";
+import "./iala/model.js";
 import "./iso/model.js";
 import "./itu/model.js";
 import "./nist/model.js";
@@ -65,13 +66,15 @@ import "./calconnect/index.js";
 // (parg-free); the index re-exports them beside the artifact-backed
 // parse entry — but the index itself reaches parg/runtime.js, so the
 // manifest imports the MODEL module like the model-registrant flavors.
+// iala (pubid/pubid-grammar#158): the same move — the classes live on
+// iala/model.js now that the index carries the substrate's node-only
+// runtime registration.
 import "./ccsds/model.js";
 import "./doi/index.js";
 import "./easc/index.js";
 import "./ecma/index.js";
 import "./etsi/index.js";
 import "./gb/index.js";
-import "./iala/index.js";
 import "./iana/index.js";
 import "./ietf/index.js";
 import "./iho/index.js";

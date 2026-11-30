@@ -1,13 +1,37 @@
+//! The ashrae worker engine (pubid/pubid-ts#236 contract): a pure-TS
+//! parslet port of grammars/ashrae.parg — synchronous, no `node:*`
+//! module, no wasm — for the worker entries, where the artifact
+//! runtime's node:fs walk (and the lazy wasm init) cannot run. Its
+//! captures are the artifact's DECLARED wire, so the shared delta in
+//! implementation.ts reads one shape on both engines, and the codegen
+//! differential (pubid-grammar#158's parity scaffold) pins the artifact
+//! against the hand mirror on every corpus row.
+//!
+//! Wire notes carried from ashrae.parg's edition-2 conversion: the
+//! keyword dispatchers capture (interpretation_keyword /
+//! addenda_keyword / addendum_keyword), the addendum paths wrap
+//! addendum_date / errata_on_addendum, and the identifier alternatives
+//! ride the .parg order (year-first package and addendum before the
+//! combined addenda) — all deltas against the hand grammar.ts.
+//!
+//! Retirement: this file dies when a worker entry can register the
+//! artifact runtime (the #232 bundled-artifact pattern is async — wasm
+//! init — while the parse API is sync; the gap is a parsanol-ts
+//! follow-up). Until then the differential gate keeps the two engines
+//! locked.
+
 import { Grammar, P, match, ref, str } from "../../grammar/engine.js";
+import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
+import type { TreeObject } from "../../grammar/engine.js";
+import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
  * Port of lib/pubid/ashrae/parser.rb — 1:1. Root: identifier.
  *
  * Branch order matters (alternative retry semantics): errata,
- * interpretation (dead branch — never .as-wrapped, per the gem),
- * combined addenda, year-first addenda package, addenda package,
- * addendum, standalone copublisher, copublished with/without type,
- * plain ASHRAE.
+ * interpretation, year-first addenda package, addenda package,
+ * addendum, combined addenda, standalone copublisher, copublished
+ * with/without type, plain ASHRAE (the .parg's identifier order).
  */
 
 function buildRules(): Record<string, P> {
@@ -239,7 +263,7 @@ function buildRules(): Record<string, P> {
 
   rule("errata_suffix_on_addendum", () =>
     ref(rules, "space")
-      .then(str("Errata").as("errata_keyword"))
+      .then(str("Errata").as("errata_on_addendum_kw"))
       .then(
         ref(rules, "space")
           .then(ref(rules, "lparen"))
@@ -335,7 +359,7 @@ function buildRules(): Record<string, P> {
   );
 
   rule("interpretation_identifier", () =>
-    str("Interpretations")
+    str("Interpretations").as("interpretation_keyword")
       .then(ref(rules, "space"))
       .then(str("for"))
       .then(ref(rules, "space"))
@@ -379,7 +403,7 @@ function buildRules(): Record<string, P> {
   rule("combined_addenda_identifier", () =>
     ref(rules, "publisher").as("publisher")
       .then(ref(rules, "space"))
-      .then(str("Addenda"))
+      .then(str("Addenda").as("addenda_keyword"))
       .then(ref(rules, "space"))
       .then(ref(rules, "addendum_code"))
       .then(addendaCodeList(20, 50).as("additional_codes"))
@@ -405,7 +429,7 @@ function buildRules(): Record<string, P> {
               .then(ref(rules, "year_digits").as("year")),
           )
           .then(ref(rules, "colon").then(ref(rules, "space")).or(ref(rules, "space")))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(
@@ -421,7 +445,7 @@ function buildRules(): Record<string, P> {
           .as("combined_addenda"),
       )
       .or(
-        str("Addenda")
+        str("Addenda").as("addenda_keyword")
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(addendaCodeList(20, 50).as("additional_codes"))
@@ -438,7 +462,7 @@ function buildRules(): Record<string, P> {
       .or(
         ref(rules, "publisher").as("publisher")
           .then(ref(rules, "space"))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(toFor())
           .then(ref(rules, "type").as("type"))
@@ -451,7 +475,7 @@ function buildRules(): Record<string, P> {
       .or(
         ref(rules, "publisher").as("publisher")
           .then(ref(rules, "space"))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(addendaCodeList(20, 50).as("additional_codes"))
@@ -462,7 +486,7 @@ function buildRules(): Record<string, P> {
           .as("combined_addenda"),
       )
       .or(
-        str("Addenda")
+        str("Addenda").as("addenda_keyword")
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(addendaCodeList(20, 50).as("additional_codes"))
@@ -480,7 +504,7 @@ function buildRules(): Record<string, P> {
           .then(ref(rules, "code"))
           .then(codeYearMaybe())
           .then(ref(rules, "colon").then(ref(rules, "space")).or(ref(rules, "space")))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(
@@ -512,7 +536,7 @@ function buildRules(): Record<string, P> {
     ref(rules, "year_digits").as("package_year")
       .then(ref(rules, "space"))
       .then(
-        str("Addenda")
+        str("Addenda").as("addenda_keyword")
           .then(ref(rules, "space"))
           .then(str("Supplement"))
           .then(ref(rules, "space").then(str("Package")).maybe())
@@ -527,7 +551,7 @@ function buildRules(): Record<string, P> {
           .or(
             str("Supplement")
               .then(ref(rules, "space"))
-              .then(str("Addenda"))
+              .then(str("Addenda").as("addenda_keyword"))
               .then(ref(rules, "space"))
               .then(ref(rules, "addendum_code"))
               .then(
@@ -549,7 +573,7 @@ function buildRules(): Record<string, P> {
               .then(codeYearMaybe()),
           )
           .or(
-            str("Addenda")
+            str("Addenda").as("addenda_keyword")
               .then(ref(rules, "space"))
               .then(str("Supplement"))
               .then(ref(rules, "space"))
@@ -595,7 +619,7 @@ function buildRules(): Record<string, P> {
       .then(ref(rules, "code"))
       .then(codeYearMaybe())
       .then(colonOrSpace())
-      .then(str("Addenda"))
+      .then(str("Addenda").as("addenda_keyword"))
       .then(ref(rules, "space"))
       .then(packageDescription())
       .then(
@@ -614,14 +638,14 @@ function buildRules(): Record<string, P> {
           .then(codeYearMaybe())
           .then(ref(rules, "comma"))
           .then(ref(rules, "space"))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "year_digits").as("package_year"))
           .then(ref(rules, "space"))
           .then(str("Supplement"))
           .then(ref(rules, "colon"))
           .then(ref(rules, "space"))
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(packageDescription())
           .then(ref(rules, "optional_suffix").repeat(0, 3))
@@ -641,7 +665,7 @@ function buildRules(): Record<string, P> {
           .then(ref(rules, "suffix").maybe())
           .then(ref(rules, "reaffirmed").maybe())
           .then(colonOrSpace())
-          .then(str("Addenda"))
+          .then(str("Addenda").as("addenda_keyword"))
           .then(ref(rules, "space"))
           .then(packageDescription())
           .then(
@@ -668,14 +692,14 @@ function buildRules(): Record<string, P> {
 
   const addendumTail = () =>
     ref(rules, "additional_copublisher").maybe()
-      .then(ref(rules, "addendum_date_suffix").maybe())
-      .then(ref(rules, "errata_suffix_on_addendum").maybe())
+      .then(ref(rules, "addendum_date_suffix").as("addendum_date").maybe())
+      .then(ref(rules, "errata_suffix_on_addendum").as("errata_on_addendum").maybe())
       .then(ref(rules, "optional_suffix").repeat(0, 2));
 
   rule("addendum_identifier", () =>
     ref(rules, "publisher").as("publisher")
       .then(ref(rules, "space"))
-      .then(str("Addendum"))
+      .then(str("Addendum").as("addendum_keyword"))
       .then(ref(rules, "space"))
       .then(ref(rules, "addendum_code"))
       .then(ref(rules, "space"))
@@ -689,7 +713,7 @@ function buildRules(): Record<string, P> {
       .or(
         ref(rules, "publisher").as("publisher")
           .then(ref(rules, "space"))
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -706,7 +730,7 @@ function buildRules(): Record<string, P> {
       .or(
         ref(rules, "publisher").as("publisher")
           .then(ref(rules, "space"))
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -718,8 +742,8 @@ function buildRules(): Record<string, P> {
           .then(ref(rules, "code"))
           .then(codeYearMaybe())
           .then(
-            ref(rules, "addendum_date_suffix").maybe()
-              .then(ref(rules, "errata_suffix_on_addendum").maybe())
+            ref(rules, "addendum_date_suffix").as("addendum_date").maybe()
+              .then(ref(rules, "errata_suffix_on_addendum").as("errata_on_addendum").maybe())
               .then(ref(rules, "optional_suffix").repeat(0, 2)),
           )
           .as("publisher_addendum_copublisher"),
@@ -727,7 +751,7 @@ function buildRules(): Record<string, P> {
       .or(
         ref(rules, "publisher").as("publisher")
           .then(ref(rules, "space"))
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -742,7 +766,7 @@ function buildRules(): Record<string, P> {
         copublisherToken().as("copublisher")
           .then(ref(rules, "space"))
           .maybe()
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -758,7 +782,7 @@ function buildRules(): Record<string, P> {
         copublisherToken().as("copublisher")
           .then(ref(rules, "space"))
           .maybe()
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -776,7 +800,7 @@ function buildRules(): Record<string, P> {
         copublisherToken().as("copublisher")
           .then(ref(rules, "space"))
           .maybe()
-          .then(str("Addendum"))
+          .then(str("Addendum").as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(ref(rules, "space"))
@@ -805,12 +829,12 @@ function buildRules(): Record<string, P> {
           .then(ref(rules, "suffix").maybe())
           .then(ref(rules, "reaffirmed").maybe())
           .then(colonOrSpace())
-          .then(str("Addendum").or(str("addendum")))
+          .then(str("Addendum").or(str("addendum")).as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(
-            ref(rules, "addendum_date_suffix").maybe()
-              .then(ref(rules, "errata_suffix_on_addendum").maybe())
+            ref(rules, "addendum_date_suffix").as("addendum_date").maybe()
+              .then(ref(rules, "errata_suffix_on_addendum").as("errata_on_addendum").maybe())
               .then(ref(rules, "optional_suffix").repeat(0, 2)),
           )
           .as("standard_addendum"),
@@ -831,12 +855,12 @@ function buildRules(): Record<string, P> {
           .then(ref(rules, "suffix").maybe())
           .then(ref(rules, "reaffirmed").maybe())
           .then(ref(rules, "space"))
-          .then(str("Addendum").or(str("addendum")))
+          .then(str("Addendum").or(str("addendum")).as("addendum_keyword"))
           .then(ref(rules, "space"))
           .then(ref(rules, "addendum_code"))
           .then(
-            ref(rules, "addendum_date_suffix").maybe()
-              .then(ref(rules, "errata_suffix_on_addendum").maybe())
+            ref(rules, "addendum_date_suffix").as("addendum_date").maybe()
+              .then(ref(rules, "errata_suffix_on_addendum").as("errata_on_addendum").maybe())
               .then(ref(rules, "optional_suffix").repeat(0, 2)),
           )
           .as("standard_addendum"),
@@ -846,10 +870,10 @@ function buildRules(): Record<string, P> {
   rule("identifier", () =>
     ref(rules, "errata_identifier")
       .or(ref(rules, "interpretation_identifier").as("interpretation_identifier"))
-      .or(ref(rules, "combined_addenda_identifier"))
       .or(ref(rules, "year_first_addenda_package_identifier"))
       .or(ref(rules, "addenda_package_identifier"))
       .or(ref(rules, "addendum_identifier"))
+      .or(ref(rules, "combined_addenda_identifier"))
       .or(
         str("ANSI").then(ref(rules, "slash")).maybe()
           .then(str("ASHRAE").absent().then(ref(rules, "letter")).repeat(2, 10))
@@ -906,7 +930,22 @@ function buildRules(): Record<string, P> {
   return rules;
 }
 
-export const ashraeGrammar: Grammar = {
+export const ashraeWorkerGrammar: Grammar = {
   rules: buildRules(),
   root: "identifier",
 };
+
+/** The worker engine as a substrate runtime: parse only (the artifact's
+ * other services — materialize/render/derive/tests — stay engine-side). */
+export function ashraeWorkerRuntime(): SubstrateRuntime {
+  return {
+    parseAndBind(input: string): Record<string, unknown> | null {
+      try {
+        return parseGrammar(ashraeWorkerGrammar, input) as TreeObject;
+      } catch (err) {
+        if (err instanceof ParseFailed) return null;
+        throw err;
+      }
+    },
+  };
+}

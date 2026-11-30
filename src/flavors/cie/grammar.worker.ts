@@ -1,7 +1,32 @@
+//! The cie worker engine (pubid/pubid-ts#236 contract): a pure-TS
+//! parslet port of grammars/cie.parg — synchronous, no `node:*` module,
+//! no wasm — for the worker entries, where the artifact runtime's
+//! node:fs walk (and the lazy wasm init) cannot run. Its captures are
+//! the artifact's DECLARED wire, so the shared delta in
+//! implementation.ts reads one shape on both engines, and the codegen
+//! differential (pubid-grammar#158's parity scaffold) pins the artifact
+//! against the hand mirror on every corpus row.
+//!
+//! Wire notes carried from cie.parg's edition-2 conversion (the deltas
+//! the hand grammar.ts had invented): dash_sep/slash_sep capture the
+//! real separator tokens ("-" / "/"), not zero-width markers; the
+//! trailing_lang optional takes no empty-string stand-in; the annex
+//! rules (annex_letter_identifier / annex_identifier over
+//! base_without_language) are the .parg's own and ride here too.
+//!
+//! Retirement: this file dies when a worker entry can register the
+//! artifact runtime (the #232 bundled-artifact pattern is async — wasm
+//! init — while the parse API is sync; the gap is a parsanol-ts
+//! follow-up). Until then the differential gate keeps the two engines
+//! locked.
+
 import { Grammar, P, match, ref, str } from "../../grammar/engine.js";
+import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
+import type { TreeObject } from "../../grammar/engine.js";
+import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
- * Port of lib/pubid/cie/parser.rb — the CIE grammar's 17 alternatives,
+ * Port of lib/pubid/cie/parser.rb — the CIE grammar's alternatives,
  * longest/most-specific first (PEG ordered choice). The dual-style date
  * era is carried by WHICH rule matched (current_date ":" vs
  * legacy_date "-"), wrapped in its own marker so the builder can derive
@@ -16,6 +41,7 @@ function buildRules(): Record<string, P> {
   const digit = match("[0-9]");
   const digits = digit.repeat(1, Infinity);
   const upper = match("[A-Z]");
+  const lower = match("[a-z]");
   const space = str(" ");
   const dash = str("-");
   const colon = str(":");
@@ -37,7 +63,7 @@ function buildRules(): Record<string, P> {
       digits.as("number"),
       dash,
       yearDigits.as("year"),
-      ref(rules, "language_paren_year").or(str("")).as("trailing_lang"),
+      ref(rules, "language_paren_year").as("trailing_lang").maybe(),
     ),
   );
 
@@ -53,13 +79,14 @@ function buildRules(): Record<string, P> {
       .then(dash, digits.as("part"), dot, digits.as("iteration"), dash.absent()),
   );
   // Part 1-3 digits, never a 4-digit year and never dot/dash after.
+  // dash_sep captures the real token (cie.parg edition 2), so the key
+  // rides with the value "-" instead of a zero-width "".
   rule("code_with_part_dash", () =>
     digits
       .as("number")
       .then(
-        dash,
+        dash.as("dash_sep"),
         digit.repeat(1, 3).as("part"),
-        str("").as("dash_sep"),
         str("19").or(str("20")).absent(),
         dot.or(dash).absent(),
       ),
@@ -67,7 +94,7 @@ function buildRules(): Record<string, P> {
   rule("code_with_part_slash", () =>
     digits
       .as("number")
-      .then(slash, digits.as("part"), str("").as("slash_sep"), dot.absent()),
+      .then(slash.as("slash_sep"), digits.as("part"), dot.absent()),
   );
   rule("code_simple", () => digits.as("number"));
   rule("code", () =>
@@ -224,7 +251,7 @@ function buildRules(): Record<string, P> {
       .then(
         space,
         str("ISO").as("copublisher"),
-        slash.then(str("CIE")).absent(),
+        slash.absent(),
         space,
         docType().then(space).maybe().as("doc_type"),
         stageCode().maybe().as("stage"),
@@ -303,10 +330,11 @@ function buildRules(): Record<string, P> {
       slash,
       str("IEC"),
       space,
-      match("[^)\\n]").repeat(1, Infinity).as("iec_identifier"),
+      match("[^)\n]").repeat(1, Infinity).as("iec_identifier"),
     ),
   );
 
+  // The year and the language portion are optional (cie.parg).
   rule("supplement_identifier", () =>
     str("CIE").then(
       space,
@@ -315,8 +343,8 @@ function buildRules(): Record<string, P> {
       str("SP"),
       digits.as("supplement_number"),
       dot.then(digits.as("supplement_part")).maybe(),
-      colon,
-      yearDigits.as("year"),
+      colon.then(yearDigits.as("year")).maybe(),
+      ref(rules, "language_portion").maybe(),
     ),
   );
 
@@ -372,6 +400,55 @@ function buildRules(): Record<string, P> {
     str("CIE Tutorials Bundle").then(space, digits.as("bundle_number")),
   );
 
+  // Annex forms (cie.parg, rule bodies per source).
+  rule("full_number_cie", () =>
+    digits.then(dash.then(digit.repeat(1, 3).as("part")).maybe()),
+  );
+  rule("stage_iteration_cie", () =>
+    digits.then(dot, digits).or(digits).as("iteration"),
+  );
+  rule("draft_stage_cie", () =>
+    space.then(ref(rules, "stage_iteration_cie").maybe(), str("WD").or(str("CD")).as("stage")),
+  );
+  rule("base_without_language", () =>
+    str("CIE").then(
+      space,
+      upper.as("type"),
+      space,
+      ref(rules, "full_number_cie"),
+      rules["date"]!.maybe(),
+      ref(rules, "draft_stage_cie").maybe(),
+    ),
+  );
+  rule("edition_text", () => str("Edition").or(str("edition")));
+  rule("language_portion", () =>
+    rules["language_paren"]!.or(rules["language_slash"]!),
+  );
+
+  rule("annex_identifier", () =>
+    ref(rules, "base_without_language")
+      .then(space, str("Annexes").as("annex_marker"))
+      .then(
+        space
+          .then(ref(rules, "edition_text").as("edition_format"), space, yearDigits.as("year"))
+          .or(colon.then(yearDigits.as("year")))
+          .maybe(),
+      )
+      .then(ref(rules, "language_portion").maybe()),
+  );
+
+  rule("annex_letter_identifier", () =>
+    ref(rules, "base_without_language")
+      .then(space, str("Annex"), space, upper.then(dash.then(upper).maybe()).as("annex_letter"))
+      .then(
+        space
+          .then(ref(rules, "edition_text"), space, yearDigits.as("year"))
+          .or(colon.then(yearDigits.as("year")))
+          .maybe(),
+      )
+      .then(ref(rules, "language_portion").maybe()),
+  );
+
   rule("identifier", () =>
     rules["tutorial_bundle"]!
       .or(
@@ -392,22 +469,28 @@ function buildRules(): Record<string, P> {
         // Before standard_identifier, to catch the 001-1980 pattern.
         rules["legacy_code_with_year"]!,
         rules["conference_identifier"]!,
+        rules["annex_letter_identifier"]!,
+        rules["annex_identifier"]!,
         rules["standard_identifier"]!,
       ),
   );
 
-  rule("root", () => rules["identifier"]!);
   return rules;
 }
 
-/** Parser.parse's preprocessing: strip, drop #-comments, collapse runs,
- * insert the missing colon in "/E2007"-style language-years. */
-export function preprocessCie(input: string): string {
-  return input
-    .trim()
-    .replace(/\s*#.*$/, "")
-    .replace(/\s+/g, " ")
-    .replace(/\/(E|F|G|DE|ES|CN|RU|FR)(\d{4})/g, "/$1:$2");
-}
+export const cieWorkerGrammar: Grammar = { rules: buildRules(), root: "identifier" };
 
-export const cieGrammar: Grammar = { rules: buildRules(), root: "root" };
+/** The worker engine as a substrate runtime: parse only (the artifact's
+ * other services — materialize/render/derive/tests — stay engine-side). */
+export function cieWorkerRuntime(): SubstrateRuntime {
+  return {
+    parseAndBind(input: string): Record<string, unknown> | null {
+      try {
+        return parseGrammar(cieWorkerGrammar, input) as TreeObject;
+      } catch (err) {
+        if (err instanceof ParseFailed) return null;
+        throw err;
+      }
+    },
+  };
+}

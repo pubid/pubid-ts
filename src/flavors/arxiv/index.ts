@@ -1,17 +1,18 @@
 import { ParseFailed } from "../../grammar/engine.js";
 import { PubidRuntime } from "../../parg/runtime.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
+import * as substrate from "./generated/substrate.js";
 import { ArxivEprint, ArxivIdentifier } from "./model.js";
 
 export * from "./model.js";
 
 /**
- * The arxiv parse entry — the same baked artifact the Ruby flavor runs
- * (pubid-grammar grammars/arxiv.parg -> artifacts/arxiv.json, sealed at
- * parsanol 1.5.1.0), loaded through the artifact runtime. The builder
- * mirrors Pubid::Arxiv::Builder: the grammar checks the shape, this
- * side checks the rules the shape cannot express, raising (which the
- * parse entry surfaces as a rejection):
+ * The arxiv parse entry: the GENERATED substrate (pubid/pubid-grammar#158)
+ * drives the wasm artifact runtime — the baked arxiv.json is the only
+ * parsing input; no grammar is re-transcribed. The builder mirrors
+ * Pubid::Arxiv::Builder: the grammar checks the shape, this side checks
+ * the rules the shape cannot express, raising (which the parse entry
+ * surfaces as a rejection):
  *
  * - the month is 01-12;
  * - a 4-digit new number has a YYMM from 0704 to 1412;
@@ -95,18 +96,24 @@ function buildArxiv(data: Record<string, unknown>): ArxivIdentifier {
 
 // --- Implementation ----------------------------------------------------------
 
-let cachedRuntime: ReturnType<typeof PubidRuntime.load> | undefined;
+// Node-only: the substrate runtime walks to the artifacts through
+// node:fs, so this entry stays out of the worker graph (arxiv carries
+// no worker entry).
+substrate.registerRuntime(() =>
+  PubidRuntime.load(substrate.FLAVOR, substrate.ENTRY),
+);
 
 export function arxivGrammarImplementation(): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      cachedRuntime ??= PubidRuntime.load("arxiv");
-      const bound = cachedRuntime.parseAndBind(input);
-      if (bound === null || typeof bound !== "object") {
+      let bound: Record<string, unknown>;
+      try {
+        bound = substrate.parseBound(input);
+      } catch {
         throw new ParseFailed("arxiv: the artifact rejected the input", 0);
       }
       try {
-        return buildArxiv(bound as Record<string, unknown>) as unknown as Identifier;
+        return buildArxiv(substrate.boundToWire(bound) as Record<string, unknown>) as unknown as Identifier;
       } catch (e) {
         // The builder checks the date ranges, the month and the version;
         // surface that as a parse failure, the class a grammar rejection
