@@ -18,9 +18,14 @@
 //! (a consumer can inject them via their `*/worker.js` entries with
 //! `workerForeignResolverWith`).
 //!
+//! evs rides the generated substrate (pubid/pubid-grammar#158) with the
+//! pure-TS worker engine registered as its runtime: node-only modules
+//! never enter this graph.
+//!
 //! No `node:*` module and nothing beyond relative imports appears in
 //! this graph — pinned by `test/worker-graph.test.ts`.
 
+import type { TreeObject } from "../grammar/engine.js";
 import type { FlavorImplementation } from "../conformance/implementation.js";
 import type { ForeignResolver } from "./foreign-resolver.js";
 import { oimlWorkerGrammarImplementation } from "./oiml/worker.js";
@@ -51,7 +56,9 @@ import { cenCenelecGrammarImplementation } from "./cen_cenelec/index.js";
 import { astmGrammarImplementation } from "./astm/index.js";
 import { idfGrammarImplementation } from "./idf/index.js";
 import { gostGrammarImplementation } from "./gost/index.js";
-import { evsGrammarImplementation } from "./evs/index.js";
+import * as evsSubstrate from "./evs/generated/substrate.js";
+import { evsWorkerRuntime } from "./evs/grammar.worker.js";
+import { makeEvsGrammarImplementation } from "./evs/implementation.js";
 import { ashraeGrammarImplementation } from "./ashrae/index.js";
 import { bsiGrammarImplementation } from "./bsi/index.js";
 import { csaGrammarImplementation } from "./csa/index.js";
@@ -100,7 +107,16 @@ export function workerForeignResolver(): ForeignResolver {
     astm: astmGrammarImplementation(),
     idf: idfGrammarImplementation(),
     gost: gostGrammarImplementation(resolve),
-    evs: evsGrammarImplementation(resolve),
+    evs: (() => {
+      // The substrate with the pure-TS worker engine (node-only modules
+      // never enter this graph); the delta is the shared implementation.
+      evsSubstrate.registerRuntime(evsWorkerRuntime);
+      return makeEvsGrammarImplementation(
+        (body) =>
+          evsSubstrate.boundToWire(evsSubstrate.parseBound(body)) as TreeObject,
+        resolve,
+      );
+    })(),
     ashrae: ashraeGrammarImplementation(),
     bsi: bsiGrammarImplementation(resolve),
     csa: csaGrammarImplementation(resolve),
