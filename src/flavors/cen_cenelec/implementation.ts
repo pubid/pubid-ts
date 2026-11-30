@@ -370,7 +370,19 @@ export function makeCenCenelecGrammarImplementation(
   return {
     parse(input: string): Identifier {
       const cleaned = preprocessCenCenelec(input);
-      return builder.build(parseWire(cleaned) as Tree);
+      let tree: Tree;
+      try {
+        tree = parseWire(cleaned) as Tree;
+      } catch (err) {
+        // The artifact's rejection surfaces as the parse-failure class
+        // the flavor's error contract pins (the grammar lane threw
+        // ParseFailed before the substrate drove this lane).
+        throw new ParseFailed(
+          `cen_cenelec: cannot parse ${JSON.stringify(input)}: ${(err as Error).message}`,
+          0,
+        );
+      }
+      return builder.build(tree);
     },
   };
 }

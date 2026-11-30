@@ -47,7 +47,9 @@ import { ihoGrammarImplementation } from "./iho/index.js";
 import { calconnectGrammarImplementation } from "./calconnect/index.js";
 import { gbGrammarImplementation } from "./gb/index.js";
 import { jcgmGrammarImplementation } from "./jcgm/index.js";
-import { etsiGrammarImplementation } from "./etsi/index.js";
+import * as etsiSubstrate from "./etsi/generated/substrate.js";
+import { etsiWorkerRuntime } from "./etsi/grammar.worker.js";
+import { makeEtsiGrammarImplementation } from "./etsi/implementation.js";
 import { jisGrammarImplementation } from "./jis/index.js";
 import { iecGrammarImplementation } from "./iec/index.js";
 import * as cieSubstrate from "./cie/generated/substrate.js";
@@ -118,7 +120,12 @@ export function workerForeignResolver(): ForeignResolver {
     calconnect: calconnectGrammarImplementation(),
     gb: gbGrammarImplementation(),
     jcgm: jcgmGrammarImplementation(),
-    etsi: etsiGrammarImplementation(),
+    etsi: (() => {
+      etsiSubstrate.registerRuntime(etsiWorkerRuntime);
+      return makeEtsiGrammarImplementation(
+        (body) => etsiSubstrate.boundToWire(etsiSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     jis: jisGrammarImplementation(),
     iec: iecGrammarImplementation(),
     cie: (() => {

@@ -14,6 +14,7 @@
 //! under a `base` object.
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";
+import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";import {
   AmendmentClass,
   CorrigendumClass,
@@ -141,7 +142,19 @@ export function makeIdfGrammarImplementation(
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      return buildIdentifier(parseWire(input) as Tree);
+      let tree: Tree;
+      try {
+        tree = parseWire(input) as Tree;
+      } catch (err) {
+        // The artifact's rejection surfaces as the parse-failure class
+        // the flavor's error contract pins (the grammar lane threw
+        // ParseFailed before the substrate drove this lane).
+        throw new ParseFailed(
+          `idf: cannot parse ${JSON.stringify(input)}: ${(err as Error).message}`,
+          0,
+        );
+      }
+      return buildIdentifier(tree);
     },
   };
 }
