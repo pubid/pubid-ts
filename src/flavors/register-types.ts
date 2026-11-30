@@ -60,7 +60,10 @@ import "./oiml/model.js";
 import "./wmo/model.js";
 
 // Index-registrant flavors: registration lives in <flavor>/index.js.
-import "./bipm/index.js";
+// bipm (pubid/pubid-grammar#164): the same move — the classes live on
+// bipm/model.js now that the index carries the substrate's node-only
+// runtime registration.
+import "./bipm/model.js";
 import "./calconnect/index.js";
 // ccsds (pubid-ts#178): the registration classes live on ccsds/model.js
 // (parg-free); the index re-exports them beside the artifact-backed
@@ -83,7 +86,10 @@ import "./ietf/index.js";
 import "./iho/index.js";
 import "./isbn/index.js";
 import "./jcgm/index.js";
-import "./jis/index.js";
+// jis (pubid/pubid-grammar#164): the same move — the classes live on
+// jis/model.js now that the index carries the substrate's node-only
+// runtime registration.
+import "./jis/model.js";
 import "./ogc/index.js";
 import "./oasis/index.js";
 import "./omg/index.js";
