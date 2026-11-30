@@ -55,7 +55,9 @@ import { cieWorkerRuntime } from "./cie/grammar.worker.js";
 import { makeCieGrammarImplementation } from "./cie/implementation.js";
 import { bipmGrammarImplementation } from "./bipm/index.js";
 import { isoGrammarImplementation } from "./iso/index.js";
-import { cenCenelecGrammarImplementation } from "./cen_cenelec/index.js";
+import * as cenSubstrate from "./cen_cenelec/generated/substrate.js";
+import { cenCenelecWorkerRuntime } from "./cen_cenelec/grammar.worker.js";
+import { makeCenCenelecGrammarImplementation } from "./cen_cenelec/implementation.js";
 import * as astmSubstrate from "./astm/generated/substrate.js";
 import { astmWorkerRuntime } from "./astm/grammar.worker.js";
 import { makeAstmGrammarImplementation } from "./astm/implementation.js";
@@ -125,7 +127,13 @@ export function workerForeignResolver(): ForeignResolver {
     })(),
     bipm: bipmGrammarImplementation(),
     iso: isoGrammarImplementation(),
-    cen_cenelec: cenCenelecGrammarImplementation(resolve),
+    cen_cenelec: (() => {
+      cenSubstrate.registerRuntime(cenCenelecWorkerRuntime);
+      return makeCenCenelecGrammarImplementation(
+        (body) => cenSubstrate.boundToWire(cenSubstrate.parseBound(body)) as TreeObject,
+        resolve,
+      );
+    })(),
     astm: (() => {
       astmSubstrate.registerRuntime(astmWorkerRuntime);
       return makeAstmGrammarImplementation(

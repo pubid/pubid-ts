@@ -17,7 +17,7 @@
 import { Grammar, P, match, ref, str } from "../../grammar/engine.js";
 import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
 import type { TreeObject } from "../../grammar/engine.js";
-import { cenCenelecGrammar } from "../cen_cenelec/grammar.js";
+import { cenCenelecWorkerGrammar } from "../cen_cenelec/grammar.worker.js";
 import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
@@ -106,7 +106,7 @@ function buildRules(): Record<string, P> {
       .then(str("EVS"))
       .then(str("-").or(str(" ")).as("evs_separator"))
       .then(
-        (ref(cenCenelecGrammar.rules, "identifier").as("adopted"))
+        (ref(cenCenelecWorkerGrammar.rules, "identifier").as("adopted"))
           .or(ref(rules, "evs_intl"))
           .or(ref(rules, "evs_plain")),
       )

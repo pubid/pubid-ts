@@ -12,7 +12,7 @@
 import type { Tree, TreeObject } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
-import { buildCenIdentifier } from "../cen_cenelec/index.js";
+import { buildCenIdentifier } from "../cen_cenelec/implementation.js";
 import { EstonianStandard, InternationalAdoption, NationalAdoption } from "./model.js";
 
 /**
