@@ -49,7 +49,12 @@ function buildRules(): Record<string, P> {
   rule("number", () => digits.as("number"));
   rule("part", () => dash.then(digits.as("part")));
   rule("parts", () => rules["part"]!.repeat(0, Infinity).as("parts"));
-  rule("reaffirmed", () => str("R").maybe().as("reaffirmed"));
+  // The reaffirmed tail binds the WHOLE run of R's ("JIS X 0208:1997RR"
+  // binds reaffirmed "RR"), the artifact grammar's ("R" (*"R")) — the
+  // builder reads presence only, so any run maps to the boolean true.
+  rule("reaffirmed", () =>
+    str("R").then(str("R").repeat(0, Infinity)).maybe().as("reaffirmed"),
+  );
   rule("year", () => colon.then(digits.as("year"), rules["reaffirmed"]!));
   rule("language", () =>
     jpLparen.or(str("(")).then(
@@ -67,9 +72,11 @@ function buildRules(): Record<string, P> {
       (str("AMENDMENT").or(str("AMD"))).as("amd_type"),
       space,
       digits.as("amd_number"),
-      colon,
-      digits.as("amd_year"),
-      str("R").maybe().as("amd_reaffirmed"),
+      // Colon and year are ONE optional unit (pubid#745): the yearless
+      // "…/AMD 1" parses; the bare trailing colon stays rejected.
+      colon.then(digits.as("amd_year")).maybe(),
+      // The whole R run, like the base year tail.
+      str("R").then(str("R").repeat(0, Infinity)).maybe().as("amd_reaffirmed"),
     ),
   );
   rule("explanation", () =>
@@ -83,9 +90,10 @@ function buildRules(): Record<string, P> {
       (str("CORRIGENDUM").or(str("CORR"))).as("corr_type"),
       space,
       digits.as("corr_number"),
-      colon,
-      digits.as("corr_year"),
-      str("R").maybe().as("corr_reaffirmed"),
+      // One optional unit, like the amendment tail (pubid#745).
+      colon.then(digits.as("corr_year")).maybe(),
+      // The whole R run, like the base year tail.
+      str("R").then(str("R").repeat(0, Infinity)).maybe().as("corr_reaffirmed"),
     ),
   );
   rule("supplement", () =>
@@ -266,8 +274,17 @@ function jisClass(kind: JisKind): IdentifierStatic {
     }
 
     supplementNotation(): string {
-      if (kind === "amendment") return `AMD ${this.number}:${this.yearWithReaffirmation()}`;
-      if (kind === "corrigendum") return `CORRIGENDUM ${this.number}:${this.yearWithReaffirmation()}`;
+      // The #745 year tail: ":YYYY[R]" when the year exists, a bare "R"
+      // for a yearless reaffirmation, "" otherwise — never the dangling
+      // colon the grammar rejects.
+      const yearTail =
+        this.year !== undefined && this.year !== null
+          ? `:${this.yearWithReaffirmation()}`
+          : this.reaffirmed === true
+          ? "R"
+          : "";
+      if (kind === "amendment") return `AMD ${this.number}${yearTail}`;
+      if (kind === "corrigendum") return `CORRIGENDUM ${this.number}${yearTail}`;
       if (kind === "explanation") {
         return this.number === undefined ? "EXPL" : `EXPL ${this.number}`;
       }
@@ -470,8 +487,12 @@ class JisBuilder {
     const attrs: Record<string, unknown> = {
       base,
       number: Number(supp[`${prefix}_number`]),
-      year: Number(supp[`${prefix}_year`]),
     };
+    // Nil-safe year (pubid#745): the yearless "…/AMD 1" parses with no
+    // year; a plain Number(undefined) would fabricate NaN.
+    if (supp[`${prefix}_year`] !== undefined && supp[`${prefix}_year`] !== null) {
+      attrs["year"] = Number(supp[`${prefix}_year`]);
+    }
     if (supp[`${prefix}_reaffirmed`] !== undefined && supp[`${prefix}_reaffirmed`] !== null) {
       attrs["reaffirmed"] = true;
     }
