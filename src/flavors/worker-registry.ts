@@ -58,10 +58,12 @@ import { isoGrammarImplementation } from "./iso/index.js";
 import * as cenSubstrate from "./cen_cenelec/generated/substrate.js";
 import { cenCenelecWorkerRuntime } from "./cen_cenelec/grammar.worker.js";
 import { makeCenCenelecGrammarImplementation } from "./cen_cenelec/implementation.js";
+import * as idfSubstrate from "./idf/generated/substrate.js";
+import { idfWorkerRuntime } from "./idf/grammar.worker.js";
+import { makeIdfGrammarImplementation } from "./idf/implementation.js";
 import * as astmSubstrate from "./astm/generated/substrate.js";
 import { astmWorkerRuntime } from "./astm/grammar.worker.js";
 import { makeAstmGrammarImplementation } from "./astm/implementation.js";
-import { idfGrammarImplementation } from "./idf/index.js";
 import * as gostSubstrate from "./gost/generated/substrate.js";
 import { gostWorkerRuntime } from "./gost/grammar.worker.js";
 import { makeGostGrammarImplementation } from "./gost/implementation.js";
@@ -140,7 +142,12 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => astmSubstrate.boundToWire(astmSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    idf: idfGrammarImplementation(),
+    idf: (() => {
+      idfSubstrate.registerRuntime(idfWorkerRuntime);
+      return makeIdfGrammarImplementation(
+        (body) => idfSubstrate.boundToWire(idfSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     gost: (() => {
       gostSubstrate.registerRuntime(gostWorkerRuntime);
       return makeGostGrammarImplementation(
