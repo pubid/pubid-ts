@@ -114,6 +114,14 @@ function resolveDefault(spec: AttributeSpec): unknown {
 }
 
 import { canonicalKey } from "../internal/compare.js";
+
+/** The from_hash nesting depth (wire restore): the derivation of the
+ *  relation edges is a PARSE-side step — a stored row carries its own
+ *  edges (or predates them), never re-derives. A counter, not a flag:
+ *  a from_hash constructs its nested identifiers through from_hash too,
+ *  and the inner finally must not unmark the outer restore. */
+let restoringFromWireDepth = 0;
+
 export abstract class BaseIdentifier {
   declare static polymorphicName: string;
   /** The human renderer body — the one method every flavor writes. */
@@ -137,11 +145,12 @@ export abstract class BaseIdentifier {
     }
     // The document graph (pubid#806): fill `relations` once, from the
     // relation-bearing attributes already assigned. Edges the caller
-    // stated explicitly win — from_hash restores `relations` from the
-    // wire through the constructor and never re-derives, so a stored row
+    // stated explicitly win, and a wire restore never re-derives — the
+    // gem's from_hash assigns attributes through the construction tail
+    // AFTER initialize, so a stored row that predates the graph key
     // round-trips byte-identically; a parsed face derives here.
     const relations = (this as Record<string, unknown>)["relations"] as Relation[] | undefined;
-    if (relations === undefined || relations.length === 0) {
+    if (!restoringFromWireDepth && (relations === undefined || relations.length === 0)) {
       const edges = this.deriveRelations();
       if (edges.length > 0) (this as Record<string, unknown>)["relations"] = edges;
     }
@@ -192,14 +201,13 @@ export abstract class BaseIdentifier {
     return canonicalKey(this.equalityHash()) === canonicalKey(other.equalityHash());
   }
 
-  /** The canonical hash minus every equalityIgnored attribute's wire key. */
+  /** The canonical hash minus every equalityIgnored attribute's wire key —
+   *  at EVERY nesting level, the gem's recursive `==`: the relation edges
+   *  (and any other spelling-only value) a nested identifier carries are
+   *  skipped by that identifier's own class rule, so a parsed face and a
+   *  stored row that predates the edges stay one document to a search. */
   protected equalityHash(): Record<string, unknown> {
-    const hash = { ...this.toHash() };
-    for (const [name, spec] of Object.entries(this.classAttributes())) {
-      if (spec.equalityIgnored !== true) continue;
-      delete hash[this.wireKeyFor(name).wire];
-    }
-    return hash;
+    return stripEqualityIgnored(this.toHash());
   }
 
   /** SubsetMatch: an all-parts reference skips the part attributes. */
@@ -312,9 +320,14 @@ export abstract class BaseIdentifier {
       return klass.fromHash(hash);
     }
     const inflated = this.inflateScalarComponents(hash);
-    return new (this as unknown as new (attrs?: Record<string, unknown>) => BaseIdentifier)(
-      this.applyMappings(inflated),
-    );
+    restoringFromWireDepth += 1;
+    try {
+      return new (this as unknown as new (attrs?: Record<string, unknown>) => BaseIdentifier)(
+        this.applyMappings(inflated),
+      );
+    } finally {
+      restoringFromWireDepth -= 1;
+    }
   }
 
   /** Re-nest flat scalars into component hashes (identifier.rb inflate_scalar_components). */
@@ -359,6 +372,37 @@ export abstract class BaseIdentifier {
 
 function deepEqual(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The nested form of stripEqualityIgnored: each identifier hash is
+ *  stripped by its own registered class's equalityIgnored rules (its
+ *  mappings give the wire keys), then its identifier-valued fields
+ *  recurse. */
+function stripEqualityIgnored(hash: Record<string, unknown>): Record<string, unknown> {
+  const klass = typeof hash["_type"] === "string" ? resolveType(hash["_type"]) : undefined;
+  const out: Record<string, unknown> = { ...hash };
+  if (klass !== undefined) {
+    const mappings = klass.mappings;
+    for (const [name, spec] of Object.entries(klass.attributes)) {
+      if (spec.equalityIgnored !== true) continue;
+      const wire = mappings?.find((m) => m.to === name)?.wire ?? name;
+      delete out[wire];
+    }
+  }
+  for (const [key, value] of Object.entries(out)) {
+    if (value === null || typeof value !== "object") continue;
+    if (Array.isArray(value)) {
+      const stripped = value.map((item) =>
+        item !== null && typeof item === "object" && !Array.isArray(item) && "_type" in item
+          ? stripEqualityIgnored(item as Record<string, unknown>)
+          : item,
+      );
+      out[key] = stripped;
+    } else if ("_type" in (value as Record<string, unknown>)) {
+      out[key] = stripEqualityIgnored(value as Record<string, unknown>);
+    }
+  }
+  return out;
 }
 
 // --- the wrapped-edition relationship (pubid#580, gem#606) -------------------
