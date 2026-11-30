@@ -546,7 +546,11 @@ export function preprocessIeee(input: string): string {
   cleaned = cleaned.replace(/(\d)\s+(\d{4})(?=\s*\(|\s*$)/g, "$1-$2");
   cleaned = cleaned.replace(/\s+-\s+(\d{4})\b/g, "-$1");
 
-  cleaned = cleaned.replace(/^IEEE\s+(?!Std\b)(\d)/, "IEEE Std $1");
+  // The bare-IEEE Std insertion skips the ISO-style colon-year form
+  // ("IEEE 8802-1AE:2013/Amd.1-2015"): the grammar's colon-year entry
+  // reads the bare publisher, and "IEEE Std …:YYYY" stays a grammar
+  // negative — the reference's own lookahead, mirrored.
+  cleaned = cleaned.replace(/^IEEE\s+(?!Std\b)(?![\dA-Za-z.-]+:\d{4}\b)(\d)/, "IEEE Std $1");
   cleaned = cleaned.replace(/^IEEE\s+No\.\s*/, "IEEE Std ");
   cleaned = cleaned.replace(/^IEEE\s+No\s/, "IEEE Std ");
 
