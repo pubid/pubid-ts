@@ -31,12 +31,13 @@ export const bsiPfsSchema = define("bsi_pfs", (s) => {
 
   s.type("pubid:bsi:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:bsi:adopted-international-standard", "ais", { core: [] });
-  s.type("pubid:bsi:amendment", "amd", { core: ["number"] });
-  s.type("pubid:bsi:british-standard", "bs", { core: ["number"] });
+  s.type("pubid:bsi:amendment", "amd");
+  s.type("pubid:bsi:british-standard", "bs");
   s.type("pubid:bsi:consolidated-identifier", "consol", { core: [] });
-  s.type("pubid:bsi:corrigendum", "cor", { core: ["number"] });
-  s.type("pubid:bsi:draft-document", "dd", { core: ["number"] });
-  s.type("pubid:bsi:published-document", "pd", { core: ["number"] });
-  s.type("pubid:bsi:publicly-available-specification", "pas", { core: ["number"] });
-  s.type("pubid:bsi:technical-specification", "ts", { core: ["number"] });
+  s.type("pubid:bsi:corrigendum", "cor");
+  s.type("pubid:bsi:draft-document", "dd");
+  s.type("pubid:bsi:published-document", "pd");
+  s.type("pubid:bsi:publicly-available-specification", "pas");
+  s.type("pubid:bsi:standalone-amendment", "sa");
+  s.type("pubid:bsi:technical-specification", "ts");
 });

@@ -16,7 +16,7 @@ import { flavorSchema } from "../src/pubid-urn/index.js";
 // The bsi_pfs parity gate (pubid/pubid#706 §4, the module-composition
 // proof flavor; pubid-ts#227): the PFS-compiled TS bsi_pfs flavor and
 // the coded TS bsi flavor must agree BYTE-FOR-BYTE over the absorbed
-// 843-row corpus inventory the Ruby harness
+// 847-row corpus inventory the Ruby harness
 // (spec/pubid/bsi_pfs/parity_spec.rb) measures, its constructed
 // composition faces and its declared negatives, together with the
 // reference outputs both Ruby flavors produce for it (the fixture is
@@ -24,7 +24,7 @@ import { flavorSchema } from "../src/pubid-urn/index.js";
 // conformance set, both engines.
 //
 // THE LEDGER IS THE CONTRACT: the fixture also carries the harness's
-// 657-row unabsorbed boundary — every row the bsi_pfs composition does
+// 653-row unabsorbed boundary — every row the bsi_pfs composition does
 // NOT absorb must stay a parse rejection in the TS engine, never a
 // wrong class. No loosening: a compiled acceptance over a ledger row
 // fails this gate exactly as it fails the Ruby spec.
@@ -81,9 +81,10 @@ const fixture: ParityFixture = JSON.parse(
 );
 
 // The gate is the FULL inventory (the harness ledger pins the split:
-// 843 absorbed / 657 unabsorbed over the 1,500 corpus rows).
-const ABSORBED_SIZE = 843;
-const LEDGER_SIZE = 657;
+// 847 absorbed / 653 unabsorbed over the 1,500 corpus rows — the
+// standalone-AMD family joined the composition surface, issue #151).
+const ABSORBED_SIZE = 847;
+const LEDGER_SIZE = 653;
 assert.equal(fixture.inventory.length, ABSORBED_SIZE, "the committed inventory must be the full absorbed gate");
 assert.equal(fixture.ledger.length, LEDGER_SIZE, "the committed ledger must be the full unabsorbed boundary");
 assert.equal(fixture.provenance.pubid_dirty_tree, false, "the fixture must come from a clean pubid tree");
@@ -131,7 +132,7 @@ const LEDGER: Record<string, { absorbed: number; unabsorbed: number }> = {
   published_document: { absorbed: 74, unabsorbed: 2 },
   section: { absorbed: 0, unabsorbed: 11 },
   set: { absorbed: 0, unabsorbed: 1 },
-  standalone_amendment: { absorbed: 0, unabsorbed: 4 },
+  standalone_amendment: { absorbed: 4, unabsorbed: 0 },
   supplement_document: { absorbed: 0, unabsorbed: 18 },
   supplementary_index: { absorbed: 0, unabsorbed: 1 },
   technical_specification: { absorbed: 3, unabsorbed: 0 },
@@ -153,7 +154,7 @@ test("the fixture itself is sound: ruby absorbed/unabsorbed split matches the pi
     assert.equal(absorbed.get(fname) ?? 0, counts.absorbed, `the absorbed count for ${fname} moved`);
     if (counts.unabsorbed > 0) unabsorbedFiles.add(fname);
   }
-  // The ledger rows must exist and reject-count up to the pinned 657
+  // The ledger rows must exist and reject-count up to the pinned 653
   // (the probe already keyed them against the Ruby spec's own ledger).
   assert.equal(fixture.ledger.length, LEDGER_SIZE);
   assert.equal(unabsorbedFiles.size, Object.keys(LEDGER).length, "the ledger must cover every payload file");

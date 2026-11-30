@@ -235,15 +235,11 @@ export function preParse(input: string): PreParseResult {
 function normalizeRelatonSuffixes(input: string): string {
   let cleaned = input;
 
-  // Combined draft + corrigendum: "…/D-N/CorM-YYYY[-MM]" → "…/Cor M-YYYY/DN".
-  // The month of the corrigendum is intentionally dropped (matches Ruby).
-  {
-    const re = /^(.*)\/D-([0-9A-Za-z][0-9A-Za-z.+]*?)\/Cor\.?[ ]?(\d+)(?:-((?:19|20)\d\d))?(?:-\d\d)?$/;
-    const m = re.exec(cleaned);
-    if (m !== null) {
-      cleaned = `${m[1]}/Cor ${m[3]}${m[4] !== undefined ? `-${m[4]}` : ""}/D${m[2]}`;
-    }
-  }
+  // The combined draft + corrigendum form ("…/D-N/CorM-YYYY[-MM]") is NOT
+  // repositioned: the artifact grammar reads it natively (the cor_month
+  // capture beside the draft run) and the reference dropped the former
+  // reorder — the month the rewrite dropped is identity (the frozen rows
+  // carry it: "IEEE P1591.1/D-1/Cor1-2025-05" → month "05").
 
   // Combined draft + revision and the empty-draft revision-only form.
   {

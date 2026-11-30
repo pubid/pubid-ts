@@ -134,7 +134,11 @@ test("the worker entry's import graph is worker-safe", () => {
 // declarations resolve — +2.
 // pubid-ts#227: bsi_pfs re-declares the coded bsi ten, all of which
 // resolve through the coded classes — +10.
-const REGISTERED_TYPES = 336;
+// the standalone-AMD family joins the bsi_pfs compiled surface (issue
+// #151's tier-B family; the BsiPfsStandaloneAmendment class lands with
+// the wave-4 pin round), so the schema's pubid:bsi:standalone-amendment
+// declaration resolves — +1.
+const REGISTERED_TYPES = 337;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

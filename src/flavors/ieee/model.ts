@@ -1209,6 +1209,8 @@ export const CorrigendumClass = ieeeClass(
       if (id.number !== undefined) result += ". ";
       if (id.number !== undefined) result += id.number;
       if (id.year !== undefined) result += `-${id.year}`;
+      // The corrigendum's own numeric month ("…/Cor. 1-2019-05").
+      if (id.year !== undefined && id.month !== undefined) result += `-${id.month}`;
       return result;
     },
     rootOf: childOf("base"),

@@ -81,6 +81,17 @@ function mergeParsedArray(parsedArray: Tree[]): TreeObject {
 
 const asHash = (v: Tree): TreeObject => (Array.isArray(v) ? mergeParsedArray(v) : (v as TreeObject));
 
+/** The grammar splits a dotted draft version into one element per
+ * segment ("/D-6.7.2" -> "-6", ".7.2"). Once the host element holds the
+ * joined version with its embedded dash date, the other segments are
+ * already in it; left in place they are joined a second time and the
+ * version reads "6.7.2-2017-05.7.2" (relaton-data-ieee#10). */
+function dropJoinedDraftSegments(drafts: unknown[], host: TreeObject): void {
+  for (const d of drafts) {
+    if (isObj(d) && d !== host) delete d["draft_version"];
+  }
+}
+
 const SI_STAGES: TypedStageRecord[] = [
   { abbr: ["SI"], stage_code: "published", type_code: "SI" },
   { abbr: ["PSI"], stage_code: "draft", type_code: "SI" },
@@ -273,6 +284,7 @@ class IeeeBuilder {
             ? hv.map((v) => extractValue(v as Tree) ?? "").join("")
             : String(extractValue(hv as Tree) ?? "");
           host["draft_version"] = [joined, yVal, mVal].filter((s) => s !== "").join("-");
+          dropJoinedDraftSegments(drafts, host);
           delete parsedHash["month"];
           delete parsedHash["year"];
           delete parsedHash["trailing_month"];
@@ -301,13 +313,18 @@ class IeeeBuilder {
     const embed = (): TreeObject | undefined => {
       const host = drafts.find((d) => isObj(d) && d["draft_version"] !== undefined);
       if (host === undefined || !isObj(host)) return undefined;
-      const hv = host["draft_version"];
-      const vJoined = Array.isArray(hv)
-        ? hv.map((v) => extractValue(v as Tree) ?? "").join("")
-        : String(extractValue(hv as Tree) ?? "");
-      host["draft_version"] = [vJoined, dashY, dashM]
+      // The version spread over the segment elements joins back whole (the
+      // reference's joined_draft_version): the dotted designator's
+      // segments live on sibling elements.
+      const joined = objs
+        .map((e) => e["draft_version"])
+        .filter((v) => v !== undefined)
+        .map((v) => (Array.isArray(v) ? v.map((x) => extractValue(x as Tree) ?? "").join("") : String(extractValue(v as Tree) ?? "")))
+        .join("");
+      host["draft_version"] = [joined, dashY, dashM]
         .filter((s) => s !== undefined)
         .join("-");
+      dropJoinedDraftSegments(drafts, host);
       return host;
     };
     const bareJointDraft = parsedHash["joint_publishers"] !== undefined &&
@@ -461,6 +478,9 @@ class IeeeBuilder {
     delete attributes["conf_year"];
     delete attributes["int_year"];
     if (year !== undefined) attributes["year"] = year;
+    const month = attributes["cor_month"];
+    delete attributes["cor_month"];
+    if (month !== undefined) attributes["month"] = month;
   }
 
   determineIdentifierClass(attributes: Record<string, unknown>): (new (attrs?: Record<string, unknown>) => unknown) & { polymorphicName: string } {
@@ -1076,8 +1096,12 @@ class IeeeBuilder {
     const base = ieeeParseSingle(this.env, this.reconstructBaseString(asHash(parsedHash["base"] as Tree)));
     const corNumber = extractValue(parsedHash["cor_number"]);
     const corYear = extractValue(parsedHash["cor_year"]);
+    // The numeric month after the corrigendum year ("…/Cor 1-2019-05").
+    const corMonth = parsedHash["cor_month"] !== undefined
+      ? extractValue(parsedHash["cor_month"])
+      : undefined;
     return new CorrigendumClass({
-      base, number: corNumber, year: corYear,
+      base, number: corNumber, year: corYear, month: corMonth,
     } as unknown as Record<string, unknown>) as unknown as Identifier;
   }
 
@@ -1085,11 +1109,12 @@ class IeeeBuilder {
     const corData = parsedHash["corrigendum"] as TreeObject;
     const corNumber = extractValue(corData["cor_number"]);
     const corYear = corData["cor_year"] !== undefined ? extractValue(corData["cor_year"]) : undefined;
+    const corMonth = corData["cor_month"] !== undefined ? extractValue(corData["cor_month"]) : undefined;
     const baseHash = { ...parsedHash };
     delete baseHash["corrigendum"];
     const base = this.buildSingleIdentifier(baseHash, false);
     return new CorrigendumClass({
-      base, number: corNumber, year: corYear,
+      base, number: corNumber, year: corYear, month: corMonth,
     } as unknown as Record<string, unknown>) as unknown as Identifier;
   }
 

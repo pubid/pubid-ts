@@ -275,7 +275,8 @@ function officialSegments(id: CenPfsIdentifier): string[] {
     | BaseIdentifier
     | undefined;
   if (adopted !== undefined && adopted !== null) {
-    const mr = mrFromHash(adopted.toHash());
+    const hash = adopted.toHash();
+    const mr = mrFromHash(hash) + adoptedEditionSegment(hash);
     if (mr !== "") segments.push(mr.replaceAll(".", ":").replaceAll("_", ":"));
   }
   const code = [
@@ -290,6 +291,19 @@ function officialSegments(id: CenPfsIdentifier): string[] {
     segments.push(`stage.${stageCode}`);
   }
   return segments;
+}
+
+/** The adopted document's declared edition face, as the owning flavor's
+ *  MR string spells it (`.ed<number>` after the year — the IEC/ISO
+ *  edition component's MR render): a bare scalar on the IEC rows,
+ *  `{number}` on the ISO ones. The composed flavor's fused URN carries
+ *  the edition segment exactly when the adopted hash does. */
+function adoptedEditionSegment(hash: Record<string, unknown>): string {
+  const edition = hash["edition"];
+  const number = typeof edition === "object" && edition !== null
+    ? (edition as Record<string, unknown>)["number"]
+    : edition;
+  return present(number) ? `.ed${String(number)}` : "";
 }
 
 /** One wrapper's declared URN chain: the kind word, then the wrapper's

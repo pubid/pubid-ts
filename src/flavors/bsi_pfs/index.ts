@@ -34,14 +34,14 @@ import { TYPED_STAGES_REGISTRY, type BsiTypedStage } from "../bsi/model.js";
  * and the render body is the definition's canonical template.
  *
  * THE LEDGER IS THE CONTRACT: the bsi corpus rows outside this
- * composition surface (657 of 1,500 — aerospace, Flex, committee
+ * composition surface (653 of 1,500 — aerospace, Flex, committee
  * documents, index/method/section/test suffixes, addenda/supplements,
- * national annexes, Expert commentary, bundles, sets, standalone AMD,
+ * national annexes, Expert commentary, bundles, sets,
  * value-added wrappers, DISC escalation prefix, plus four declared
  * shapes) stay REJECTED with a parse failure, never a wrong class —
  * fail-closed exactly as the gem's spec/pubid/bsi_pfs/parity_spec.rb
  * pins them. The parity gate (test/bsi-pfs-parity.test.ts) pins
- * byte-identity with the coded BSI flavor over the absorbed 843-row
+ * byte-identity with the coded BSI flavor over the absorbed 847-row
  * inventory and the same rejection over every unabsorbed row.
  */
 
@@ -183,9 +183,11 @@ export abstract class BsiPfsIdentifier extends BaseIdentifier {
         run += `+${(member as BsiPfsSupplement).supplementNotation()}`;
       }
     }
-    const designation = root.type !== undefined && DESIGNATION_FACES.has(root.type);
+    const designationFace = root.type ??
+      (root.constructor as unknown as { TYPE_SHORT?: string }).TYPE_SHORT;
+    const designation = designationFace !== undefined && DESIGNATION_FACES.has(designationFace);
     const publisher = designation
-      ? root.type
+      ? designationFace
       : root.publisher !== undefined
         ? root.publisher.body
         : undefined;
@@ -217,7 +219,7 @@ function adoptedView(root: BsiPfsIdentifier): string | undefined {
 
 /** The designation faces (the typed trio): the token that selected the
  *  class prints where the face names the publisher. */
-const DESIGNATION_FACES = new Set(["PAS", "PD", "DD", "TS"]);
+const DESIGNATION_FACES = new Set(["PAS", "PD", "DD", "TS", "AMD"]);
 
 /** The typed trio the designation rows carry (the wire keys the coded
  *  flavor serializes): type {name, abbr, type_code}, stage {name,
@@ -430,6 +432,47 @@ export const BsiPfsAdoptedInternationalStandard = documentClass({
   adopted: true,
 });
 
+/** The face-only standalone-AMD designation (issue #151's tier-B
+ *  family): the head token selects the class and prints the face, and
+ *  NOTHING serializes beyond _type — the coded StandaloneAmendment is
+ *  exactly {_type, number[, part][, year]} (no publisher, no
+ *  type/stage/typed_stage; the organization default keeps its slot so
+ *  the canonical hash drops it). The designation face reads the class's
+ *  own short (the renderer's `type&.abbr || class.type[:short]` — a
+ *  face-only type carries no serialized type), and the official URN's
+ *  publisher segment prints the fallback ("bs") because the column
+ *  never left its default. */
+export class BsiPfsStandaloneAmendment extends BsiPfsIdentifier {
+  static get polymorphicName(): string {
+    return "pubid:bsi:standalone-amendment";
+  }
+  /** The face-only designation's own short (the renderer's fallback). */
+  static TYPE_SHORT = "AMD";
+  static get attributes() {
+    return extendAttributes(BaseIdentifier, {
+      publisher: { type: Publisher, default: new Publisher({ body: "BS" }) },
+      number: { type: "string" },
+      part: { type: "string" },
+      date: { type: PubidDate },
+    });
+  }
+  static get mappings(): FieldMapping[] {
+    return keyValue(
+      { wire: "publisher", to: "publisher" },
+      { wire: "number", to: "number" },
+      { wire: "part", to: "part" },
+      { wire: "date", to: "date" },
+    );
+  }
+  static urnGenerator = BsiPfsUrnGenerator;
+
+  constructor(attrs: Record<string, unknown> = {}) {
+    super(attrs);
+    const self = this as unknown as Record<string, unknown>;
+    if (self["publisher"] === undefined) self["publisher"] = new Publisher({ body: "BS" });
+  }
+}
+
 /** The supplement wrapper base: the wrapper owns its ordinal and the
  *  base identifier; every rendered face reads through. */
 abstract class BsiPfsSupplement extends BsiPfsIdentifier {
@@ -532,6 +575,7 @@ for (const klass of [
   BsiPfsPublishedDocument,
   BsiPfsDraftDocument,
   BsiPfsTechnicalSpecification,
+  BsiPfsStandaloneAmendment,
   BsiPfsAdoptedEuropeanNorm,
   BsiPfsAdoptedInternationalStandard,
   BsiPfsAmendment,
@@ -561,17 +605,22 @@ const DESIGNATION_STAGES = new Map<string, BsiTypedStage>(
 );
 
 /** The type each declared token selects (feature 1); the token-free
- *  type is the default class. */
+ *  type is the default class. The face-only standalone-AMD head (issue
+ *  #151's tier-B family) selects its class the same way — a HEAD token,
+ *  a different position from the supplement-operator spellings. */
 const TYPE_TOKENS: Record<string, new (attrs?: Record<string, unknown>) => BsiPfsIdentifier> = {
   PAS: BsiPfsPubliclyAvailableSpecification,
   PD: BsiPfsPublishedDocument,
   DD: BsiPfsDraftDocument,
   TS: BsiPfsTechnicalSpecification,
+  AMD: BsiPfsStandaloneAmendment,
 };
 
 /** The columns, as the compiled builder's cast writes them: the date
  *  carries the captured year, a designation token selects the class and
- *  carries the trio row but is not a publisher. */
+ *  carries the trio row but is not a publisher — and the face-only
+ *  standalone head is not a publisher either (the organization default
+ *  keeps its slot, exactly the coded column). */
 function assignAttributes(flat: Record<string, unknown>): Record<string, unknown> {
   const attrs: Record<string, unknown> = {};
   const year = strOf(unwrap(flat["year"]));
@@ -581,7 +630,11 @@ function assignAttributes(flat: Record<string, unknown>): Record<string, unknown
   const part = strOf(unwrap(flat["part"]));
   if (part !== undefined) attrs["part"] = part;
   const publisher = strOf(unwrap(flat["publisher"]));
-  if (publisher !== undefined && !DESIGNATION_STAGES.has(publisher)) {
+  if (
+    publisher !== undefined &&
+    !DESIGNATION_STAGES.has(publisher) &&
+    !TYPE_TOKENS_STANDALONE.has(publisher)
+  ) {
     attrs["publisher"] = new Publisher({ body: publisher });
   }
   const row = publisher !== undefined ? DESIGNATION_STAGES.get(publisher) : undefined;
@@ -591,6 +644,10 @@ function assignAttributes(flat: Record<string, unknown>): Record<string, unknown
   }
   return attrs;
 }
+
+/** The face-only designation heads (the tokens that select a class but
+ *  are never a publisher value): the standalone-AMD head. */
+const TYPE_TOKENS_STANDALONE = new Set<string>(["AMD"]);
 
 /** The class each reference selects: the publisher-position token (the
  *  designation faces), else the token-free default class. The bsi

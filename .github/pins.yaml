@@ -1,19 +1,21 @@
-# pubid-testsuite (80cd08a, the iho round:freeze at pubid
-# 9c69f8d5c06e / 2.0.56 - the B/C series round: the 20 B/C rows move
-# onto the renamed wire types (pubid:iho:bathymetric /
-# pubid:iho:capacity_building) with the bathy/cb MRN URN expectations,
-# the row files rename in lockstep with the gem fixtures
-# (bibliographic.yaml -> bathymetric.yaml, circular_letter.yaml ->
-# capacity_building.yaml), the fail-fixture twin carries the renamed
-# bucket, and provenance regenerates at the released gem tree - iho 184
-# cases, the tree the pubid-urn parity fixture and the conformance gate
-# run against.
-testsuite_ref: 80cd08a826ab0b2f880899322a761f903b8ba744
-# pubid-grammar main (4ceffc76, grammar #149): the iho grammar joins the
-# B/C series onto the MRN-guidance emission (bathy/cb - the five S-11
-# Part C Ed 1.0.0 section 1.2 groups; the comments/rules move in
-# lockstep with gem fe2b8b1f) and the re-baked iho artifact at the
-# 1.5.1.0 fleet pin - the artifact vendor/parg was re-mirrored from,
+# pubid-testsuite (2b34199, the iec+ieee round:freeze at pubid
+# e98cf98d51c9): the round the new ieee artifact (the dotted-triple
+# draft, cor_month and the bare-IEEE colon-year captures,
+# relaton-data-ieee#10) re-freezes the ieee rows against, and the round
+# that carries the reconciled bsi_pfs ledger (the standalone-AMD family
+# absorbed, 847/653) plus the _pfs flavor row trees - iec 12,357, ieee
+# 9,353 ledger cases, the tree the pubid-urn parity fixture and the
+# conformance gate run against.
+testsuite_ref: 2b34199a15779719deed08950091772040956af4
+# pubid-grammar main (3eaabb8c, grammar #164): the wave-4 codegen round
+# (issue #158) - the seven big-semantics flavors (itu jis iec bipm oiml
+# nist ieee) join the codegen manifest with their substrates; the pin
+# also folds in the checksum-honest PFS substrate adoption (the
+# bsi_pfs/etsi_pfs artifacts re-baked under the 2.0.0 compiler stamp)
+# and the ieee dotted-triple draft / cor_month / bare-IEEE colon-year
+# captures (relaton-data-ieee#10), and the data-format artifacts
+# (csv ini json lua toml) re-home to parsanol/grammars and drop from
+# the vendor mirror - the artifact vendor/parg was re-mirrored from,
 # byte-checked (the "Vendored artifacts match the pinned grammar ref"
 # gate) at this ref.
-grammar_ref: 4ceffc7637d0a88d8e8a74d3ec4f4ad6ec0e4111
+grammar_ref: 3eaabb8c098b653547c3cd3eae2dabe75844f617
