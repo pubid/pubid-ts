@@ -24,7 +24,8 @@
 //! register the pure-TS worker engine as their substrate runtime:
 //! node-only modules never enter this graph. Waves 5 batch 1-3
 //! (omg/w3c/tgpp, sae/jcgm/oasis/xsf, then easc/ecma/gb/iana/ietf/ogc)
-//! ride the same wiring.
+//! and the wave 5 final batch (calconnect/iho/plateau) ride the same
+//! wiring.
 //!
 //! No `node:*` module and nothing beyond relative imports appears in
 //! this graph — pinned by `test/worker-graph.test.ts`.
@@ -38,11 +39,19 @@ import { xsfWorkerRuntime } from "./xsf/grammar.worker.js";
 import { makeXsfGrammarImplementation } from "./xsf/implementation.js";
 import { doiGrammarImplementation } from "./doi/index.js";
 import { unGrammarImplementation } from "./un/index.js";
-import { plateauGrammarImplementation } from "./plateau/index.js";
 import { isbnGrammarImplementation } from "./isbn/index.js";
 import * as eascSubstrate from "./easc/generated/substrate.js";
 import { eascWorkerRuntime } from "./easc/grammar.worker.js";
 import { makeEascGrammarImplementation } from "./easc/implementation.js";
+import * as calconnectSubstrate from "./calconnect/generated/substrate.js";
+import { calconnectWorkerRuntime } from "./calconnect/grammar.worker.js";
+import { makeCalconnectGrammarImplementation } from "./calconnect/implementation.js";
+import * as plateauSubstrate from "./plateau/generated/substrate.js";
+import { plateauWorkerRuntime } from "./plateau/grammar.worker.js";
+import { makePlateauGrammarImplementation } from "./plateau/implementation.js";
+import * as ihoSubstrate from "./iho/generated/substrate.js";
+import { ihoWorkerRuntime } from "./iho/grammar.worker.js";
+import { makeIhoGrammarImplementation } from "./iho/implementation.js";
 import * as ecmaSubstrate from "./ecma/generated/substrate.js";
 import { ecmaWorkerRuntime } from "./ecma/grammar.worker.js";
 import { makeEcmaGrammarImplementation } from "./ecma/implementation.js";
@@ -58,8 +67,6 @@ import { makeOgcGrammarImplementation } from "./ogc/implementation.js";
 import * as oasisSubstrate from "./oasis/generated/substrate.js";
 import { oasisWorkerRuntime } from "./oasis/grammar.worker.js";
 import { makeOasisGrammarImplementation } from "./oasis/implementation.js";
-import { ihoGrammarImplementation } from "./iho/index.js";
-import { calconnectGrammarImplementation } from "./calconnect/index.js";
 import * as gbSubstrate from "./gb/generated/substrate.js";
 import { gbWorkerRuntime } from "./gb/grammar.worker.js";
 import { makeGbGrammarImplementation } from "./gb/implementation.js";
@@ -158,7 +165,12 @@ export function workerForeignResolver(): ForeignResolver {
       );
     })(),
     un: unGrammarImplementation(),
-    plateau: plateauGrammarImplementation(),
+    plateau: (() => {
+      plateauSubstrate.registerRuntime(plateauWorkerRuntime);
+      return makePlateauGrammarImplementation(
+        (body) => plateauSubstrate.boundToWire(plateauSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     w3c: (() => {
       w3cSubstrate.registerRuntime(w3cWorkerRuntime);
       return makeW3cGrammarImplementation(
@@ -202,8 +214,18 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => oasisSubstrate.boundToWire(oasisSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    iho: ihoGrammarImplementation(),
-    calconnect: calconnectGrammarImplementation(),
+    iho: (() => {
+      ihoSubstrate.registerRuntime(ihoWorkerRuntime);
+      return makeIhoGrammarImplementation(
+        (body) => ihoSubstrate.boundToWire(ihoSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
+    calconnect: (() => {
+      calconnectSubstrate.registerRuntime(calconnectWorkerRuntime);
+      return makeCalconnectGrammarImplementation(
+        (body) => calconnectSubstrate.boundToWire(calconnectSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     gb: (() => {
       gbSubstrate.registerRuntime(gbWorkerRuntime);
       return makeGbGrammarImplementation(

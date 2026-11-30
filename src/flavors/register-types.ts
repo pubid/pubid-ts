@@ -64,7 +64,6 @@ import "./wmo/model.js";
 // bipm/model.js now that the index carries the substrate's node-only
 // runtime registration.
 import "./bipm/model.js";
-import "./calconnect/index.js";
 // ccsds (pubid-ts#178): the registration classes live on ccsds/model.js
 // (parg-free); the index re-exports them beside the artifact-backed
 // parse entry — but the index itself reaches parg/runtime.js, so the
@@ -76,18 +75,19 @@ import "./calconnect/index.js";
 // etsi/model.js now that the index carries the substrate's node-only
 // runtime registration.
 import "./ccsds/model.js";
+import "./calconnect/model.js";
 import "./doi/index.js";
 // easc / ecma / gb / iana / ietf / ogc (pubid/pubid-grammar#158, wave 5
-// batch 3): the same move — the classes live on <flavor>/model.js now
-// that the index carries the substrate's node-only runtime
-// registration.
+// batch 3) and iho / plateau (wave 5 final): the same move — the
+// classes live on <flavor>/model.js now that the index carries the
+// substrate's node-only runtime registration.
 import "./easc/model.js";
 import "./ecma/model.js";
 import "./etsi/model.js";
 import "./gb/model.js";
 import "./iana/model.js";
 import "./ietf/model.js";
-import "./iho/index.js";
+import "./iho/model.js";
 import "./isbn/index.js";
 // eu / jcgm / oasis / sae / xsf (pubid/pubid-grammar#158, wave 5
 // batch 2): the same move — the classes live on <flavor>/model.js now
@@ -105,7 +105,7 @@ import "./oasis/model.js";
 // carries the substrate's node-only runtime registration.
 import "./omg/model.js";
 import "./ogc/model.js";
-import "./plateau/index.js";
+import "./plateau/model.js";
 import "./sae/model.js";
 import "./tgpp/model.js";
 import "./un/index.js";
