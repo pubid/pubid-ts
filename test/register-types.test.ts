@@ -138,7 +138,10 @@ test("the worker entry's import graph is worker-safe", () => {
 // #151's tier-B family; the BsiPfsStandaloneAmendment class lands with
 // the wave-4 pin round), so the schema's pubid:bsi:standalone-amendment
 // declaration resolves — +1.
-const REGISTERED_TYPES = 337;
+// pubid/pubid-grammar#158 (wave 5 batch 2): sae joins the grammar
+// registry with its SaeIdentifier class, so the schema's
+// pubid:sae:identifier declaration resolves — +1.
+const REGISTERED_TYPES = 338;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

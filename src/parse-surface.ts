@@ -79,8 +79,10 @@ export interface ParseResult {
 }
 
 /** Memoized corpus-mode implementations for the flavors whose grammar is
- * not ported yet (currently adobe and sae): they parse over the bundled
- * corpus, loaded lazily — the grammar flavors never touch it. */
+ * not ported yet (currently adobe — sae joined the generated substrate
+ * in wave 5 batch 2, retiring the lookup tier as its first parse lane):
+ * they parse over the bundled corpus, loaded lazily — the grammar
+ * flavors never touch it. */
 let bundledCorpusImplementations: Map<string, FlavorImplementation> | undefined;
 
 function corpusImplementation(flavor: string): FlavorImplementation | undefined {

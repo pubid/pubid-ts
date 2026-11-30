@@ -85,19 +85,25 @@ import "./iana/index.js";
 import "./ietf/index.js";
 import "./iho/index.js";
 import "./isbn/index.js";
-import "./jcgm/index.js";
+// eu / jcgm / oasis / sae / xsf (pubid/pubid-grammar#158, wave 5
+// batch 2): the same move — the classes live on <flavor>/model.js now
+// that the index carries the substrate's node-only runtime
+// registration (eu was already a model-registrant; its entry joins the
+// move with the other four).
+import "./jcgm/model.js";
 // jis (pubid/pubid-grammar#164): the same move — the classes live on
 // jis/model.js now that the index carries the substrate's node-only
 // runtime registration.
 import "./jis/model.js";
 import "./ogc/index.js";
-import "./oasis/index.js";
+import "./oasis/model.js";
 // omg / tgpp / w3c (pubid/pubid-grammar#158, wave 5 batch 1): the same
 // move — the classes live on <flavor>/model.js now that the index
 // carries the substrate's node-only runtime registration.
 import "./omg/model.js";
 import "./plateau/index.js";
+import "./sae/model.js";
 import "./tgpp/model.js";
 import "./un/index.js";
 import "./w3c/model.js";
-import "./xsf/index.js";
+import "./xsf/model.js";

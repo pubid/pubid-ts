@@ -31,7 +31,9 @@ import type { TreeObject } from "../grammar/engine.js";
 import type { FlavorImplementation } from "../conformance/implementation.js";
 import type { ForeignResolver } from "./foreign-resolver.js";
 import { oimlWorkerGrammarImplementation } from "./oiml/worker.js";
-import { xsfGrammarImplementation } from "./xsf/index.js";
+import * as xsfSubstrate from "./xsf/generated/substrate.js";
+import { xsfWorkerRuntime } from "./xsf/grammar.worker.js";
+import { makeXsfGrammarImplementation } from "./xsf/implementation.js";
 import { doiGrammarImplementation } from "./doi/index.js";
 import { ianaGrammarImplementation } from "./iana/index.js";
 import { unGrammarImplementation } from "./un/index.js";
@@ -40,11 +42,18 @@ import { ogcGrammarImplementation } from "./ogc/index.js";
 import { isbnGrammarImplementation } from "./isbn/index.js";
 import { eascGrammarImplementation } from "./easc/index.js";
 import { ecmaGrammarImplementation } from "./ecma/index.js";
-import { oasisGrammarImplementation } from "./oasis/index.js";
+import * as oasisSubstrate from "./oasis/generated/substrate.js";
+import { oasisWorkerRuntime } from "./oasis/grammar.worker.js";
+import { makeOasisGrammarImplementation } from "./oasis/implementation.js";
 import { ihoGrammarImplementation } from "./iho/index.js";
 import { calconnectGrammarImplementation } from "./calconnect/index.js";
 import { gbGrammarImplementation } from "./gb/index.js";
-import { jcgmGrammarImplementation } from "./jcgm/index.js";
+import * as jcgmSubstrate from "./jcgm/generated/substrate.js";
+import { jcgmWorkerRuntime } from "./jcgm/grammar.worker.js";
+import { makeJcgmGrammarImplementation } from "./jcgm/implementation.js";
+import * as saeSubstrate from "./sae/generated/substrate.js";
+import { saeWorkerRuntime } from "./sae/grammar.worker.js";
+import { makeSaeGrammarImplementation } from "./sae/implementation.js";
 import * as etsiSubstrate from "./etsi/generated/substrate.js";
 import { etsiWorkerRuntime } from "./etsi/grammar.worker.js";
 import { makeEtsiGrammarImplementation } from "./etsi/implementation.js";
@@ -120,7 +129,12 @@ export function workerForeignResolver(): ForeignResolver {
   const resolve: ForeignResolver = (flavor) => map[flavor];
   const map: Record<string, FlavorImplementation> = {
     oiml: oimlWorkerGrammarImplementation(),
-    xsf: xsfGrammarImplementation(),
+    xsf: (() => {
+      xsfSubstrate.registerRuntime(xsfWorkerRuntime);
+      return makeXsfGrammarImplementation(
+        (body) => xsfSubstrate.boundToWire(xsfSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     doi: doiGrammarImplementation(),
     iana: ianaGrammarImplementation(),
     un: unGrammarImplementation(),
@@ -147,11 +161,27 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => tgppSubstrate.boundToWire(tgppSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    oasis: oasisGrammarImplementation(),
+    oasis: (() => {
+      oasisSubstrate.registerRuntime(oasisWorkerRuntime);
+      return makeOasisGrammarImplementation(
+        (body) => oasisSubstrate.boundToWire(oasisSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     iho: ihoGrammarImplementation(),
     calconnect: calconnectGrammarImplementation(),
     gb: gbGrammarImplementation(),
-    jcgm: jcgmGrammarImplementation(),
+    jcgm: (() => {
+      jcgmSubstrate.registerRuntime(jcgmWorkerRuntime);
+      return makeJcgmGrammarImplementation(
+        (body) => jcgmSubstrate.boundToWire(jcgmSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
+    sae: (() => {
+      saeSubstrate.registerRuntime(saeWorkerRuntime);
+      return makeSaeGrammarImplementation(
+        (body) => saeSubstrate.boundToWire(saeSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     etsi: (() => {
       etsiSubstrate.registerRuntime(etsiWorkerRuntime);
       return makeEtsiGrammarImplementation(

@@ -50,6 +50,7 @@ import { ialaGrammarImplementation } from "./iala/index.js";
 import { euGrammarImplementation } from "./eu/index.js";
 import { arxivGrammarImplementation } from "./arxiv/index.js";
 import { wmoGrammarImplementation } from "./wmo/index.js";
+import { saeGrammarImplementation } from "./sae/index.js";
 
 /**
  * The grammar-wave registry: flavors whose Ruby grammar has been ported
@@ -184,6 +185,8 @@ function grammarImplementationSwitch(flavor: string): FlavorImplementation | und
       return arxivGrammarImplementation();
     case "wmo":
       return wmoGrammarImplementation();
+    case "sae":
+      return saeGrammarImplementation();
     default:
       return undefined;
   }
