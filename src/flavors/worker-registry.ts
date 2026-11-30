@@ -75,7 +75,9 @@ import { makeEvsGrammarImplementation } from "./evs/implementation.js";
 import * as ashraeSubstrate from "./ashrae/generated/substrate.js";
 import { ashraeWorkerRuntime } from "./ashrae/grammar.worker.js";
 import { makeAshraeGrammarImplementation } from "./ashrae/implementation.js";
-import { bsiGrammarImplementation } from "./bsi/index.js";
+import * as bsiSubstrate from "./bsi/generated/substrate.js";
+import { bsiWorkerRuntime } from "./bsi/grammar.worker.js";
+import { makeBsiGrammarImplementation } from "./bsi/implementation.js";
 import * as csaSubstrate from "./csa/generated/substrate.js";
 import { csaWorkerRuntime } from "./csa/grammar.worker.js";
 import { makeCsaGrammarImplementation } from "./csa/implementation.js";
@@ -178,7 +180,13 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => ashraeSubstrate.boundToWire(ashraeSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    bsi: bsiGrammarImplementation(resolve),
+    bsi: (() => {
+      bsiSubstrate.registerRuntime(bsiWorkerRuntime);
+      return makeBsiGrammarImplementation(
+        (body) => bsiSubstrate.boundToWire(bsiSubstrate.parseBound(body)) as TreeObject,
+        resolve,
+      );
+    })(),
     csa: (() => {
       csaSubstrate.registerRuntime(csaWorkerRuntime);
       return makeCsaGrammarImplementation(

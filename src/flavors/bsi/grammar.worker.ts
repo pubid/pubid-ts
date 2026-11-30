@@ -1,4 +1,23 @@
+//! The bsi worker engine (pubid/pubid-ts#236 contract): a pure-TS
+//! parslet port of grammars/bsi.parg — synchronous, no `node:*` module,
+//! no wasm — for the worker entries, where the artifact runtime's
+//! node:fs walk (and the lazy wasm init) cannot run. Its captures are
+//! the artifact's DECLARED wire (the 92-capture surface matched the
+//! artifact's bindings row for row), so the shared delta in
+//! implementation.ts reads one shape on both engines, and the codegen
+//! differential (pubid-grammar#158's parity scaffold) pins this engine
+//! against the artifact on every corpus row.
+//!
+//! Retirement: this file dies when a worker entry can register the
+//! artifact runtime (the #232 bundled-artifact pattern is async — wasm
+//! init — while the parse API is sync; the gap is a parsanol-ts
+//! follow-up). Until then the differential gate keeps the two engines
+//! locked.
+
 import { Grammar, P, match, ref, str } from "../../grammar/engine.js";
+import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
+import type { TreeObject } from "../../grammar/engine.js";
+import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
  * Port of lib/pubid/bsi/parser.rb — 1:1. Root: identifier.
@@ -138,11 +157,14 @@ function buildRules(): Record<string, P> {
       .as("set_item"),
   );
 
+  // The artifact's set wire nests twice (set.set[items]) — the .parg's
+  // set_items rule carries its own as("set") under the binding.
   rule("set_items", () =>
     ref(rules, "set_item")
       .then(
         (ref(rules, "set_separator").then(ref(rules, "set_item"))).repeat(1, Infinity),
-      ),
+      )
+      .as("set"),
   );
 
   rule("set_identifier", () => ref(rules, "set_items").as("set"));
@@ -860,14 +882,22 @@ function buildRules(): Record<string, P> {
   return rules;
 }
 
-export const bsiGrammar: Grammar = {
+export const bsiWorkerGrammar: Grammar = {
   rules: buildRules(),
   root: "identifier",
 };
 
-/** Parser.parse normalization: "BSI " → "BS " except "BSI Flex". */
-export function preprocessBsi(input: string): string {
-  return input.startsWith("BSI Flex")
-    ? input
-    : input.replaceAll(/\bBSI\s+/g, "BS ");
+/** The worker engine as a substrate runtime: parse only (the artifact's
+ * other services — materialize/render/derive/tests — stay engine-side). */
+export function bsiWorkerRuntime(): SubstrateRuntime {
+  return {
+    parseAndBind(input: string): Record<string, unknown> | null {
+      try {
+        return parseGrammar(bsiWorkerGrammar, input) as TreeObject;
+      } catch (err) {
+        if (err instanceof ParseFailed) return null;
+        throw err;
+      }
+    },
+  };
 }
