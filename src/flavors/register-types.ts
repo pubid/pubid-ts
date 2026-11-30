@@ -92,9 +92,12 @@ import "./jcgm/index.js";
 import "./jis/model.js";
 import "./ogc/index.js";
 import "./oasis/index.js";
-import "./omg/index.js";
+// omg / tgpp / w3c (pubid/pubid-grammar#158, wave 5 batch 1): the same
+// move — the classes live on <flavor>/model.js now that the index
+// carries the substrate's node-only runtime registration.
+import "./omg/model.js";
 import "./plateau/index.js";
-import "./tgpp/index.js";
+import "./tgpp/model.js";
 import "./un/index.js";
-import "./w3c/index.js";
+import "./w3c/model.js";
 import "./xsf/index.js";
