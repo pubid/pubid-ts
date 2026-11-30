@@ -90,7 +90,9 @@ import { amcaGrammarImplementation } from "./amca/index.js";
 import * as apiSubstrate from "./api/generated/substrate.js";
 import { apiWorkerRuntime } from "./api/grammar.worker.js";
 import { makeApiGrammarImplementation } from "./api/implementation.js";
-import { ituGrammarImplementation } from "./itu/index.js";
+import * as ituSubstrate from "./itu/generated/substrate.js";
+import { ituWorkerRuntime } from "./itu/grammar.worker.js";
+import { makeItuGrammarImplementation } from "./itu/implementation.js";
 import { ietfGrammarImplementation } from "./ietf/index.js";
 import * as ialaSubstrate from "./iala/generated/substrate.js";
 import { ialaWorkerRuntime } from "./iala/grammar.worker.js";
@@ -214,7 +216,12 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => apiSubstrate.boundToWire(apiSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    itu: ituGrammarImplementation(),
+    itu: (() => {
+      ituSubstrate.registerRuntime(ituWorkerRuntime);
+      return makeItuGrammarImplementation(
+        (body) => ituSubstrate.boundToWire(ituSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     ietf: ietfGrammarImplementation(),
     iala: (() => {
       ialaSubstrate.registerRuntime(ialaWorkerRuntime);
