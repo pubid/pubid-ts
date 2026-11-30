@@ -1,10 +1,17 @@
 import type { Tree, TreeObject } from "../../grammar/engine.js";
-import { parseGrammar } from "../../grammar/engine.js";
+import { PubidRuntime } from "../../parg/runtime.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
-import { evsGrammar } from "./grammar.js";
+import * as substrate from "./generated/substrate.js";
 import { buildCenIdentifier } from "../cen_cenelec/index.js";
 import { EstonianStandard, InternationalAdoption, NationalAdoption } from "./model.js";
+
+// The generated substrate drives the wasm artifact runtime — registered
+// once at module init (pubid/pubid-grammar#158). The artifact is the
+// only parsing input.
+substrate.registerRuntime(() =>
+  PubidRuntime.load(substrate.FLAVOR, substrate.ENTRY),
+);
 
 /**
  * Port of lib/pubid/evs/builder.rb — the :adopted subtree (from the
@@ -12,6 +19,12 @@ import { EstonianStandard, InternationalAdoption, NationalAdoption } from "./mod
  * ISO/IEC and plain shapes carry their captures directly. The trailing
  * language code extracts before the grammar runs (the CEN adopted spine
  * is greedy over plain text and would swallow it).
+ *
+ * The parse lane is the GENERATED substrate (pubid/pubid-grammar#158):
+ * the artifact is the only parsing input, and the hand grammar.ts
+ * re-transcription retired. This module keeps only the semantic delta:
+ * the language-tail peel, the TS-adopted type strip, the supplement
+ * wiring and the model construction.
  */
 
 const LANGUAGE_TAIL = / (et-en|et|en)$/
@@ -69,22 +82,33 @@ function buildIdentifier(
   return id;
 }
 
+/** The artifact spells the supplement separators as separate captures
+ * (supp_plus / supp_slash / supp_space — grammars/evs.parg), not as one
+ * na_separator key: the spelling is identity (the list semantics). The
+ * delta maps them back onto the model's separator field. */
+function supplementSeparator(d: TreeObject): string {
+  if (d["supp_plus"] !== undefined) return "+";
+  if (d["supp_slash"] !== undefined) return "/";
+  if (d["supp_space"] !== undefined) return " ";
+  return "+";
+}
+
 function attachSupplement(id: Record<string, unknown>, d: TreeObject): void {
   if (d["na"] !== undefined) {
     const na = d["na"] as TreeObject;
-    id["na_separator"] = na["na_separator"] !== undefined ? String(na["na_separator"]) : "+";
+    id["na_separator"] = supplementSeparator(na);
     id["na_year"] = na["na_year"] !== undefined ? String(na["na_year"]) : undefined;
   }
   if (d["evs_amd"] !== undefined) {
     const amd = d["evs_amd"] as TreeObject;
-    id["amd_separator"] = amd["amd_separator"] !== undefined ? String(amd["amd_separator"]) : "+";
-    id["amd_kind"] = "AMD";
+    id["amd_separator"] = supplementSeparator(amd);
+    id["amd_kind"] = amd["amd_kind"] !== undefined ? String(amd["amd_kind"]) : "AMD";
     id["amd_number"] = amd["amd_number"] !== undefined ? String(amd["amd_number"]) : undefined;
     id["amd_year"] = amd["amd_year"] !== undefined ? String(amd["amd_year"]) : undefined;
   }
   if (d["evs_cor"] !== undefined) {
     const cor = d["evs_cor"] as TreeObject;
-    id["cor_separator"] = cor["cor_separator"] !== undefined ? String(cor["cor_separator"]) : "+";
+    id["cor_separator"] = supplementSeparator(cor);
     id["cor_kind"] = cor["cor_kind"] !== undefined ? String(cor["cor_kind"]) : "COR";
     id["cor_number"] = cor["cor_number"] !== undefined ? String(cor["cor_number"]) : undefined;
     id["cor_year"] = cor["cor_year"] !== undefined ? String(cor["cor_year"]) : undefined;
@@ -98,8 +122,8 @@ export function evsGrammarImplementation(
     parse(input: string): Identifier {
       const language = LANGUAGE_TAIL.exec(input)?.[1];
       const body = language !== undefined ? input.slice(0, input.length - language.length - 1) : input;
-      const tree = parseGrammar(evsGrammar, body);
-      return buildIdentifier(tree, language, resolveForeign);
+      const tree = substrate.boundToWire(substrate.parseBound(body)) as TreeObject;
+      return buildIdentifier(tree as Tree, language, resolveForeign);
     },
   };
 }
