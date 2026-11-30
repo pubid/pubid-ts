@@ -175,8 +175,12 @@ class IsoBuilder {
   build(data: Tree): BaseIdentifier {
     const tree = flatten(data);
     if (tree["joint_identifier"] !== undefined) {
-      // No corpus rows carry an IDF twin; fail rather than guess.
-      throw new ParseFailed("ISO: joint IDF identifiers are not ported", 0);
+      // The joint ISO|IDF face ("ISO 5537|IDF 26"): the artifact grammar
+      // parses the twin structurally and the ISO side builds; the twin
+      // stays unread until the Combined model ports (the artifact wins —
+      // the codegen differential pins this agreement).
+      const joint = flatten(tree["joint_identifier"] as Tree);
+      return this.build(joint["base"] as Tree);
     }
     if (tree["supplements"] !== undefined) return this.buildBundled(tree);
     // Bare TC reference (pubid-iso#285): tc_type is absent by

@@ -19,12 +19,13 @@ const SUPPLEMENT_TYPE_KEYS = ["amd", "cor", "suppl", "ext", "add"];
  * the ballot family. */
 export const BALLOT_STAGE_CODES = ["pdam", "damd", "fdamd", "fpdam"];
 
-const BASE_STAGE_TOKENS = stageTokens().filter((t) => {
-  // Supplement tokens are excluded from the base table by type key, but
-  // stageTokens() is type-agnostic here; the split is done via the
-  // supplement table below (tokens unique to supplement types).
-  return true;
-});
+// The abbr-only spellings of the artifact's typed_stages table
+// (grammars/iso.parg's `alt from_table "typed_stages" column "abbr"`):
+// rows with no stage code behind them never join the generated registry,
+// so the token list carries them by name.
+const ABBR_ONLY_STAGE_TOKENS = ["WD Study"];
+
+const BASE_STAGE_TOKENS = [...stageTokens(), ...ABBR_ONLY_STAGE_TOKENS];
 
 const DIRECTIVES_TOKENS = ["Directives Part", "Directives, Part", "Directives,", "Directives", "DIR"];
 const DIRECTIVES_SUPPLEMENT_TOKENS = ["DIR SUP", "Supplement", "SUP"];
@@ -231,6 +232,15 @@ function buildRules(): Record<string, P> {
   rule("tc_type", () => literalAlternation(TC_TYPES).as("tc_type"));
   rule("sc_type", () => str("SC/QC").or(str("SC")).as("sc_type"));
   rule("wg_type", () => literalAlternation(WG_TYPES).as("wg_type"));
+  // The optional segments are single-atom rules: a trailing `.then(a,
+  // b).maybe()` would leave the WHOLE rule wrapped in one Maybe, whose
+  // undefined match at the spine fails the parse instead of skipping
+  // (the artifact's `[ slash wg_type space (1*digit) as wg_number ]`
+  // brackets are group-internal; the bare route never parsed here).
+  rule("tc_working_group_part", () =>
+    str("/").then(rules["wg_type"]!, space, digits.as("wg_number")),
+  );
+  rule("tc_year_part", () => str(":").then(yearDigits.as("year")));
   // Bare TC reference (pubid-iso#285): "184/SC 4/WG 12 N10291" — the
   // ISO/TC route without the ORIGINATOR prefix; the SC segment is
   // required so bare numbers cannot leak into the route.
@@ -238,13 +248,13 @@ function buildRules(): Record<string, P> {
     digits.as("tc_number")
       .then(str("/"), rules["sc_type"]!, space, digits.as("sc_number"))
       .then(
-        str("/"),
-        rules["wg_type"]!,
+        rules["tc_working_group_part"]!.maybe(),
         space,
-        digits.as("wg_number"),
-      ).maybe()
-      .then(space, str("N"), space.maybe(), digits.as("number"))
-      .then(str(":"), yearDigits.as("year")).maybe(),
+        str("N"),
+        space.maybe(),
+        digits.as("number"),
+        rules["tc_year_part"]!.maybe(),
+      ),
   );
   rule("tc_subcommittee_part", () =>
     str("/")
