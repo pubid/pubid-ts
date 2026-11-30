@@ -7,9 +7,9 @@
 # (Components::Relation on the additive `relations` wire key,
 # equality_ignored) and the URN `edges` atom land in the same change.
 testsuite_ref: 1b03b915b05815641b731eb615f4f38a11373320
-# pubid-grammar main (8361d0a, grammar #158 wave-5): batches 1 and 2 of
-# the codegen manifest join (omg, w3c, tgpp, then sae, eu, jcgm, oasis,
-# xsf). No baked artifact changed against the previous pin (d2fbbc8) -
-# the vendor mirror is byte-identical, verified by the "Vendored
-# artifacts match the pinned grammar ref" gate at this ref.
-grammar_ref: 8361d0a7f62ec9b0c966dfaa24ffd8d4c215ef53
+# pubid-grammar main (1bbfb0f, grammar #168 wave-5 batch 3): ansi,
+# ccsds, wmo, easc, ecma, gb, iana, ietf, ogc join the codegen manifest.
+# No baked artifact changed against the previous pin (8361d0a) - the
+# vendor mirror is byte-identical, verified by the "Vendored artifacts
+# match the pinned grammar ref" gate at this ref.
+grammar_ref: 1bbfb0fe3c33f3f4f578d891c459fd0b4a8f4cfa
