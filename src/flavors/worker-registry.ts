@@ -50,7 +50,9 @@ import { jcgmGrammarImplementation } from "./jcgm/index.js";
 import * as etsiSubstrate from "./etsi/generated/substrate.js";
 import { etsiWorkerRuntime } from "./etsi/grammar.worker.js";
 import { makeEtsiGrammarImplementation } from "./etsi/implementation.js";
-import { jisGrammarImplementation } from "./jis/index.js";
+import * as jisSubstrate from "./jis/generated/substrate.js";
+import { jisWorkerRuntime } from "./jis/grammar.worker.js";
+import { makeJisGrammarImplementation } from "./jis/implementation.js";
 import * as iecSubstrate from "./iec/generated/substrate.js";
 import { iecWorkerRuntime } from "./iec/grammar.worker.js";
 import { makeIecGrammarImplementation } from "./iec/implementation.js";
@@ -134,7 +136,12 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => etsiSubstrate.boundToWire(etsiSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    jis: jisGrammarImplementation(),
+    jis: (() => {
+      jisSubstrate.registerRuntime(jisWorkerRuntime);
+      return makeJisGrammarImplementation(
+        (body) => jisSubstrate.boundToWire(jisSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     iec: (() => {
       iecSubstrate.registerRuntime(iecWorkerRuntime);
       return makeIecGrammarImplementation(
