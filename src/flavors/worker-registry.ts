@@ -1,8 +1,9 @@
 //! The worker-safe grammar registry for the shared-builder flavors
 //! (pubid/pubid-ts#236): a `ForeignResolver` over the flavors whose
 //! implementations carry no `node:*` module — the pure-TS parslet
-//! ports plus the worker entries #232 shipped (oiml rides its worker
-//! entry; iso and iec are parg-free node entries). This is what the
+//! ports plus the worker entries #232 shipped (oiml and iso ride
+//! their worker entries; iec is parg-backed node-side and rides its
+//! worker entry over the pure-TS engine). This is what the
 //! central barrel (`flavors/index.js`) CANNOT be in a worker: it
 //! statically imports the parg-backed flavors (nist, ieee, ansi,
 //! arxiv, doi_pfs, …), whose implementations reach
@@ -62,7 +63,7 @@ import { makeCieGrammarImplementation } from "./cie/implementation.js";
 import * as bipmSubstrate from "./bipm/generated/substrate.js";
 import { bipmWorkerRuntime } from "./bipm/grammar.worker.js";
 import { makeBipmGrammarImplementation } from "./bipm/implementation.js";
-import { isoGrammarImplementation } from "./iso/index.js";
+import { isoWorkerGrammarImplementation } from "./iso/worker.js";
 import * as cenSubstrate from "./cen_cenelec/generated/substrate.js";
 import { cenCenelecWorkerRuntime } from "./cen_cenelec/grammar.worker.js";
 import { makeCenCenelecGrammarImplementation } from "./cen_cenelec/implementation.js";
@@ -160,7 +161,7 @@ export function workerForeignResolver(): ForeignResolver {
         (body) => bipmSubstrate.boundToWire(bipmSubstrate.parseBound(body)) as TreeObject,
       );
     })(),
-    iso: isoGrammarImplementation(),
+    iso: isoWorkerGrammarImplementation(),
     cen_cenelec: (() => {
       cenSubstrate.registerRuntime(cenCenelecWorkerRuntime);
       return makeCenCenelecGrammarImplementation(

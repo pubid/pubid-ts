@@ -10,7 +10,7 @@
 //!     const oiml = oimlWorkerGrammarImplementation();
 //!     oiml.parse("OIML R 49-1:2024");
 
-import { isoGrammarImplementation } from "../iso/index.js";
+import { isoWorkerGrammarImplementation } from "../iso/worker.js";
 import type { TreeObject } from "../../grammar/engine.js";
 import type { FlavorImplementation } from "../../conformance/implementation.js";
 import * as substrate from "./generated/substrate.js";
@@ -24,6 +24,6 @@ export function oimlWorkerGrammarImplementation(): FlavorImplementation {
   substrate.registerRuntime(oimlWorkerRuntime);
   return makeOimlGrammarImplementation(
     (body) => substrate.boundToWire(substrate.parseBound(body)) as TreeObject,
-    (flavor) => (flavor === "iso" ? isoGrammarImplementation() : undefined),
+    (flavor) => (flavor === "iso" ? isoWorkerGrammarImplementation() : undefined),
   );
 }

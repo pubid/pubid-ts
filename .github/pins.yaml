@@ -7,15 +7,13 @@
 # 9,353 ledger cases, the tree the pubid-urn parity fixture and the
 # conformance gate run against.
 testsuite_ref: 2b34199a15779719deed08950091772040956af4
-# pubid-grammar main (3eaabb8c, grammar #164): the wave-4 codegen round
-# (issue #158) - the seven big-semantics flavors (itu jis iec bipm oiml
-# nist ieee) join the codegen manifest with their substrates; the pin
-# also folds in the checksum-honest PFS substrate adoption (the
-# bsi_pfs/etsi_pfs artifacts re-baked under the 2.0.0 compiler stamp)
-# and the ieee dotted-triple draft / cor_month / bare-IEEE colon-year
-# captures (relaton-data-ieee#10), and the data-format artifacts
-# (csv ini json lua toml) re-home to parsanol/grammars and drop from
-# the vendor mirror - the artifact vendor/parg was re-mirrored from,
-# byte-checked (the "Vendored artifacts match the pinned grammar ref"
-# gate) at this ref.
-grammar_ref: 3eaabb8c098b653547c3cd3eae2dabe75844f617
+# pubid-grammar main (d2fbbc8, grammar #165): the TERMINAL codegen round
+# (issue #158) - iso joins the codegen manifest with its substrate, the
+# only flavor whose artifact declares render + derive, so the emitted
+# substrate now carries the M3/M4 executable surfaces (the declared F6
+# render spec + local evaluator, the derive templates + interpolator);
+# the emitters' declared-spec split leaves the 24 existing flavors'
+# substrates byte-identical, and no artifact changed (the vendor mirror
+# is byte-identical, verified by the "Vendored artifacts match the
+# pinned grammar ref" gate at this ref).
+grammar_ref: d2fbbc8eecf7030b27d04a1372e395f6be9eda07
