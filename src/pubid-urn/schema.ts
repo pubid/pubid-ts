@@ -13,7 +13,7 @@
  * to every type, plus one TypeSchema per concrete type.
  */
 
-export type AtomKind = "string" | "list" | "bool" | "bools" | "int" | "id" | "ids";
+export type AtomKind = "string" | "list" | "bool" | "bools" | "int" | "id" | "ids" | "edges";
 export type FacetKind = "string" | "list" | "bool" | "bools";
 export type CoreKind = "string" | "int";
 
@@ -193,7 +193,7 @@ function buildFacet(path: string, name: string, kind?: FacetKind): Facet {
   return new Facet(path, name, checkKind(path, kind, FACET_KINDS, "facet") as FacetKind);
 }
 
-const ATOM_KINDS: readonly string[] = ["string", "list", "bool", "bools", "int", "id", "ids"];
+const ATOM_KINDS: readonly string[] = ["string", "list", "bool", "bools", "int", "id", "ids", "edges"];
 const FACET_KINDS: readonly string[] = ["string", "list", "bool", "bools"];
 
 /** A path with "*" reads a list, so its kind must be a list kind. */

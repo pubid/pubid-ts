@@ -3,6 +3,7 @@ import type { IdentifierStatic } from "../../model/identifier.js";
 import { extendAttributes, keyValue, type FieldMapping } from "../../model/attribute.js";
 import { PubidDate, Language, Iteration } from "../../model/component.js";
 import { Component } from "../../model/component.js";
+import { Relation, AMENDS } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { ISO_TYPED_STAGES, type IsoTypedStage } from "./stages.generated.js";
 
@@ -413,10 +414,17 @@ let iwaMappings: FieldMapping[] | undefined;
 
 function isoClass(spec: LeafSpec): IdentifierStatic {
   const base = spec.supplement === true ? IsoSupplementIdentifier : spec.bundled === true ? IsoBundledBase : IsoSingleIdentifier;
+  // The document graph (pubid#806): the ISO amendment states an `amends`
+  // edge toward its base, on the additive `relations` wire key — the
+  // corrigendum states none (no attested verb). The wire position is the
+  // reference's key_value order: after `stage`, before `base`.
+  const amendmentEdge = spec.kind === "amendment";
   class IsoConcrete extends base {
     static polymorphicName = `pubid:iso:${spec.kind}`;
     static typeKey = spec.typeKey;
-    static attributes = extendAttributes(base, {});
+    static attributes = extendAttributes(base, amendmentEdge ? {
+      relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
+    } : {});
     static mappings = spec.typeKey === "iwa"
       ? (iwaMappings ??= SINGLE_MAPPINGS.map((m) => {
         if (m.wire !== "publisher") return m;
@@ -431,8 +439,19 @@ function isoClass(spec: LeafSpec): IdentifierStatic {
           },
         };
       }))
-      : (spec.supplement === true ? SUPPLEMENT_MAPPINGS : SINGLE_MAPPINGS);
+      : (amendmentEdge
+        ? [...SUPPLEMENT_MAPPINGS.slice(0, -2), { wire: "relations", to: "relations" }, ...SUPPLEMENT_MAPPINGS.slice(-2)]
+        : (spec.supplement === true ? SUPPLEMENT_MAPPINGS : SINGLE_MAPPINGS));
     static urnGenerator = IsoUrnGenerator;
+
+    /** Identifiers::Amendment#derive_relations: the amendment's `base`
+     *  IS the amendment reference, stated as an `amends` edge toward the
+     *  document it amends. */
+    protected deriveRelations(): Relation[] {
+      if (!amendmentEdge) return [];
+      const base = (this as unknown as { base?: IsoIdentifier }).base;
+      return base === undefined ? [] : [new Relation({ type: AMENDS, targets: [base] })];
+    }
   }
   registerType(IsoConcrete as unknown as IdentifierStatic);
   return IsoConcrete as unknown as IdentifierStatic;

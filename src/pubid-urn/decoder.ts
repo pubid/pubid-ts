@@ -146,7 +146,49 @@ export class Decoder {
     if (atom.kind === "int") return this.integer(raw);
     if (atom.kind === "id") return this.nested(raw);
     if (atom.kind === "ids") return splitTop(raw, ",").map((item) => this.nested(item));
+    if (atom.kind === "edges") return this.decodeEdges(raw);
     return this.slotValue(raw, atom);
+  }
+
+  /** The document graph (pubid#806): the inverse of Encoder#edgeValue —
+   *  one "<type>-(<targets>)[-<clauses>]" segment per edge, joined by a
+   *  top-level comma. The edge hash carries its keys in the reference's
+   *  serialization order: type, targets, then the face clauses. */
+  private decodeEdges(raw: string): unknown {
+    return splitTop(raw, ",").map((item) => this.decodeEdge(item));
+  }
+
+  private decodeEdge(item: string): Record<string, unknown> {
+    const parts = splitTop(item, "-");
+    const type = parts.shift() as string;
+    if (!/^[a-z][a-z0-9_]*$/.test(type)) {
+      this.fail(`bad relation type ${JSON.stringify(type)}`);
+    }
+    const edge: Record<string, unknown> = {
+      type,
+      targets: this.identifierGroup(parts.shift() as string),
+    };
+    const intermediates: Record<string, unknown>[] = [];
+    while (parts.length > 0) {
+      const part = parts.shift() as string;
+      if (part === "approved") {
+        edge["approved_amendments_flag"] = true;
+      } else if (part.startsWith("(")) {
+        intermediates.push(...this.identifierGroup(part));
+      } else {
+        this.fail(`bad relation clause ${JSON.stringify(part)}`);
+      }
+    }
+    if (intermediates.length > 0) edge["intermediate_amendments"] = intermediates;
+    return edge;
+  }
+
+  /** One bracketed, comma-joined list of nested identifiers. */
+  private identifierGroup(raw: string): Record<string, unknown>[] {
+    if (!raw.startsWith("(") || !raw.endsWith(")")) {
+      this.fail(`nested identifier list ${JSON.stringify(raw)} needs brackets`);
+    }
+    return splitTop(raw.slice(1, -1), ",").map((item) => this.nested(item));
   }
 
   /** The value of a :string, :bool or list atom, or of a facet. */

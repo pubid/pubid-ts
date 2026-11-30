@@ -3,6 +3,7 @@ import type { IdentifierStatic } from "../../model/identifier.js";
 import { extendAttributes, keyValue } from "../../model/attribute.js";
 import type { FieldMapping } from "../../model/attribute.js";
 import { Language, PubidDate, Iteration } from "../../model/component.js";
+import { Relation, CONSOLIDATES } from "../../model/relation.js";
 
 /**
  * IEC model classes (lib/pubid/iec/identifiers/*). The typed stage is a
@@ -963,11 +964,26 @@ function iecConsolidatedClass(): IdentifierStatic {
   class IecConsolidatedIdentifier extends IecIdentifier {
     static polymorphicName = "pubid:iec:consolidated-identifier";
     static attributes = extendAttributes(BaseIdentifier, {
+      // The document graph (pubid#806): the chain states `consolidates`
+      // toward its first member, on the additive `relations` wire key —
+      // equality ignores it, render never reads it.
+      relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
       identifiers: { type: IecIdentifier as unknown as IdentifierStatic, collection: true, initializeEmpty: true },
     });
-    static mappings = keyValue({ wire: "identifiers", to: "identifiers" });
+    static mappings = keyValue(
+      { wire: "relations", to: "relations" },
+      { wire: "identifiers", to: "identifiers" },
+    );
 
     declare readonly identifiers: IecIdentifier[];
+
+    /** Components::Relation::ConsolidatedEdge: the chain `BASE+A1+A2`
+     *  folds its amendments into the first member, so the bundle
+     *  consolidates that document. */
+    protected deriveRelations(): Relation[] {
+      const member = this.identifiers[0];
+      return member === undefined ? [] : [new Relation({ type: CONSOLIDATES, targets: [member] })];
+    }
 
     /** Dropping the supplement layer yields the leading member — the base
      *  standard alone (the CEN counterpart's shape). This is what makes the

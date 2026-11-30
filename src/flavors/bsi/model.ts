@@ -2,6 +2,7 @@ import { BaseIdentifier, registerType } from "../../model/identifier.js";
 import type { IdentifierStatic } from "../../model/identifier.js";
 import { keyValue, extendAttributes, type AttributeTable, type FieldMapping } from "../../model/attribute.js";
 import { PubidDate, Publisher } from "../../model/component.js";
+import { Relation, CONSOLIDATES } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 
 /**
@@ -447,6 +448,16 @@ function bsiClassWith(spec: TypeSpec, extraAttrs: AttributeTable, render: (id: n
         return first !== undefined ? first.root() : this;
       }
       return this;
+    }
+
+    /** Components::Relation::ConsolidatedEdge (pubid#806), on the
+     *  consolidated bundle only: the chain `BASE+A1+A2` folds its
+     *  amendments into the first member, so the bundle consolidates that
+     *  document. */
+    protected deriveRelations(): Relation[] {
+      if (rootKind !== "first") return [];
+      const member = (this as unknown as { identifiers?: BsiIdentifier[] }).identifiers?.[0];
+      return member === undefined ? [] : [new Relation({ type: CONSOLIDATES, targets: [member] })];
     }
 
     render(): string {
@@ -989,6 +1000,11 @@ interface ConsolidatedLike extends BsiIdentifier {
 export const ConsolidatedIdentifierClass = bsiClassWith(
   { kind: "consolidated-identifier", rootKind: "first" },
   {
+    // The document graph (pubid#806): the chain states `consolidates`
+    // toward its first member, on the additive `relations` wire key —
+    // equality ignores it, render never reads it. Declared BEFORE
+    // `identifiers`, the order the wire serializes.
+    relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
     identifiers: { type: BsiIdentifier as unknown as IdentifierStatic, collection: true },
   },
   (id: ConsolidatedLike) => {

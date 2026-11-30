@@ -6,6 +6,7 @@ import type { IdentifierStatic } from "../../model/identifier.js";
 import { resolveType } from "../../model/identifier.js";
 import { extendAttributes, keyValue, type FieldMapping } from "../../model/attribute.js";
 import { PubidDate, Publisher } from "../../model/component.js";
+import { Relation, CONSOLIDATES } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { grammarImplementation } from "../index.js";
 import { TYPED_STAGES_REGISTRY, type BsiTypedStage } from "../bsi/model.js";
@@ -535,6 +536,12 @@ export class BsiPfsConsolidatedIdentifier extends BsiPfsIdentifier {
   }
   static get attributes() {
     return extendAttributes(BaseIdentifier, {
+      // The document graph (pubid#806): the chain states `consolidates`
+      // toward its first member, on the additive `relations` wire key —
+      // equality ignores it, render never reads it. Declared BEFORE
+      // `identifiers`, the order the wire serializes (the coded engine's
+      // shape — the parity fixture carries it on both engines).
+      relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
       identifiers: {
         type: BsiPfsIdentifier as unknown as IdentifierStatic,
         collection: true,
@@ -542,7 +549,10 @@ export class BsiPfsConsolidatedIdentifier extends BsiPfsIdentifier {
     });
   }
   static get mappings(): FieldMapping[] {
-    return keyValue({ wire: "identifiers", to: "identifiers" });
+    return keyValue(
+      { wire: "relations", to: "relations" },
+      { wire: "identifiers", to: "identifiers" },
+    );
   }
   /** The declared marker-less bundle (the coded-BSI compact-hash rule):
    *  the delegated publisher leaves the wrapper's own wire entry, and
@@ -560,6 +570,15 @@ export class BsiPfsConsolidatedIdentifier extends BsiPfsIdentifier {
   static urnGenerator = BsiPfsUrnGenerator;
 
   declare readonly identifiers: BsiPfsIdentifier[];
+
+  /** Components::Relation::ConsolidatedEdge: the chain `BASE+A1+A2`
+   *  folds its amendments into the first member, so the bundle
+   *  consolidates that document — the coded engine's derivation, on the
+   *  PFS mirror class too. */
+  protected deriveRelations(): Relation[] {
+    const member = this.identifiers[0];
+    return member === undefined ? [] : [new Relation({ type: CONSOLIDATES, targets: [member] })];
+  }
 
   /** The origin document: members live in `identifiers`, so the walk
    *  starts at the first member. */

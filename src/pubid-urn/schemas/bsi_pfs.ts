@@ -28,6 +28,7 @@ export const bsiPfsSchema = define("bsi_pfs", (s) => {
   s.atom("typed_stage.type_code", "tstypecode");
   s.atom("typed_stage.harmonized_stages", "tshs", "list");
   s.atom("identifiers", "ids", "ids");
+  s.atom("relations", "edges", "edges");
 
   s.type("pubid:bsi:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:bsi:adopted-international-standard", "ais", { core: [] });

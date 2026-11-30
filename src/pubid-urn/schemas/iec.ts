@@ -34,6 +34,7 @@ export const iecSchema = define("iec", (s) => {
   s.atom("cispr_identifier", "cispr", "id");
   s.atom("languages.*.code", "lang");
   s.atom("identifiers", "ids", "ids");
+  s.atom("relations", "edges", "edges");
 
   s.facet("languages.*.original_code", "langsrc");
 

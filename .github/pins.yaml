@@ -1,19 +1,15 @@
-# pubid-testsuite (2b34199, the iec+ieee round:freeze at pubid
-# e98cf98d51c9): the round the new ieee artifact (the dotted-triple
-# draft, cor_month and the bare-IEEE colon-year captures,
-# relaton-data-ieee#10) re-freezes the ieee rows against, and the round
-# that carries the reconciled bsi_pfs ledger (the standalone-AMD family
-# absorbed, 847/653) plus the _pfs flavor row trees - iec 12,357, ieee
-# 9,353 ledger cases, the tree the pubid-urn parity fixture and the
-# conformance gate run against.
-testsuite_ref: 2b34199a15779719deed08950091772040956af4
-# pubid-grammar main (d2fbbc8, grammar #165): the TERMINAL codegen round
-# (issue #158) - iso joins the codegen manifest with its substrate, the
-# only flavor whose artifact declares render + derive, so the emitted
-# substrate now carries the M3/M4 executable surfaces (the declared F6
-# render spec + local evaluator, the derive templates + interpolator);
-# the emitters' declared-spec split leaves the 24 existing flavors'
-# substrates byte-identical, and no artifact changed (the vendor mirror
-# is byte-identical, verified by the "Vendored artifacts match the
-# pinned grammar ref" gate at this ref).
-grammar_ref: d2fbbc8eecf7030b27d04a1372e395f6be9eda07
+# pubid-testsuite (1b03b91, tip): the document-graph round:freezes
+# (pubid#806 at 43340bd4 - iso, iec, bsi, cen_cenelec, csa, evs, gost,
+# bsi_pfs, cen_pfs) plus the wave-5 rounds (omg, w3c, tgpp, sae, eu,
+# jcgm, oasis, xsf). The graph round adds the `relations` edges to the
+# amendment/corrigendum and consolidated ledgers corpus-wide, so the
+# canonical hashes this pin carries name the edges - the model deltas
+# (Components::Relation on the additive `relations` wire key,
+# equality_ignored) and the URN `edges` atom land in the same change.
+testsuite_ref: 1b03b915b05815641b731eb615f4f38a11373320
+# pubid-grammar main (8361d0a, grammar #158 wave-5): batches 1 and 2 of
+# the codegen manifest join (omg, w3c, tgpp, then sae, eu, jcgm, oasis,
+# xsf). No baked artifact changed against the previous pin (d2fbbc8) -
+# the vendor mirror is byte-identical, verified by the "Vendored
+# artifacts match the pinned grammar ref" gate at this ref.
+grammar_ref: 8361d0a7f62ec9b0c966dfaa24ffd8d4c215ef53

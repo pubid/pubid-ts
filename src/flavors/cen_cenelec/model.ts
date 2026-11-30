@@ -2,6 +2,7 @@ import { BaseIdentifier, registerType } from "../../model/identifier.js";
 import type { IdentifierStatic } from "../../model/identifier.js";
 import { extendAttributes, keyValue, type FieldMapping } from "../../model/attribute.js";
 import { PubidDate } from "../../model/component.js";
+import { Relation, CONSOLIDATES } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 
 /**
@@ -531,14 +532,29 @@ export const ConsolidatedIdentifierClass = (() => {
     static urnGenerator = CenUrnGenerator;
     static get attributes() {
       return extendAttributes(CenIdentifier, {
+        // The document graph (pubid#806): the chain states `consolidates`
+        // toward its first member, on the additive `relations` wire key —
+        // equality ignores it, render never reads it.
+        relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
         identifiers: { type: CenIdentifier as unknown as IdentifierStatic, collection: true },
       });
     }
     static get mappings() {
-      return [{ wire: "identifiers", to: "identifiers" } as FieldMapping];
+      return [
+        { wire: "relations", to: "relations" } as FieldMapping,
+        { wire: "identifiers", to: "identifiers" } as FieldMapping,
+      ];
     }
 
     declare readonly identifiers: CenIdentifier[];
+
+    /** Components::Relation::ConsolidatedEdge: the chain `BASE+A1+A2`
+     *  folds its amendments into the first member, so the bundle
+     *  consolidates that document. */
+    protected deriveRelations(): Relation[] {
+      const member = this.identifiers[0];
+      return member === undefined ? [] : [new Relation({ type: CONSOLIDATES, targets: [member] })];
+    }
 
     render(): string {
       const [base, ...supplements] = this.identifiers;

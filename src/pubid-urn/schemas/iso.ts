@@ -24,6 +24,7 @@ export const isoSchema = define("iso", (s) => {
   s.atom("supplement_version", "v");
   s.atom("languages.*.code", "lang");
   s.atom("locality.value", "loc");
+  s.atom("relations", "edges", "edges");
 
   s.facet("languages.*.original_code", "langsrc");
   s.facet("edition.original_text", "edsrc");

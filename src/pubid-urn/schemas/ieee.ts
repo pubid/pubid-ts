@@ -69,6 +69,7 @@ export const ieeeSchema = define("ieee", (s) => {
   s.atom("note", "note");
   s.atom("parenthetical_content", "paren");
   s.atom("relationships.*.relationship_type", "rel");
+  s.atom("relations", "edges", "edges");
   s.atom("ieee_identifier", "ieeeid", "id");
   s.atom("iec_identifier", "iecid", "id");
   s.atom("first_identifier", "first", "id");

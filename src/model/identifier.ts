@@ -21,6 +21,7 @@
 import type { AttributeTable, FieldMapping, AttributeSpec, ComponentCtor } from "./attribute.js";
 import { FLAT_SCALAR_COMPONENTS, FLAT_SCALAR_FIELDS, BASE_ATTRIBUTES } from "./attribute.js";
 import { Component } from "./component.js";
+import { Relation } from "./relation.js";
 import { BaseUrnGenerator } from "./urn-generator.js";
 import { generate as generatePubidUrn } from "../pubid-urn/index.js";
 
@@ -134,6 +135,26 @@ export abstract class BaseIdentifier {
         (this as Record<string, unknown>)[name] = [];
       }
     }
+    // The document graph (pubid#806): fill `relations` once, from the
+    // relation-bearing attributes already assigned. Edges the caller
+    // stated explicitly win — from_hash restores `relations` from the
+    // wire through the constructor and never re-derives, so a stored row
+    // round-trips byte-identically; a parsed face derives here.
+    const relations = (this as Record<string, unknown>)["relations"] as Relation[] | undefined;
+    if (relations === undefined || relations.length === 0) {
+      const edges = this.deriveRelations();
+      if (edges.length > 0) (this as Record<string, unknown>)["relations"] = edges;
+    }
+  }
+
+  /** The relation edges (Components::Relation, pubid#806) this
+     identifier's own attributes state — the consolidated bundles of
+     iec/bsi/cen_cenelec state `consolidates` toward their first member
+     and the ISO amendment states `amends` toward its base. Default:
+     none. Only a class that declares the `relations` attribute (and its
+     wire mapping) may return edges, or they would never serialize. */
+  protected deriveRelations(): Relation[] {
+    return [];
   }
 
   /** The human form (Ruby render(format: :human) → the flavor renderer). */

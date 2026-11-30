@@ -18,6 +18,7 @@ export const cenPfsSchema = define("cen_pfs", (s) => {
   s.atom("stage", "stage");
   s.atom("adopted", "adopted", "id");
   s.atom("identifiers", "ids", "ids");
+  s.atom("relations", "edges", "edges");
 
   s.type("pubid:cencenelec:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:cencenelec:amendment", "amd", { core: [] });

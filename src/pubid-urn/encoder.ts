@@ -104,6 +104,11 @@ export class Encoder {
         .map((hash) => nested(hash as Record<string, unknown>))
         .join(",");
     }
+    if (atom.kind === "edges") {
+      return (typed(value, "array", atom, schema) as unknown[])
+        .map((edge) => edgeValue(typed(edge, "hash", atom, schema) as Record<string, unknown>, atom, schema))
+        .join(",");
+    }
     return this.slotValue(value, atom, schema);
   }
 
@@ -138,6 +143,37 @@ export class Encoder {
 
 function nested(hash: Record<string, unknown>): string {
   return `(${new _Encoder(hash).body()})`;
+}
+
+const RELATION_TYPE = /^[a-z][a-z0-9_]*$/;
+
+/** The document graph (pubid#806): one "<type>-(<targets>)
+ *  [-<clauses>]" segment per edge, joined by a top-level comma — the
+ *  mirror of Encoder#edge_value. "-" separates and not ":", because a
+ *  top-level ":" would end the atom token; everything bracketed is
+ *  paren-protected from the splitters. The relation type words never
+ *  carry a "-", so the type reads unambiguously before the first
+ *  bracketed group. */
+function edgeValue(edge: Record<string, unknown>, atom: Atom, schema: TypeSchema): string {
+  const type = edge["type"];
+  if (typeof type !== "string" || !RELATION_TYPE.test(type)) {
+    throw new InvalidInputError(
+      `${schema.type} ${atom.path}: ${inspect(type)} is not a relation type`,
+    );
+  }
+  const targets = edge["targets"];
+  if (!Array.isArray(targets) || targets.length === 0) {
+    throw new InvalidInputError(
+      `${schema.type} ${atom.path}: the ${JSON.stringify(type)} edge states no targets`,
+    );
+  }
+  const parts = [`${type}-(${targets.map((t) => nested(typed(t, "hash", atom, schema) as Record<string, unknown>)).join(",")})`];
+  const intermediates = edge["intermediate_amendments"];
+  if (Array.isArray(intermediates) && intermediates.length > 0) {
+    parts.push(`(${intermediates.map((t) => nested(typed(t, "hash", atom, schema) as Record<string, unknown>)).join(",")})`);
+  }
+  if (edge["approved_amendments_flag"] === true) parts.push("approved");
+  return parts.join("-");
 }
 
 /** A decimal never has the shape of structure, so it needs no escape. */
