@@ -69,11 +69,14 @@ import "./calconnect/index.js";
 // iala (pubid/pubid-grammar#158): the same move — the classes live on
 // iala/model.js now that the index carries the substrate's node-only
 // runtime registration.
+// etsi (pubid/pubid-grammar#162): the same move — the classes live on
+// etsi/model.js now that the index carries the substrate's node-only
+// runtime registration.
 import "./ccsds/model.js";
 import "./doi/index.js";
 import "./easc/index.js";
 import "./ecma/index.js";
-import "./etsi/index.js";
+import "./etsi/model.js";
 import "./gb/index.js";
 import "./iana/index.js";
 import "./ietf/index.js";
