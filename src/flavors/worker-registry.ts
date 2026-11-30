@@ -36,13 +36,10 @@ import { doiGrammarImplementation } from "./doi/index.js";
 import { ianaGrammarImplementation } from "./iana/index.js";
 import { unGrammarImplementation } from "./un/index.js";
 import { plateauGrammarImplementation } from "./plateau/index.js";
-import { w3cGrammarImplementation } from "./w3c/index.js";
-import { omgGrammarImplementation } from "./omg/index.js";
 import { ogcGrammarImplementation } from "./ogc/index.js";
 import { isbnGrammarImplementation } from "./isbn/index.js";
 import { eascGrammarImplementation } from "./easc/index.js";
 import { ecmaGrammarImplementation } from "./ecma/index.js";
-import { tgppGrammarImplementation } from "./tgpp/index.js";
 import { oasisGrammarImplementation } from "./oasis/index.js";
 import { ihoGrammarImplementation } from "./iho/index.js";
 import { calconnectGrammarImplementation } from "./calconnect/index.js";
@@ -102,6 +99,15 @@ import { ietfGrammarImplementation } from "./ietf/index.js";
 import * as ialaSubstrate from "./iala/generated/substrate.js";
 import { ialaWorkerRuntime } from "./iala/grammar.worker.js";
 import { makeIalaGrammarImplementation } from "./iala/implementation.js";
+import * as omgSubstrate from "./omg/generated/substrate.js";
+import { omgWorkerRuntime } from "./omg/grammar.worker.js";
+import { makeOmgGrammarImplementation } from "./omg/implementation.js";
+import * as w3cSubstrate from "./w3c/generated/substrate.js";
+import { w3cWorkerRuntime } from "./w3c/grammar.worker.js";
+import { makeW3cGrammarImplementation } from "./w3c/implementation.js";
+import * as tgppSubstrate from "./tgpp/generated/substrate.js";
+import { tgppWorkerRuntime } from "./tgpp/grammar.worker.js";
+import { makeTgppGrammarImplementation } from "./tgpp/implementation.js";
 
 /** The worker-available flavor implementations, wired to each other:
  * every member's foreign lookups run over this same set (so bsi's
@@ -119,13 +125,28 @@ export function workerForeignResolver(): ForeignResolver {
     iana: ianaGrammarImplementation(),
     un: unGrammarImplementation(),
     plateau: plateauGrammarImplementation(),
-    w3c: w3cGrammarImplementation(),
-    omg: omgGrammarImplementation(),
+    w3c: (() => {
+      w3cSubstrate.registerRuntime(w3cWorkerRuntime);
+      return makeW3cGrammarImplementation(
+        (body) => w3cSubstrate.boundToWire(w3cSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
+    omg: (() => {
+      omgSubstrate.registerRuntime(omgWorkerRuntime);
+      return makeOmgGrammarImplementation(
+        (body) => omgSubstrate.boundToWire(omgSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     ogc: ogcGrammarImplementation(),
     isbn: isbnGrammarImplementation(),
     easc: eascGrammarImplementation(),
     ecma: ecmaGrammarImplementation(),
-    tgpp: tgppGrammarImplementation(),
+    tgpp: (() => {
+      tgppSubstrate.registerRuntime(tgppWorkerRuntime);
+      return makeTgppGrammarImplementation(
+        (body) => tgppSubstrate.boundToWire(tgppSubstrate.parseBound(body)) as TreeObject,
+      );
+    })(),
     oasis: oasisGrammarImplementation(),
     iho: ihoGrammarImplementation(),
     calconnect: calconnectGrammarImplementation(),

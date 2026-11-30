@@ -33,16 +33,20 @@ test("omg parses open-ended beyond the corpus", () => {
   // Slash-separated part after a version normalizes to the space form.
   assert.equal(impl.parse("OMG DDS 1.4/PDF").toHuman(), "OMG DDS 1.4 PDF");
   assert.equal(impl.parse("OMG DDS 1.4/PDF").toUrn(), "urn:omg:-PDF");
-  // Beta label spellings the corpus lacks.
-  assert.deepEqual(impl.parse("OMG X 1.0 beta 2").toHash(), {
+  // Beta label spellings the corpus lacks. The reference's acronym rule
+  // needs two or more characters (artifact omg.parg, which the gem's
+  // own parse runs through — the substrate migration found the hand
+  // grammar's single-letter acronym and beta drift here), so the
+  // beyond-corpus spellings ride multi-char acronyms.
+  assert.deepEqual(impl.parse("OMG UML 2.5.1 beta 2").toHash(), {
     _type: "pubid:omg:specification",
-    acronym: "X",
-    version: "1.0 beta 2",
+    acronym: "UML",
+    version: "2.5.1 beta 2",
   });
-  assert.deepEqual(impl.parse("OMG X 1.0 betawave").toHash(), {
+  assert.deepEqual(impl.parse("OMG DDS-PSM-Cxx 1.2 betawave").toHash(), {
     _type: "pubid:omg:specification",
-    acronym: "X",
-    version: "1.0",
+    acronym: "DDS-PSM-Cxx",
+    version: "1.2",
     part: "betawave",
   });
   // Part directly after the acronym (no version).
