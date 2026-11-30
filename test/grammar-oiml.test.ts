@@ -5,14 +5,11 @@ import { checkCase, runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { oimlGrammarImplementation } from "../src/flavors/oiml/index.js";
 import { grammarImplementation } from "../src/flavors/index.js";
-import { parseGrammar } from "../src/grammar/engine.js";
-import { oimlGrammar } from "../src/flavors/oiml/grammar.js";
 
-// Grammar wave 1: the OIML parslet grammar ported 1:1 from
-// lib/pubid/oiml/parser.rb, run against the full OIML corpus slice
-// through the SAME conformance checks corpus mode uses. This is the
-// parity floor: a wave can never regress below what corpus mode
-// resolved.
+// The OIML flavor on the generated substrate (pubid/pubid-grammar#164),
+// run against the full OIML corpus slice through the SAME conformance
+// checks corpus mode uses. This is the parity floor: a wave can never
+// regress below what corpus mode resolved.
 
 const TESTSUITE_DIR =
   process.env["TESTSUITE_DIR"] ?? "../pubid-testsuite/tests";
@@ -52,6 +49,7 @@ test("every OIML corpus case passes through the grammar", () => {
 });
 
 test("the grammar rejects non-identifiers (parse, never nil)", () => {
-  assert.throws(() => parseGrammar(oimlGrammar, "not an oiml identifier"));
-  assert.throws(() => parseGrammar(oimlGrammar, "ISO 8601:2004"));
+  const impl = oimlGrammarImplementation();
+  assert.throws(() => impl.parse("not an oiml identifier"));
+  assert.throws(() => impl.parse("ISO 8601:2004"));
 });

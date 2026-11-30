@@ -525,13 +525,16 @@ function buildShortAmendment(tree: TreeObject): BaseIdentifier {
     subpart: baseCode?.["subpart"],
   }) as unknown as OimlSingle;
 
-  const editionFormat = isObj(tree["edition_format"]) ? tree["edition_format"] : undefined;
-  const yearValue = editionFormat ? editionFormat["year"] : tree["year"];
+  // The declared wire keeps the format word flat ("edition_format":
+  // "Edition") with the ordinal and the year as sibling captures —
+  // the long-format flag is the word's presence.
+  const longFormat = tree["edition_format"] !== undefined;
+  const yearValue = tree["year"];
 
   const attrs: Record<string, unknown> = {
     publisher: "OIML",
     base,
-    parsed_format: editionFormat ? "long" : "short",
+    parsed_format: longFormat ? "long" : "short",
   };
   const suppYear = str(yearValue);
   if (suppYear !== undefined) attrs["supp_year"] = suppYear;
@@ -555,13 +558,16 @@ function buildSupplement(tree: TreeObject): BaseIdentifier {
 
   const base = buildOimlIdentifier(tree["base"]) as unknown as OimlSingle;
 
-  const editionFormat = isObj(tree["edition_format"]) ? tree["edition_format"] : undefined;
-  const yearValue = editionFormat ? editionFormat["year"] : tree["year"];
+  // The declared wire keeps the format word flat ("edition_format":
+  // "Edition") with the ordinal and the year as sibling captures —
+  // the long-format flag is the word's presence.
+  const longFormat = tree["edition_format"] !== undefined;
+  const yearValue = tree["year"];
 
   const attrs: Record<string, unknown> = {
     publisher: "OIML",
     base,
-    parsed_format: editionFormat ? "long" : "short",
+    parsed_format: longFormat ? "long" : "short",
   };
   const suppYear = str(yearValue);
   if (suppYear !== undefined) attrs["supp_year"] = suppYear;
@@ -598,21 +604,16 @@ function buildBaseDocument(tree: TreeObject): BaseIdentifier {
   if (codeSuffix !== undefined) attrs["suffix"] = codeSuffix;
   if ("space_suffix" in tree) attrs["space_suffix"] = true;
 
-  const editionFormat = isObj(tree["edition_format"]) ? tree["edition_format"] : undefined;
-  let yearValue: Tree;
-  if (editionFormat) {
-    yearValue = editionFormat["year"];
-    const edition = str(editionFormat["edition"]);
-    if (edition !== undefined) attrs["edition"] = edition;
-  } else {
-    yearValue = tree["year"];
-  }
-  const year = str(yearValue);
+  // The declared wire keeps the format word flat ("edition_format":
+  // "Edition") with the ordinal and the year as sibling captures.
+  const year = str(tree["year"]);
   if (year !== undefined) attrs["year"] = year;
+  const edition = str(tree["edition"]);
+  if (edition !== undefined) attrs["edition"] = edition;
 
   if (kind === "bulletin") applyBulletinLocator(attrs, tree);
 
-  attrs["parsed_format"] = editionFormat
+  attrs["parsed_format"] = tree["edition_format"] !== undefined
     ? "long"
     : tree["space_before_lang"] !== undefined
       ? "short_with_space"
