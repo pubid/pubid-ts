@@ -1,9 +1,8 @@
 import type { Tree, TreeObject } from "../../grammar/engine.js";
-import { ParseFailed, parseGrammar } from "../../grammar/engine.js";
+import { ParseFailed } from "../../grammar/engine.js";
 import { artifactToBuilderTree } from "./artifact_tree.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { IdentifierStatic } from "../../model/identifier.js";
-import { ieeeGrammar } from "./grammar.js";
 
 // The grammar runtime and the co-publisher routing arrive injected
 // ({@linkcode IeeeParseDeps}): the node entry (./index.js) wires the
@@ -12,11 +11,13 @@ import { ieeeGrammar } from "./grammar.js";
 // engine and the parg-free iec implementation (pubid-ts#232). The
 // baked artifact is the same one the gem runs, so grammar changes land
 // once and this port cannot drift. Only the preprocessor, builder,
-// model and the AIEE sub-grammar root (parseAieeDirect) remain
-// hand-written.
+// model remain hand-written.
 export interface IeeeParseDeps {
   /** The artifact engine's bound-parse (the parseAndBind contract). */
   parseAndBind(input: string): unknown;
+  /** The artifact's NAMED entry parse (the hand parse fallbacks' roots:
+   * aiee.aiee_identifier beside the default identifier). */
+  parseEntry(entry: string, input: string): unknown;
   /** The co-published side resolver ("iec", "ansi"); undefined when
    * the flavor is unavailable in the current environment. */
   coPublished(flavor: string): FlavorImplementation | undefined;
@@ -2053,6 +2054,7 @@ function copublishedStructured(copublishedNumber: string | undefined): Record<st
 // implementation.
 export interface IeeeParseEngine {
   parseSource(input: string): Tree;
+  parseNamedEntry(entry: string, input: string): Tree;
   coPublished(flavor: string): FlavorImplementation | undefined;
 }
 
@@ -2074,6 +2076,15 @@ export function makeIeeeParseEngine(deps: IeeeParseDeps): IeeeParseEngine {
         // The engine throws its own error class; the reference's
         // fallback logic keys on Parslet::ParseFailed, so normalize
         // (the messageless wasm throws included).
+        throw new ParseFailed(e instanceof Error && e.message !== "" ? e.message : String(e), 0);
+      }
+    },
+    parseNamedEntry(entry: string, input: string): Tree {
+      try {
+        const bound = deps.parseEntry(entry, input);
+        if (bound === null || bound === undefined) throw new ParseFailed("no match", 0);
+        return artifactToBuilderTree(bound);
+      } catch (e) {
         throw new ParseFailed(e instanceof Error && e.message !== "" ? e.message : String(e), 0);
       }
     },
@@ -2115,7 +2126,9 @@ function ieeeParseSingleNoCodes(env: IeeeParseEngine, input: string): Identifier
 function parseAieeDirect(env: IeeeParseEngine, input: string): Identifier {
   const builder = new IeeeBuilder(env);
   builder.originalInput = input;
-  const tree = parseGrammar({ rules: ieeeGrammar.rules, root: "aiee_identifier" }, input);
+  // The artifact's named entry (the hand fallback's own root): the aiee
+  // sub-grammar binds FLAT, and buildAiee reads exactly those keys.
+  const tree = env.parseNamedEntry("aiee.aiee_identifier", input);
   return builder.buildAiee(asHash(tree as Tree));
 }
 

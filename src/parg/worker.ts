@@ -32,15 +32,18 @@ export function initWorkerEngine(wasm?: WorkerWasmInput): Promise<void> {
   return enginePromise;
 }
 
-/** The artifact-backed runtime for one grammar over the browser engine. */
+/** The artifact-backed runtime for one grammar over the browser engine;
+ *  a named entry (the artifact's non-default roots) loads through the
+ *  same bundled payload. */
 export async function workerPargRuntime(
   grammar: WorkerPargGrammar,
   wasm?: WorkerWasmInput,
+  entry?: string,
 ): Promise<PargRuntime> {
   await initWorkerEngine(wasm);
   const artifact = bundledArtifacts[grammar];
   if (artifact === undefined) {
     throw new Error(`no bundled PARG artifact for "${grammar}" (worker graph, pubid-ts#232)`);
   }
-  return new PargRuntime(artifact);
+  return new PargRuntime(artifact, entry);
 }
