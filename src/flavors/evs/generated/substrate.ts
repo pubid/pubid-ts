@@ -54,13 +54,16 @@ export const ORDER_WARNINGS = ["rule cen_cenelec.publisher: branches 1 and 2 are
 
 /** The engine surface the substrate drives (structurally the
  * parsanol runtime; declared here so the substrate carries no
- * consumer import and drops into any location unchanged). */
+ * consumer import and drops into any location unchanged).
+ * parseAndBind is the contract; the rest are the engine's
+ * declared-artifact services, optional so an alternate engine
+ * (the worker's pure-TS lane) can carry parse only. */
 export interface SubstrateRuntime {
   parseAndBind(input: string): Record<string, unknown> | null | undefined;
-  materialize(input: string): { entry: string; attributes: Record<string, unknown> } | null | undefined;
-  render(bound: Record<string, unknown>, variant?: string): string;
-  derive(name: string, bound: Record<string, unknown>): string;
-  runTests(): string[];
+  materialize?(input: string): { entry: string; attributes: Record<string, unknown> } | null | undefined;
+  render?(bound: Record<string, unknown>, variant?: string): string;
+  derive?(name: string, bound: Record<string, unknown>): string;
+  runTests?(): string[];
 }
 
 let loadRuntime: (() => SubstrateRuntime) | undefined;
@@ -109,26 +112,27 @@ export function boundToWire(node: unknown): unknown {
 }
 
 /** The schema-driven static view (the artifact's schema, not
- * hand-written model code). Null on reject. */
+ * hand-written model code). Null on reject or when the
+ * registered engine carries parse only. */
 export function materialize(input: string) {
-  return runtime().materialize(input);
+  return runtime().materialize?.(input) ?? null;
 }
 
 /** M3 — the declared renderer (F6). Undefined when the flavor
  * declares no render spec: the joins are semantic, hand-side. */
 export function renderBound(bound: Record<string, unknown>): string | undefined {
   if (RENDER_FACES_DECLARED.length === 0) return undefined;
-  return runtime().render(bound);
+  return runtime().render?.(bound);
 }
 
 /** M4 — the declared derive evaluator (the URN template among
  * them). Undefined when the flavor declares none. */
 export function deriveBound(name: string, bound: Record<string, unknown>): string | undefined {
   if (!(DERIVE_DECLARED as readonly string[]).includes(name)) return undefined;
-  return runtime().derive(name, bound);
+  return runtime().derive?.(name, bound);
 }
 
 /** M5a — the artifact's embedded tests. Empty list is green. */
 export function runEmbeddedTests(): string[] {
-  return runtime().runTests();
+  return runtime().runTests?.() ?? [];
 }
