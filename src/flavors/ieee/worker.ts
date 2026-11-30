@@ -18,7 +18,7 @@
 
 import { workerPargRuntime, type WorkerWasmInput } from "../../parg/worker.js";
 import type { FlavorImplementation } from "../../conformance/implementation.js";
-import { iecGrammarImplementation } from "../iec/index.js";
+import { iecWorkerGrammarImplementation } from "../iec/worker.js";
 import {
   makeIeeeGrammarImplementation,
   makeIeeeParseEngine,
@@ -32,7 +32,7 @@ export async function ieeeWorkerGrammarImplementation(options?: {
   const runtime = await workerPargRuntime("ieee", options?.wasm);
   const coPublished =
     options?.coPublished ??
-    ((flavor: string) => (flavor === "iec" ? iecGrammarImplementation() : undefined));
+    ((flavor: string) => (flavor === "iec" ? iecWorkerGrammarImplementation() : undefined));
   return makeIeeeGrammarImplementation(
     makeIeeeParseEngine({
       parseAndBind(input: string): unknown {
