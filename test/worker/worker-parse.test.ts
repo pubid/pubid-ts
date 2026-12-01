@@ -16,6 +16,7 @@ import { csaWorkerGrammarImplementation } from "../../src/flavors/csa/worker.js"
 import { gostWorkerGrammarImplementation } from "../../src/flavors/gost/worker.js";
 import { evsWorkerGrammarImplementation } from "../../src/flavors/evs/worker.js";
 import { iecWorkerGrammarImplementation } from "../../src/flavors/iec/worker.js";
+import { workerForeignResolver } from "../../src/flavors/worker-registry.js";
 import { laneKeysOf } from "../../src/lane-keys.js";
 
 // The issue #232 acceptance: the three flavors blocked on node:fs parse
@@ -83,6 +84,13 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     expect(gost.parse("GOST 14946-82").toHuman()).toBe("GOST 14946-82");
     expect(gost.parse("GOST 31425.2-2025/ISO 9902-2:2001").toHuman())
       .toBe("GOST 31425.2-2025/ISO 9902-2:2001");
+    // The exact production fact-check query (the #236 remainder
+    // comment, 2026-11-30): "GOST R ISO 901" answered no_grammar on
+    // the workers runtime — the entry must answer parse_ok for it and
+    // for the year-bearing R-prefixed adoption.
+    expect(gost.parse("GOST R ISO 901").toHuman()).toBe("GOST R ISO 901");
+    expect(gost.parse("GOST R ISO 9001-2015").toHuman())
+      .toBe("GOST R ISO 9001-2015");
   });
 
   it("parses evs national adoption and plain identifiers (no wasm)", () => {
@@ -90,6 +98,34 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     expect(evs.parse("EVS-EN ISO 14001:2026").toHuman())
       .toBe("EVS-EN ISO 14001:2026");
     expect(evs.parse("EVS 811:2018 et-en").toHuman()).toBe("EVS 811:2018 et-en");
+  });
+});
+
+// The #236 remainder (the 2026-11-30 production fact-check): the
+// deployed worker answered no_grammar for gost and evs because the
+// wiring it loaded predated their substrate-backed entries. The other
+// wiring a worker consumer can take is the registry alone — one
+// import, every worker-available flavor resolved from it — so the
+// receipts below boot `workerForeignResolver()` in workerd and parse
+// the shared-builder family through it. A no_grammar for these
+// flavors is impossible on either wiring path after this.
+describe("worker parse through the shared registry (#236 remainder)", () => {
+  it("resolves and parses the shared-builder family from one import", () => {
+    const resolve = workerForeignResolver();
+    const rows: [string, string][] = [
+      ["bsi", "BS EN ISO 105-B06:2020"],
+      ["cen_cenelec", "EN ISO 11140-3:2009"],
+      ["csa", "CSA ISO/IEC 8824-1:22"],
+      // The exact production fact-check query.
+      ["gost", "GOST R ISO 901"],
+      ["evs", "EVS-EN ISO 14001:2026"],
+    ];
+    for (const [flavor, input] of rows) {
+      const impl = resolve(flavor);
+      expect(impl, `the registry must carry ${flavor}`).toBeDefined();
+      expect(impl!.parse(input).toHuman(), `${flavor} must answer parse_ok`)
+        .toBe(input);
+    }
   });
 });
 

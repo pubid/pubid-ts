@@ -50,6 +50,7 @@ const WORKER_ENTRIES = [
   "flavors/nist/worker.js",
   "flavors/ieee/worker.js",
   "flavors/oiml/worker.js",
+  "flavors/iso/worker.js",
   // The shared-builder family (pubid-ts#236): pure-TS parslet ports
   // over the worker-safe foreign resolver — no engine at all.
   "flavors/bsi/worker.js",
@@ -57,12 +58,21 @@ const WORKER_ENTRIES = [
   "flavors/csa/worker.js",
   "flavors/gost/worker.js",
   "flavors/evs/worker.js",
+  // The worker-safe export of the shared-builder graph itself (the
+  // issue's second wiring option): a consumer may import the registry
+  // alone and resolve every worker-available flavor from it, so its
+  // graph — including the iso worker entry and the corpus barrels it
+  // composes (doi, un, isbn, amca) — is pinned with the entries.
+  "flavors/worker-registry.js",
 ];
 
 // The entries that need no wasm engine: the pure-TS parslet ports
-// (oiml and the shared-builder family). Their graph is relative-only.
+// (oiml, iso and the shared-builder family) and the registry that
+// composes them. Their graph is relative-only.
 const PURE_ENTRIES = WORKER_ENTRIES.filter((entry) =>
-  /^(flavors\/(oiml|bsi|cen_cenelec|csa|gost|evs)\/worker\.js)$/.test(entry),
+  /^(flavors\/((oiml|iso|bsi|cen_cenelec|csa|gost|evs)\/worker\.js|worker-registry\.js))$/.test(
+    entry,
+  ),
 );
 
 test("the worker entries' import graphs carry no node module", () => {
