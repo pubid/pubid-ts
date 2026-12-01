@@ -1001,6 +1001,10 @@ function ieeeClass(
     extraDefs?: AttributeTable;
     extraMappings?: FieldMapping[];
     wireDelete?: WireDelete;
+    /** The nested-safe delete (the Ruby compact_hash twin, gem#806): the
+     * same derived keys drop on the NESTED serialization path too. Only
+     * the classes the reference gave a compact_hash twin carry it. */
+    nestedWireDelete?: WireDelete;
     render?: (id: IeeeIdentifier & Record<string, unknown>) => string;
     rootOf?: (id: IeeeIdentifier & Record<string, unknown>) => IeeeIdentifier;
     yearForUrnOf?: (id: IeeeIdentifier & Record<string, unknown>) => string | undefined;
@@ -1035,13 +1039,20 @@ function ieeeClass(
         : base.filter((m) => !opts.wireDelete!.keys.includes(m.wire));
     }
 
-    // The UNFILTERED list: nested serialization keeps the derived keys
-    // the top-level wire deletes (mirrors lutaml's nested transform,
-    // which serializes through the reader methods).
+    // The NESTED list: the derived-key deletes are nested-safe since the
+    // reference's compact_hash twins (gem#806) — a class carrying
+    // nestedWireDelete drops the same keys on the nested path, so the
+    // nested base hash matches the top-level wire. Classes without a
+    // compact_hash twin (the supplement family, multi-numbered) keep the
+    // unfiltered list — the reference's nested transform still emits the
+    // derived keys for them.
     static get mappingsNested() {
-      return opts.extraMappings === undefined
+      const base = opts.extraMappings === undefined
         ? parentMappings()
         : [...parentMappings(), ...opts.extraMappings];
+      return opts.nestedWireDelete === undefined
+        ? base
+        : base.filter((m) => !opts.nestedWireDelete!.keys.includes(m.wire));
     }
 
     declare readonly number: string | undefined;
@@ -1286,6 +1297,7 @@ export const DualPublishedClass = ieeeClass(
     extraDefs: DualDefs,
     extraMappings: keyValue(nestedIdWire("first_identifier"), nestedIdWire("second_identifier")),
     wireDelete: { keys: ["publisher"] },
+    nestedWireDelete: { keys: ["publisher"] },
     render: (id) =>
       `${(id["first_identifier"] as IeeeIdentifier).toHuman()} and ${(id["second_identifier"] as IeeeIdentifier).toHuman()}`,
     rootOf: childOf("first_identifier"),
@@ -1331,6 +1343,7 @@ export const AdoptedStandardClass = ieeeClass(
     },
     extraMappings: keyValue(nestedIdWire("ieee_identifier"), nestedIdWire("adopted_identifiers")),
     wireDelete: { keys: ["publisher"] },
+    nestedWireDelete: { keys: ["publisher"] },
     render: (id) => {
       const ieee = id["ieee_identifier"] as IeeeIdentifier;
       let result = ieee.toHuman();
@@ -1411,6 +1424,7 @@ export const JointDevelopmentClass = ieeeClass(
       { wire: "draft_status", to: "draft_status" },
     ),
     wireDelete: { keys: ["publisher", "copublisher"] },
+    nestedWireDelete: { keys: ["publisher", "copublisher"] },
     render: (id) => {
       const publishers = id["publishers"] as string[] | undefined;
       const leadParty = id["lead_party"] as string | undefined;

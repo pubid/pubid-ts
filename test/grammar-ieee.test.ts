@@ -105,6 +105,38 @@ test("ieee parses open-ended beyond the corpus", () => {
   assert.equal(impl.parse("IEEE Std 802.3™-2018").toHuman(), "IEEE Std 802.3-2018");
 });
 
+test("the registered mark strips before the parse on every route (gem#813)", () => {
+  const impl = grammarImplementation("ieee")!;
+  // The preprocessor strips ™ and ® in one pass before the grammar, the
+  // same place the reference's Parser.normalize_input does it (pubid#813),
+  // so every route inherits the normalization.
+  const marked = impl.parse("IEEE Std 1003.1®-2017");
+  assert.equal(marked.toHuman(), "IEEE Std 1003.1-2017");
+  // The mark is not identity: the marked spelling parses to the same
+  // identifier as the unmarked twin.
+  assert.deepStrictEqual(marked.toHash(), impl.parse("IEEE Std 1003.1-2017").toHash());
+  // The registered-series forms (802 / 2030 / 8802) strip both marks;
+  // the corpus rows attest them as aliases.
+  assert.equal(impl.parse("IEEE Std 802.3®-2018").toHuman(), "IEEE Std 802.3-2018");
+  assert.equal(impl.parse("IEEE Std 802.11®-2012").toHuman(), "IEEE Std 802.11-2012");
+  assert.equal(impl.parse("IEEE Std 2030.1®-2018").toHuman(), "IEEE Std 2030.1-2018");
+  assert.equal(impl.parse("IEEE Std 1619™-2007").toHuman(), "IEEE Std 1619-2007");
+  // The joint route and the historical sub-parsers strip through the
+  // same preprocessor pass.
+  assert.equal(impl.parse("ISO/IEC/IEEE 8802-11®:2012").toHuman(), "ISO/IEC/IEEE 8802-11:2012");
+  assert.equal(impl.parse("AIEE No 13®-1930").toHuman(), "AIEE No 13-1930");
+  assert.equal(
+    impl.parse("2017 NESC® Handbook, Premier Edition").toHuman(),
+    "IEEE Std 2017 NESC Handbook, Premier Edition",
+  );
+  // The (R) spelling is a different string (the registered NESC form);
+  // the strip never touches it.
+  assert.equal(
+    impl.parse("2017 NESC(R) Handbook, Premier Edition").toHuman(),
+    "IEEE Std 2017 NESC(R) Handbook, Premier Edition",
+  );
+});
+
 test("ieee rejects non-identifiers", () => {
   const impl = grammarImplementation("ieee")!;
   // The number rule requires a digit: an all-letter copublished placeholder

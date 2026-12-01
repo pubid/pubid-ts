@@ -233,10 +233,11 @@ export abstract class BaseIdentifier {
   /** Serialize one attribute's value (component → toWire, nested identifier → toHash, scalars as-is). */
   protected serializeValue(value: unknown): unknown {
     // A nested identifier serializes through the NESTED mapping list: a
-    // class whose top-level wire deletes derived keys (the Ruby reference
-    // drops JointDevelopment's derived publisher/copublisher only on the
-    // public to_hash — lutaml's nested transform reads the accessors and
-    // keeps them) must keep them here.
+    // flavor class declares which derived keys drop on which path. Since
+    // the reference's nested-safe compact_hash twins (gem#806), the
+    // JointDevelopment/DualPublished/AdoptedStandard deletes apply on the
+    // nested path too (their mappingsNested filters); classes without a
+    // twin keep the derived keys here.
     if (value instanceof BaseIdentifier) return value.toHashNested();
     if (value instanceof Component) return value.toWire();
     if (Array.isArray(value)) return value.map((v) => this.serializeValue(v));
