@@ -506,6 +506,7 @@ export function preprocessIeee(input: string): string {
   );
 
   cleaned = cleaned.replaceAll("™", "");
+  cleaned = cleaned.replaceAll("®", "");
   cleaned = cleaned.replace(/\b19969\b/g, "1969");
   cleaned = cleaned.replace(/(\d{4}),(\d{3})/g, "$1, $2");
   cleaned = cleaned.replaceAll("/lNT", "/INT");

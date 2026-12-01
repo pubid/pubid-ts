@@ -137,13 +137,31 @@ parseOk("garbage", "iso");    // false — rejections raise ParseError
 
 The lane keys: `dated` (the norm — the canonical uppercased and
 de-spaced), `undated` (every colon-year not followed by a dash is gone,
-base and supplement alike) and `all_parts` (the parsed part stripped —
-structurally only, never by guessing). The derivation helpers
-`norm` / `undatedNorm` / `allPartsNorm` compose into them and are
-exported individually. The flavor must be named: grammar-ported flavors
+base and supplement alike) and `all_parts` (the parsed part, with its
+subpart, stripped — structurally only, never into a longer number, never
+by guessing: `IEC 60601-1-10:2013/AMD1:2016` gives `IEC60601/AMD1`). The
+derivation helpers `norm` / `undatedNorm` / `allPartsNorm` /
+`structuralPart` / `laneKeysFrom` compose into them and are exported
+individually. The flavor must be named: grammar-ported flavors
 parse open-endedly; the rest resolve over the bundled corpus. `parse`
 raises `ParseError` (with `input`, `flavor` and the wrapped engine
 `cause`) on every rejection.
+
+### Lane keys in a worker
+
+`dist/lane-keys.js` imports nothing, so a Cloudflare Worker with no
+`nodejs_compat` can import it. `laneKeysOf(id)` is
+`laneKeysFrom(id.toHuman(), id.toHash())`: apply it to the identifier
+that a worker flavor entry returns.
+
+```ts
+import { laneKeysOf } from "@pubid/pubid/dist/lane-keys.js";
+import { iecWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/iec/worker.js";
+
+laneKeysOf(iecWorkerGrammarImplementation().parse("IEC 60601-1-10:2013/AMD1:2016"));
+// { dated: "IEC60601-1-10:2013/AMD1:2016", undated: "IEC60601-1-10/AMD1",
+//   all_parts: "IEC60601/AMD1" }
+```
 
 ## Worker-safe registration: the pubid-scheme URN codec
 

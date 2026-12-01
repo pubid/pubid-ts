@@ -11,6 +11,9 @@ import {
   norm,
   undatedNorm,
   allPartsNorm,
+  structuralPart,
+  laneKeysFrom,
+  laneKeysOf,
   ParseError,
   isErrorCase,
   isQuarantined,
@@ -97,7 +100,18 @@ const corpus = loadBundledCorpus();
 // --- the exports are present --------------------------------------------
 
 test("the parse surface exports are present at the package root", () => {
-  const functions = ["parse", "parseOk", "render", "laneKeys", "norm", "undatedNorm", "allPartsNorm"];
+  const functions = [
+    "parse",
+    "parseOk",
+    "render",
+    "laneKeys",
+    "norm",
+    "undatedNorm",
+    "allPartsNorm",
+    "structuralPart",
+    "laneKeysFrom",
+    "laneKeysOf",
+  ];
   for (const name of functions) {
     assert.equal(typeof (pubid as Record<string, unknown>)[name], "function", `${name} export`);
   }
@@ -134,6 +148,47 @@ test("allPartsNorm strips the first trailing part, structurally only", () => {
   // A blank part never strips.
   assert.equal(allPartsNorm("ISO19115", undefined), "ISO19115");
   assert.equal(allPartsNorm("ISO19115", ""), "ISO19115");
+});
+
+test("allPartsNorm strips the part with its subpart, never into a longer number", () => {
+  // relaton-api-js#188: IEC 60601-1-10 is part 1, subpart 10. The old
+  // regex cut the "-1" of "-10" and left IEC60601-10/AMD1.
+  assert.equal(allPartsNorm("IEC60601-1-10/AMD1", "1", "10"), "IEC60601/AMD1");
+  assert.equal(allPartsNorm("IEC60601-1-10", "1", "10"), "IEC60601");
+  // Without the subpart, the part never matches inside a longer token.
+  assert.equal(allPartsNorm("IEC60601-1-10/AMD1", "1"), "IEC60601-1-10/AMD1");
+  assert.equal(allPartsNorm("ISO1234-10", "1"), "ISO1234-10");
+  // A suffix that norm glues onto the part (a space was deleted) still strips.
+  assert.equal(allPartsNorm("IEC60050-101ED1", "101"), "IEC60050ED1");
+  assert.equal(allPartsNorm("IEC60601-2-20RLV", "2", "20"), "IEC60601RLV");
+  assert.equal(allPartsNorm("BS8500-1EXCOMM", "1"), "BS8500EXCOMM");
+  // A subpart that the render does not carry falls back to the part alone.
+  assert.equal(allPartsNorm("ISO19115-1", "1", "2"), "ISO19115");
+});
+
+test("structuralPart reads the own part, else the base part", () => {
+  assert.equal(structuralPart({ part: "1" }), "1");
+  assert.equal(structuralPart({ base: { part: "2" } }), "2");
+  assert.equal(structuralPart({ part: { value: "A" } }), "A");
+  assert.equal(structuralPart({ part: { value: 3 } }), "3");
+  assert.equal(structuralPart({}), undefined);
+});
+
+test("laneKeysFrom and laneKeysOf derive the parse keys", () => {
+  assert.deepEqual(laneKeysFrom("IEC 60601-1-10:2013/AMD1:2016", { base: { part: "1", subpart: "10" } }), {
+    dated: "IEC60601-1-10:2013/AMD1:2016",
+    undated: "IEC60601-1-10/AMD1",
+    all_parts: "IEC60601/AMD1",
+  });
+  assert.equal(parse("IEC 60050-101:1977 ED1", "iec").keys.all_parts, "IEC60050ED1");
+  assert.equal(parse("IEC 60601-2-20:2020 RLV", "iec").keys.all_parts, "IEC60601RLV");
+  const result = parse("IEC 60601-1-10:2013/AMD1:2016", "iec");
+  assert.equal(result.keys.all_parts, "IEC60601/AMD1");
+  const identifier = {
+    toHuman: () => result.canonical,
+    toHash: () => result.components,
+  };
+  assert.deepEqual(laneKeysOf(identifier), result.keys);
 });
 
 // --- lane keys against the Ruby reference's own corpus-lane goldens -----

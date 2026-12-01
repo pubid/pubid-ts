@@ -25,6 +25,17 @@ import type { FlavorImplementation } from "./conformance/implementation.js";
 import { grammarImplementation } from "./flavors/index.js";
 import { corpusModeImplementation } from "./implementations/corpus-mode.js";
 import { loadBundledCorpus } from "./corpus/artifact.js";
+import { laneKeysFrom, structuralPart, type LaneKeys } from "./lane-keys.js";
+
+export {
+  norm,
+  undatedNorm,
+  allPartsNorm,
+  structuralPart,
+  laneKeysFrom,
+  laneKeysOf,
+} from "./lane-keys.js";
+export type { LaneKeys, LaneKeySource } from "./lane-keys.js";
 
 /** The failure class of the parse surface: every rejected input and
  * unknown flavor raises this (wrapped engine errors ride as `cause`). */
@@ -40,19 +51,6 @@ export class ParseError extends Error {
     this.input = opts.input;
     this.flavor = opts.flavor;
   }
-}
-
-/** The lane keys of one identifier: the lookup lanes the corpus and the
- * consumers index by. */
-export interface LaneKeys {
-  /** The dated lane: the normalized canonical (uppercased, de-spaced). */
-  dated: string;
-  /** The undated lane: every colon-year not followed by a dash is gone
-   * (base and supplement alike — one rule, no per-flavor casing). */
-  undated: string;
-  /** The all-parts lane: the parsed part stripped from the undated lane.
-   * Structural only — an unparsed trailing "-N" is never a part. */
-  all_parts: string;
 }
 
 /** One successful parse: the structured components, the canonical render
@@ -104,79 +102,6 @@ function implementationFor(flavor: string): FlavorImplementation {
   const corpus = corpusImplementation(flavor);
   if (corpus !== undefined) return corpus;
   throw new ParseError(`unknown flavor: ${flavor}`, { input: "", flavor });
-}
-
-/** Ruby Regexp.escape, for the all-parts strip of an arbitrary part. */
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * The dated lane: the canonical render uppercased and de-spaced. Ruby's
- * `canonical.upcase.delete(" ")` — exactly the space character is
- * deleted, not every whitespace run.
- */
-export function norm(canonical: string): string {
-  return canonical.toUpperCase().replaceAll(" ", "");
-}
-
-/**
- * The undated lane from a norm key: every `:?`-year not followed by a
- * dash is stripped — globally, base and supplement years alike. Ruby's
- * `gsub(/:?(?:19|20)\d{2}(?=[^-]*$)/, "")` verbatim.
- */
-export function undatedNorm(normKey: string): string {
-  return normKey.replace(/:?(?:19|20)\d{2}(?=[^-]*$)/g, "");
-}
-
-/**
- * The all-parts lane from an undated key: the FIRST `-<part>` not
- * followed by a dash is stripped. Ruby's
- * `sub(/-#{Regexp.escape(part)}(?=[^-]*$)/, "")` — only a structurally
- * parsed part is ever stripped; a blank part strips nothing.
- */
-export function allPartsNorm(undated: string, part?: string): string {
-  if (part === undefined || part === "") return undated;
-  return undated.replace(new RegExp(`-${escapeRegExp(part)}(?=[^-]*$)`), "");
-}
-
-/**
- * The structural part of a canonical component record: the identifier's
- * own `part` facet, else the base's (Ruby's `id.part || id.base&.part`).
- * A part facet is either a string or a typed record carrying `value`
- * (the NIST lettered parts); anything else is no part.
- */
-function structuralPart(components: Record<string, unknown>): string | undefined {
-  const base = components["base"];
-  const raw =
-    components["part"] !== undefined && components["part"] !== null
-      ? components["part"]
-      : base !== undefined && base !== null && typeof base === "object"
-        ? (base as Record<string, unknown>)["part"]
-        : undefined;
-  if (typeof raw === "string") return raw;
-  if (raw !== undefined && raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
-    const value = (raw as Record<string, unknown>)["value"];
-    if (typeof value === "string") return value;
-    if (typeof value === "number") return String(value);
-  }
-  return undefined;
-}
-
-/** The lane keys for an already-canonical record: norm from the render,
- * undated from the norm, all_parts from the parsed part — the corpus
- * lane derivations, nothing guessed. */
-function laneKeysFrom(
-  canonical: string,
-  components: Record<string, unknown>,
-): LaneKeys {
-  const dated = norm(canonical);
-  const undated = undatedNorm(dated);
-  return {
-    dated,
-    undated,
-    all_parts: allPartsNorm(undated, structuralPart(components)),
-  };
 }
 
 /** The year facet of a component record, string-normalized. */

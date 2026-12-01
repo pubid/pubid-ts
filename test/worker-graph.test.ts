@@ -86,6 +86,12 @@ test("the worker entries' import graphs carry no node module", () => {
   }
 });
 
+test("the lane-keys module has no imports at all", () => {
+  const { modules, externals } = walk(distTestSrc("lane-keys.js"));
+  assert.equal(modules.length, 1, "lane-keys.js must import no module");
+  assert.deepEqual([...externals], [], "lane-keys.js must import no package");
+});
+
 test("the worker entries never reach the fs-backed runtime module", () => {
   for (const entry of WORKER_ENTRIES) {
     const { modules } = walk(distTestSrc(entry));

@@ -24,8 +24,11 @@ export {
   norm,
   undatedNorm,
   allPartsNorm,
+  structuralPart,
+  laneKeysFrom,
+  laneKeysOf,
   ParseError,
 } from "./parse-surface.js";
-export type { ParseResult, LaneKeys } from "./parse-surface.js";
+export type { ParseResult, LaneKeys, LaneKeySource } from "./parse-surface.js";
 // The pubid-scheme URN codec and the slug form (pubid-ts#161).
 export * as PubidUrn from "./pubid-urn/index.js";

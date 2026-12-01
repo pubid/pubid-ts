@@ -100,6 +100,9 @@ test("ieee parses open-ended beyond the corpus", () => {
   );
   // The trademark-less plain render is additive-safe (no ™/® without the flag).
   assert.equal(impl.parse("IEEE Std 802.3-2018").toHuman(), "IEEE Std 802.3-2018");
+  // relaton-api-js#188: the registered mark strips like the trademark.
+  assert.equal(impl.parse("IEEE Std 1003.1®-2017").toHuman(), "IEEE Std 1003.1-2017");
+  assert.equal(impl.parse("IEEE Std 802.3™-2018").toHuman(), "IEEE Std 802.3-2018");
 });
 
 test("ieee rejects non-identifiers", () => {

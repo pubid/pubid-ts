@@ -164,13 +164,28 @@ The URN; undefined when the flavor emits none.
 ## `LaneKeys`
 
 ### `all_parts`
-The all-parts lane: the parsed part stripped from the undated lane.
+The all-parts lane: the parsed part (and subpart) stripped from the
 
 ### `dated`
 The dated lane: the normalized canonical (uppercased, de-spaced).
 
 ### `undated`
 The undated lane: every colon-year not followed by a dash is gone
+
+
+## `laneKeysFrom`
+
+
+## `laneKeysOf`
+
+
+## `LaneKeySource`
+
+### `toHash()`
+The canonical component record (the wire shape).
+
+### `toHuman()`
+The canonical human render.
 
 
 ## `loadBundledCorpus`
@@ -260,6 +275,9 @@ Render/parse rounds the spelling needs to reach the canonical human;
 ### `spelling`
 
 ### `style`
+
+
+## `structuralPart`
 
 
 ## `subsetMatch`

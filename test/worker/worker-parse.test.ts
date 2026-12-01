@@ -15,6 +15,8 @@ import { cenCenelecWorkerGrammarImplementation } from "../../src/flavors/cen_cen
 import { csaWorkerGrammarImplementation } from "../../src/flavors/csa/worker.js";
 import { gostWorkerGrammarImplementation } from "../../src/flavors/gost/worker.js";
 import { evsWorkerGrammarImplementation } from "../../src/flavors/evs/worker.js";
+import { iecWorkerGrammarImplementation } from "../../src/flavors/iec/worker.js";
+import { laneKeysOf } from "../../src/lane-keys.js";
 
 // The issue #232 acceptance: the three flavors blocked on node:fs parse
 // inside a worker (no nodejs_compat) through the new entries.
@@ -88,5 +90,19 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     expect(evs.parse("EVS-EN ISO 14001:2026").toHuman())
       .toBe("EVS-EN ISO 14001:2026");
     expect(evs.parse("EVS 811:2018 et-en").toHuman()).toBe("EVS 811:2018 et-en");
+  });
+});
+
+// relaton-api-js#188: the lane keys derive inside a worker from the
+// import-free lane-keys module, over a worker-entry identifier.
+describe("worker lane keys (relaton-api-js#188)", () => {
+  it("derives the dated, undated and all_parts keys", () => {
+    const iec = iecWorkerGrammarImplementation();
+    const id = iec.parse("IEC 60601-1-10:2013/AMD1:2016");
+    expect(laneKeysOf(id)).toEqual({
+      dated: "IEC60601-1-10:2013/AMD1:2016",
+      undated: "IEC60601-1-10/AMD1",
+      all_parts: "IEC60601/AMD1",
+    });
   });
 });
