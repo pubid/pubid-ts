@@ -6,7 +6,7 @@
 # canonical hashes this pin carries name the edges - the model deltas
 # (Components::Relation on the additive `relations` wire key,
 # equality_ignored) and the URN `edges` atom land in the same change.
-testsuite_ref: 1b03b915b05815641b731eb615f4f38a11373320
+testsuite_ref: 8310447b8461438d3eee1c76f7d862c6324047ec
 # pubid-grammar main (1bbfb0f, grammar #168 wave-5 batch 3): ansi,
 # ccsds, wmo, easc, ecma, gb, iana, ietf, ogc join the codegen manifest.
 # No baked artifact changed against the previous pin (8361d0a) - the
