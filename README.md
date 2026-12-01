@@ -309,6 +309,39 @@ walks the compiled import graphs (no `node:*` module, nothing beyond
 `parsanol/browser`) and bundles every entry with
 `esbuild --platform=neutral` and no node externals.
 
+## Worker-safe parse: the artifact entries (relaton-api-js#188)
+
+From 0.1.71, the node entry of each generated-substrate flavor
+(`dist/flavors/<flavor>/index.js`) loads `dist/parg/runtime.js`, which
+uses `node:fs`. These 24 flavors now ship a worker entry
+`dist/flavors/<flavor>/worker.js` on the nist/ieee path:
+
+api, ashrae, asme, astm, calconnect, cie, easc, ecma, etsi, gb, iala,
+iana, idf, ietf, iho, jcgm, oasis, ogc, omg, plateau, sae, tgpp, w3c,
+xsf
+
+Each entry runs the same baked artifact as the node entry, over
+`parsanol/browser`. It bundles only its own artifact
+(`dist/parg/artifacts/<flavor>.js`, about 90 KB gzip for all 24). The
+entries share one lazy wasm init for each isolate with the nist and
+ieee entries. The factory is async, and `parse()` is synchronous:
+
+```ts
+import { ietfWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/ietf/worker.js";
+import { ialaWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/iala/worker.js";
+
+const ietf = await ietfWorkerGrammarImplementation(parsanolWasm);
+const iala = await ialaWorkerGrammarImplementation(parsanolWasm);
+
+ietf.parse("RFC 8446");
+iala.parse("IALA G1045 Annex Ed 1");
+```
+
+The worker result is the node result: `test/worker-artifact-parity.test.ts`
+parses every pinned corpus row through both entries and compares the
+hashes. `workerForeignResolver()` still composes the synchronous
+pure-TS ports of these flavors (`grammar.worker.ts`).
+
 ## Development
 
 ```sh

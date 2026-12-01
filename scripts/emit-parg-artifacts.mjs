@@ -15,7 +15,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "src", "parg", "artifacts");
 mkdirSync(outDir, { recursive: true });
 
-const grammars = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["nist", "ieee"];
+const WORKER_ARTIFACT_GRAMMARS = [
+  "nist", "ieee",
+  // The substrate flavors' artifact worker entries (relaton-api-js#188).
+  "api", "ashrae", "asme", "astm", "calconnect", "cie", "easc", "ecma",
+  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "jcgm", "oasis",
+  "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
+];
+
+const grammars = process.argv.slice(2).length > 0 ? process.argv.slice(2) : WORKER_ARTIFACT_GRAMMARS;
 
 for (const grammar of grammars) {
   const json = readFileSync(join(root, "vendor", "parg", `${grammar}.json`), "utf8");

@@ -16,8 +16,33 @@ import { csaWorkerGrammarImplementation } from "../../src/flavors/csa/worker.js"
 import { gostWorkerGrammarImplementation } from "../../src/flavors/gost/worker.js";
 import { evsWorkerGrammarImplementation } from "../../src/flavors/evs/worker.js";
 import { iecWorkerGrammarImplementation } from "../../src/flavors/iec/worker.js";
+import { apiWorkerGrammarImplementation } from "../../src/flavors/api/worker.js";
+import { ashraeWorkerGrammarImplementation } from "../../src/flavors/ashrae/worker.js";
+import { asmeWorkerGrammarImplementation } from "../../src/flavors/asme/worker.js";
+import { astmWorkerGrammarImplementation } from "../../src/flavors/astm/worker.js";
+import { calconnectWorkerGrammarImplementation } from "../../src/flavors/calconnect/worker.js";
+import { cieWorkerGrammarImplementation } from "../../src/flavors/cie/worker.js";
+import { eascWorkerGrammarImplementation } from "../../src/flavors/easc/worker.js";
+import { ecmaWorkerGrammarImplementation } from "../../src/flavors/ecma/worker.js";
+import { etsiWorkerGrammarImplementation } from "../../src/flavors/etsi/worker.js";
+import { gbWorkerGrammarImplementation } from "../../src/flavors/gb/worker.js";
+import { ialaWorkerGrammarImplementation } from "../../src/flavors/iala/worker.js";
+import { ianaWorkerGrammarImplementation } from "../../src/flavors/iana/worker.js";
+import { idfWorkerGrammarImplementation } from "../../src/flavors/idf/worker.js";
+import { ietfWorkerGrammarImplementation } from "../../src/flavors/ietf/worker.js";
+import { ihoWorkerGrammarImplementation } from "../../src/flavors/iho/worker.js";
+import { jcgmWorkerGrammarImplementation } from "../../src/flavors/jcgm/worker.js";
+import { oasisWorkerGrammarImplementation } from "../../src/flavors/oasis/worker.js";
+import { ogcWorkerGrammarImplementation } from "../../src/flavors/ogc/worker.js";
+import { omgWorkerGrammarImplementation } from "../../src/flavors/omg/worker.js";
+import { plateauWorkerGrammarImplementation } from "../../src/flavors/plateau/worker.js";
+import { saeWorkerGrammarImplementation } from "../../src/flavors/sae/worker.js";
+import { tgppWorkerGrammarImplementation } from "../../src/flavors/tgpp/worker.js";
+import { w3cWorkerGrammarImplementation } from "../../src/flavors/w3c/worker.js";
+import { xsfWorkerGrammarImplementation } from "../../src/flavors/xsf/worker.js";
 import { workerForeignResolver } from "../../src/flavors/worker-registry.js";
 import { laneKeysOf } from "../../src/lane-keys.js";
+import type { FlavorImplementation } from "../../src/conformance/implementation.js";
 
 // The issue #232 acceptance: the three flavors blocked on node:fs parse
 // inside a worker (no nodejs_compat) through the new entries.
@@ -141,4 +166,43 @@ describe("worker lane keys (relaton-api-js#188)", () => {
       all_parts: "IEC60601/AMD1",
     });
   });
+});
+
+// relaton-api-js#188: from 0.1.71 the node entry of each substrate
+// flavor loads parg/runtime.js (node:fs). Each flavor below parses in
+// workerd through its own worker entry: the bundled artifact over
+// parsanol's browser engine, the same artifact the node entry runs.
+describe("worker parse, artifact entries (relaton-api-js#188)", () => {
+  const rows: [string, (wasm: typeof parsanolWasm) => Promise<FlavorImplementation>, string][] = [
+    ["api", apiWorkerGrammarImplementation, "API BULL 1178"],
+    ["ashrae", ashraeWorkerGrammarImplementation, "ASHRAE Standard 140-2007: Addenda Supplement"],
+    ["asme", asmeWorkerGrammarImplementation, "API 579-2 /ASME PTB-14-2009"],
+    ["astm", astmWorkerGrammarImplementation, "ADJF3504-EA"],
+    ["calconnect", calconnectWorkerGrammarImplementation, "CC 11001:2024"],
+    ["cie", cieWorkerGrammarImplementation, "CIE 198-SP1.1:2011,198-SP1.2:2011,198-SP1.3:2011,198-SP1.4:2011"],
+    ["easc", eascWorkerGrammarImplementation, "ПМГ 02-2008"],
+    ["ecma", ecmaWorkerGrammarImplementation, "ECMA MEM/1962"],
+    ["etsi", etsiWorkerGrammarImplementation, "ETSI ETR 108/A1 ed.1 (1995-08)"],
+    ["gb", gbWorkerGrammarImplementation, "GB/T 5606 (all parts)"],
+    ["iala", ialaWorkerGrammarImplementation, "IALA G1045 Annex Ed 1"],
+    ["iana", ianaWorkerGrammarImplementation, "IANA _6lowpan-parameters"],
+    ["idf", idfWorkerGrammarImplementation, "IDF 140-1:2007/AMD 1:2012"],
+    ["ietf", ietfWorkerGrammarImplementation, "RFC 8446"],
+    ["iho", ihoWorkerGrammarImplementation, "IHO B-1 1.0.0"],
+    ["jcgm", jcgmWorkerGrammarImplementation, "JCGM 100:2008/Amd 1"],
+    ["oasis", oasisWorkerGrammarImplementation, "OASIS AkomaNtosoCore-v1.0-Pt2-Specifications"],
+    ["ogc", ogcWorkerGrammarImplementation, "01-009a"],
+    ["omg", omgWorkerGrammarImplementation, "OMG AMI4CCM 1.0"],
+    ["plateau", plateauWorkerGrammarImplementation, "PLATEAU Handbook #00 第1.0版"],
+    ["sae", saeWorkerGrammarImplementation, "SAE AMS-QQ-A-250/4B"],
+    ["tgpp", tgppWorkerGrammarImplementation, "TR 00.01U:UMTS/3.0.0"],
+    ["w3c", w3cWorkerGrammarImplementation, "W3C CR-exi-20091208"],
+    ["xsf", xsfWorkerGrammarImplementation, "XEP 0001"],
+  ];
+  for (const [flavor, workerGrammarImplementation, input] of rows) {
+    it(`parses ${input} through the ${flavor} worker entry`, async () => {
+      const implementation = await workerGrammarImplementation(parsanolWasm);
+      expect(implementation.parse(input).toHuman()).toBe(input);
+    });
+  }
 });

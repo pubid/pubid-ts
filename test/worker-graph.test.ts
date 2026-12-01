@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 // The worker entries — loading them in a worker is pubid-ts#232's
 // deliverable; these checks pin the property that makes it possible:
 // no node:* module anywhere in their import graphs.
@@ -46,6 +46,12 @@ function distTestSrc(path: string): URL {
   return new URL(`../src/${path}`, import.meta.url);
 }
 
+const SUBSTRATE_WORKER_FLAVORS = [
+  "api", "ashrae", "asme", "astm", "calconnect", "cie", "easc", "ecma",
+  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "jcgm", "oasis",
+  "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
+];
+
 const WORKER_ENTRIES = [
   "flavors/nist/worker.js",
   "flavors/ieee/worker.js",
@@ -64,6 +70,10 @@ const WORKER_ENTRIES = [
   // graph — including the iso worker entry and the corpus barrels it
   // composes (doi, un, isbn, amca) — is pinned with the entries.
   "flavors/worker-registry.js",
+  // The substrate flavors whose node entry loads parg/runtime.js: their
+  // worker entries run the same bundled artifact over parsanol/browser
+  // (relaton-api-js#188).
+  ...SUBSTRATE_WORKER_FLAVORS.map((flavor) => `flavors/${flavor}/worker.js`),
 ];
 
 // The entries that need no wasm engine: the pure-TS parslet ports
@@ -74,6 +84,26 @@ const PURE_ENTRIES = WORKER_ENTRIES.filter((entry) =>
     entry,
   ),
 );
+
+test("each artifact worker entry bundles its own artifact and no other", () => {
+  for (const flavor of SUBSTRATE_WORKER_FLAVORS) {
+    const { modules } = walk(distTestSrc(`flavors/${flavor}/worker.js`));
+    const artifacts = modules
+      .map((url) => /\/parg\/artifacts\/([a-z0-9_]+)\.js$/.exec(url.pathname)?.[1])
+      .filter((name) => name !== undefined);
+    assert.deepEqual(artifacts, [flavor], `flavors/${flavor}/worker.js must bundle only ${flavor}'s artifact`);
+  }
+});
+
+test("every flavor with a pure-TS worker engine ships a worker entry", () => {
+  const flavorsDir = distTestSrc("flavors/");
+  const missing = readdirSync(flavorsDir, { withFileTypes: true })
+    .filter((dirent) => dirent.isDirectory())
+    .map((dirent) => dirent.name)
+    .filter((flavor) => existsSync(new URL(`${flavor}/grammar.worker.js`, flavorsDir)))
+    .filter((flavor) => !existsSync(new URL(`${flavor}/worker.js`, flavorsDir)));
+  assert.deepEqual(missing, [], "each grammar.worker.js needs a worker.js entry beside it");
+});
 
 test("the worker entries' import graphs carry no node module", () => {
   for (const entry of WORKER_ENTRIES) {
@@ -130,7 +160,15 @@ test("the bundled artifact modules match the vendored payloads", () => {
   // payloads the node path reads from disk. Stale bundles fail here the
   // same way the api-reference drift gate does; regenerate with
   // `npm run artifact:emit`.
-  for (const grammar of ["nist", "ieee"]) {
+  const bundledGrammars = readdirSync(new URL("../src/parg/artifacts/", import.meta.url))
+    .filter((name) => name.endsWith(".js"))
+    .map((name) => name.replace(/\.js$/, ""));
+  assert.deepEqual(
+    [...bundledGrammars].sort(),
+    ["ieee", "nist", ...SUBSTRATE_WORKER_FLAVORS].sort(),
+    "src/parg/artifacts must bundle exactly the artifacts the worker entries import",
+  );
+  for (const grammar of bundledGrammars) {
     const bundled = readFileSync(
       new URL(`../src/parg/artifacts/${grammar}.js`, import.meta.url),
       "utf8",
