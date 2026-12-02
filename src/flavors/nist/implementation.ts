@@ -328,6 +328,13 @@ function editionCast(type: string, id: string | undefined, additionalText?: stri
   return { edition };
 }
 
+// The grammar captures the MR spelling of these compound series as one
+// token. They fold onto the spaced spelling, so both are one identity
+// (the gem's Caster::DOTTED_COMPOUND_SERIES).
+const DOTTED_COMPOUND_SERIES: Record<string, string> = {
+  "NIST.NWIRP.GCR": "NIST NWIRP GCR",
+};
+
 function cast(type: string, value: unknown, h: Record<string, unknown>, policy: SeriesPolicy, series = ""): Cast {
   switch (type) {
     case "publisher":
@@ -346,11 +353,17 @@ function cast(type: string, value: unknown, h: Record<string, unknown>, policy: 
     case "series": {
       const strValue = s(value);
       if (strValue === undefined) return undefined;
-      const m = /^(NBS|NIST) (.+)$/.exec(strValue);
+      // The grammar captures the MR spelling of the NWIRP GCR compound
+      // series as one token; fold it onto the spaced spelling before the
+      // publisher split (the gem's Caster::DOTTED_COMPOUND_SERIES) —
+      // else the publisher is nil and the MR face doubles the NIST
+      // prefix (NIST.NIST.NWIRP.GCR.1-2).
+      const folded = DOTTED_COMPOUND_SERIES[strValue] ?? strValue;
+      const m = /^(NBS|NIST) (.+)$/.exec(folded);
       if (m !== null) {
         return { publisher: m[1], series: new NistCode({ value: m[2]! }) };
       }
-      return { series: new NistCode({ value: strValue }) };
+      return { series: new NistCode({ value: folded }) };
     }
 
     case "volume_number": {

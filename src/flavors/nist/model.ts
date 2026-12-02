@@ -293,6 +293,12 @@ export type SeriesPolicy = {
   partNumAsComponent: boolean;
 };
 
+// Series whose MR face prints dotted while the value keeps its space
+// (the gem's Identifiers::Base::MR_SERIES_FACES).
+const MR_SERIES_FACES: Record<string, string> = {
+  "NWIRP GCR": "NWIRP.GCR",
+};
+
 const LETTER_PRESERVING: SeriesPolicy = {
   preserveLetterSuffix: true,
   modernEditionDate: false,
@@ -646,7 +652,11 @@ export abstract class NistIdentifier extends BaseIdentifier {
   renderMr(): string {
     let result = (this.publisher ?? "NIST").toString();
     const effectiveSeries = this.effectiveSeries();
-    if (effectiveSeries !== undefined) result += `.${effectiveSeries}`;
+    // The NWIRP GCR series keeps its space in the value but prints
+    // dotted in the MR face (the gem's MR_SERIES_FACES; to_mr_style
+    // deliberately does NOT read the data/nist/series.yaml mr table —
+    // wiring that in would move many faces, MONO → MN among them).
+    if (effectiveSeries !== undefined) result += `.${MR_SERIES_FACES[effectiveSeries] ?? effectiveSeries}`;
     if (this.number !== undefined) result += `.${this.number}`;
     if (this.parts !== undefined && this.parts.length > 0) {
       result += this.parts.map((p) => `-${p}`).join("");

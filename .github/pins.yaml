@@ -1,15 +1,18 @@
-# pubid-testsuite (1b03b91, tip): the document-graph round:freezes
-# (pubid#806 at 43340bd4 - iso, iec, bsi, cen_cenelec, csa, evs, gost,
-# bsi_pfs, cen_pfs) plus the wave-5 rounds (omg, w3c, tgpp, sae, eu,
-# jcgm, oasis, xsf). The graph round adds the `relations` edges to the
-# amendment/corrigendum and consolidated ledgers corpus-wide, so the
-# canonical hashes this pin carries name the edges - the model deltas
-# (Components::Relation on the additive `relations` wire key,
-# equality_ignored) and the URN `edges` atom land in the same change.
-testsuite_ref: 8310447b8461438d3eee1c76f7d862c6324047ec
-# pubid-grammar main (1bbfb0f, grammar #168 wave-5 batch 3): ansi,
-# ccsds, wmo, easc, ecma, gb, iana, ietf, ogc join the codegen manifest.
-# No baked artifact changed against the previous pin (8361d0a) - the
-# vendor mirror is byte-identical, verified by the "Vendored artifacts
-# match the pinned grammar ref" gate at this ref.
-grammar_ref: 5c0c4698b2e3ec400db5141bb38e2130f153dce0
+# pubid-testsuite (11b8fbf1 tip): the nist round:freeze (pubid-testsuite#141)
+# at pubid 11b8fbf1 - the NWIRP GCR + letter RPT forms. Five nist cases join
+# the corpus (the spaced NIST NWIRP GCR 1-2/1-3, the dotted NIST.NWIRP.GCR
+# parses at parsed_format mr, and the NBS RPT letter-number SA150) with three
+# non-normalized aliases (NIST NWIRP GCR.1-2, NBS.RPT.SA150, and the
+# NIST FIPS 199 Rev. 1 spelling that moves off the normalization table)
+# plus the normalization rows that carry the new forms.
+testsuite_ref: e8ff1eafea4a2ad62409861eff2c85e7d1278e89
+# pubid-grammar main (5aae7edc, grammar #170): the nist grammar parses the
+# NWIRP GCR compound series (space or dot after "NIST NWIRP GCR") and the
+# letter RPT numbers (one or two capitals before the digits, NBS RPT and
+# <publisher>.RPT paths only, last identifier alternative). No new captures
+# or bindings, so the nist substrate delta is the checksum/source_hash pair
+# plus the artifact's own ORDER_WARNINGS; the artifact rebake is the only
+# vendored artifact that moved against the previous pin (5c0c4698), verified
+# byte-for-byte by the "Vendored artifacts match the pinned grammar ref"
+# gate at this ref.
+grammar_ref: 5aae7edcae7bde43e413b43d10c0d7a4601ee501
