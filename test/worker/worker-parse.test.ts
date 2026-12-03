@@ -30,6 +30,7 @@ import { ialaWorkerGrammarImplementation } from "../../src/flavors/iala/worker.j
 import { ianaWorkerGrammarImplementation } from "../../src/flavors/iana/worker.js";
 import { idfWorkerGrammarImplementation } from "../../src/flavors/idf/worker.js";
 import { ietfWorkerGrammarImplementation } from "../../src/flavors/ietf/worker.js";
+import { ituWorkerGrammarImplementation } from "../../src/flavors/itu/worker.js";
 import { ihoWorkerGrammarImplementation } from "../../src/flavors/iho/worker.js";
 import { jcgmWorkerGrammarImplementation } from "../../src/flavors/jcgm/worker.js";
 import { oasisWorkerGrammarImplementation } from "../../src/flavors/oasis/worker.js";
@@ -188,6 +189,8 @@ describe("worker parse, artifact entries (relaton-api-js#188)", () => {
     ["iana", ianaWorkerGrammarImplementation, "IANA _6lowpan-parameters"],
     ["idf", idfWorkerGrammarImplementation, "IDF 140-1:2007/AMD 1:2012"],
     ["ietf", ietfWorkerGrammarImplementation, "RFC 8446"],
+    ["itu", ituWorkerGrammarImplementation, "ITU-T X.509"],
+    ["itu", ituWorkerGrammarImplementation, "ITU-R BO.1073-1"],
     ["iho", ihoWorkerGrammarImplementation, "IHO B-1 1.0.0"],
     ["jcgm", jcgmWorkerGrammarImplementation, "JCGM 100:2008/Amd 1"],
     ["oasis", oasisWorkerGrammarImplementation, "OASIS AkomaNtosoCore-v1.0-Pt2-Specifications"],

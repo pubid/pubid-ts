@@ -315,16 +315,21 @@ walks the compiled import graphs (no `node:*` module, nothing beyond
 
 From 0.1.71, the node entry of each generated-substrate flavor
 (`dist/flavors/<flavor>/index.js`) loads `dist/parg/runtime.js`, which
-uses `node:fs`. These 24 flavors now ship a worker entry
+uses `node:fs`. These 25 flavors now ship a worker entry
 `dist/flavors/<flavor>/worker.js` on the nist/ieee path:
 
 api, ashrae, asme, astm, calconnect, cie, easc, ecma, etsi, gb, iala,
-iana, idf, ietf, iho, jcgm, oasis, ogc, omg, plateau, sae, tgpp, w3c,
-xsf
+iana, idf, ietf, iho, itu, jcgm, oasis, ogc, omg, plateau, sae, tgpp,
+w3c, xsf
+
+The itu entry was synchronous before, over the pure-TS port, and
+rejected most itu identifiers (for example `ITU-T X.509`). It is now
+async: change `ituWorkerGrammarImplementation()` to
+`await ituWorkerGrammarImplementation(wasm)`.
 
 Each entry runs the same baked artifact as the node entry, over
 `parsanol/browser`. It bundles only its own artifact
-(`dist/parg/artifacts/<flavor>.js`, about 90 KB gzip for all 24). The
+(`dist/parg/artifacts/<flavor>.js`, about 95 KB gzip for all 25). The
 entries share one lazy wasm init for each isolate with the nist and
 ieee entries. The factory is async, and `parse()` is synchronous:
 
@@ -342,7 +347,14 @@ iala.parse("IALA G1045 Annex Ed 1");
 The worker result is the node result: `test/worker-artifact-parity.test.ts`
 parses every pinned corpus row through both entries and compares the
 hashes. `workerForeignResolver()` still composes the synchronous
-pure-TS ports of these flavors (`grammar.worker.ts`).
+pure-TS ports of these flavors (`grammar.worker.ts`). The itu port in
+that registry rejects most itu identifiers, so a gost adoption of an
+ITU text does not parse in a worker yet.
+
+No worker entry and no registry member registers its engine in the
+shared `generated/substrate.js`. Each one parses through its own
+runtime, so a worker entry and a node entry of one flavor can load in
+the same process (`test/substrate-isolation.test.ts`).
 
 ## Development
 

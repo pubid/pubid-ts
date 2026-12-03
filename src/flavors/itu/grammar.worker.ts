@@ -1,19 +1,12 @@
 //! The itu worker engine (pubid/pubid-ts#236 contract): a pure-TS
 //! transcription of grammars/itu.parg (edition 2) — synchronous, no
-//! `node:*` module, no wasm — for the worker entries, where the
-//! artifact runtime's node:fs walk (and the lazy wasm init) cannot run.
+//! `node:*` module, no wasm.
 //! Its captures are the artifact's DECLARED wire (the family walks the
 //! builder reads — base/annex_to/combined bind raw, part arrays through
 //! parts[].part, the presence markers keep their captured tokens), so
 //! the shared delta in implementation.ts reads one shape on both
 //! engines, and the codegen differential (pubid-grammar#164's parity
 //! scaffold) pins this engine against the artifact on every corpus row.
-//!
-//! Retirement: this file dies when a worker entry can register the
-//! artifact runtime (the #232 bundled-artifact pattern is async — wasm
-//! init — while the parse API is sync; the gap is a parsanol-ts
-//! follow-up). Until then the differential gate keeps the two engines
-//! locked.
 //!
 //! Edition-2 deviations honored here as in the .parg: every leaf
 //! capture body is spelled at its site (a ref chain inside a capture

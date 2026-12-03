@@ -1,8 +1,6 @@
 //! The worker entry for the ieee flavor (pubid/pubid-ts#232): the same
 //! implementation the node entry runs, over the bundled artifact and
-//! parsanol's browser engine — registered as the substrate runtime
-//! (pubid/pubid-grammar#164), so the checksum-pinned substrate owns the
-//! engine handle on both legs. The named entries (the hand parse
+//! parsanol's browser engine. The named entries (the hand parse
 //! fallbacks' roots: aiee beside the default identifier) load through
 //! the same bundled payload, constructed eagerly so the parse calls
 //! stay synchronous after the await. No node:* module appears in this
@@ -40,7 +38,6 @@ export async function ieeeWorkerGrammarImplementation(options?: {
   coPublished?: (flavor: string) => FlavorImplementation | undefined;
 }): Promise<FlavorImplementation> {
   const runtime = await workerPargRuntime("ieee", options?.wasm);
-  substrate.registerRuntime(() => runtime);
   // The named-entry runtimes construct eagerly (the same wasm init, the
   // same bundled payload) so parseEntry stays synchronous afterwards.
   const namedRuntimes = new Map<string, Awaited<ReturnType<typeof workerPargRuntime>>>();

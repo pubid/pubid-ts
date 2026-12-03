@@ -19,6 +19,7 @@ import { ianaWorkerGrammarImplementation } from "../src/flavors/iana/worker.js";
 import { idfWorkerGrammarImplementation } from "../src/flavors/idf/worker.js";
 import { ietfWorkerGrammarImplementation } from "../src/flavors/ietf/worker.js";
 import { ihoWorkerGrammarImplementation } from "../src/flavors/iho/worker.js";
+import { ituWorkerGrammarImplementation } from "../src/flavors/itu/worker.js";
 import { jcgmWorkerGrammarImplementation } from "../src/flavors/jcgm/worker.js";
 import { oasisWorkerGrammarImplementation } from "../src/flavors/oasis/worker.js";
 import { ogcWorkerGrammarImplementation } from "../src/flavors/ogc/worker.js";
@@ -58,6 +59,7 @@ const WORKER_ENTRIES: Record<string, (wasm: Uint8Array) => Promise<FlavorImpleme
   idf: idfWorkerGrammarImplementation,
   ietf: ietfWorkerGrammarImplementation,
   iho: ihoWorkerGrammarImplementation,
+  itu: ituWorkerGrammarImplementation,
   jcgm: jcgmWorkerGrammarImplementation,
   oasis: oasisWorkerGrammarImplementation,
   ogc: ogcWorkerGrammarImplementation,

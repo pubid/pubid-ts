@@ -2,8 +2,7 @@
 //! implementation the node entry runs, with the foreign-flavor
 //! resolution (the adopted ISO/IEC/CEN routing) wired to the
 //! worker-safe registry instead of the node barrel. No `node:*` module
-//! appears in this graph and no wasm loads — the pure-TS worker engine
-//! registers as the substrate runtime, so the entry is synchronous
+//! appears in this graph and no wasm loads — the entry is synchronous
 //! (pubid/pubid-grammar#158).
 //!
 //!     import { bsiWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/bsi/worker.js";
@@ -20,16 +19,15 @@ import { workerForeignResolver } from "../worker-registry.js";
 import * as substrate from "./generated/substrate.js";
 import { bsiWorkerRuntime } from "./grammar.worker.js";
 import { makeBsiGrammarImplementation } from "./implementation.js";
+import { lazyRuntime, parseBoundWith } from "../../parg/bound.js";
 
-// Register a fresh substrate runtime per implementation request — the
-// worker entry must stay reentrant (no module-scope engine pin in the
-// worker graph, where another flavor may register its own).
 export function bsiWorkerGrammarImplementation(
   foreign?: ForeignResolver,
 ): FlavorImplementation {
-  substrate.registerRuntime(bsiWorkerRuntime);
+  const runtime = lazyRuntime(bsiWorkerRuntime);
   return makeBsiGrammarImplementation(
-    (body) => substrate.boundToWire(substrate.parseBound(body)) as TreeObject,
+    (body) =>
+      substrate.boundToWire(parseBoundWith(runtime, substrate.FLAVOR, body)) as TreeObject,
     foreign ?? workerForeignResolver(),
   );
 }

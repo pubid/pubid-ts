@@ -6,6 +6,8 @@
 
 import { initialize, PargRuntime } from "parsanol/browser";
 
+export { parseBoundWith, type BindingRuntime } from "./bound.js";
+
 // parsanol/browser does not re-export the glue's InitInput union; the
 // parameter type rides on the initialize signature itself.
 export type WorkerWasmInput = Parameters<typeof initialize>[0];
@@ -30,20 +32,4 @@ export async function workerArtifactRuntime(
 ): Promise<PargRuntime> {
   await initWorkerEngine(wasm);
   return new PargRuntime(artifact, entry);
-}
-
-/** Parse and bind through the given runtime, with the generated
- * substrate's reject contract. The worker entries call this instead of
- * the substrate's `parseBound`, whose runtime is cached on first use:
- * a runtime registered before this entry would otherwise answer for it. */
-export function parseBoundWith(
-  runtime: PargRuntime,
-  flavor: string,
-  input: string,
-): Record<string, unknown> {
-  const bound = runtime.parseAndBind(input);
-  if (bound === null || bound === undefined) {
-    throw new Error(`${flavor}: cannot parse ${JSON.stringify(input)}`);
-  }
-  return bound;
 }

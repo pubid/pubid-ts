@@ -48,8 +48,8 @@ function distTestSrc(path: string): URL {
 
 const SUBSTRATE_WORKER_FLAVORS = [
   "api", "ashrae", "asme", "astm", "calconnect", "cie", "easc", "ecma",
-  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "jcgm", "oasis",
-  "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
+  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "itu", "jcgm",
+  "oasis", "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
 ];
 
 const WORKER_ENTRIES = [

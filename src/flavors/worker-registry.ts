@@ -21,7 +21,7 @@
 //!
 //! The wave-2 substrate flavors (pubid/pubid-grammar#158) — api,
 //! ashrae, asme, astm, cie, csa, gost, iala, like evs before them —
-//! register the pure-TS worker engine as their substrate runtime:
+//! use the pure-TS worker engine:
 //! node-only modules never enter this graph. Waves 5 batch 1-3
 //! (omg/w3c/tgpp, sae/jcgm/oasis/xsf, then easc/ecma/gb/iana/ietf/ogc)
 //! and the wave 5 final batch (calconnect/iho/plateau) ride the same
@@ -139,6 +139,7 @@ import { makeW3cGrammarImplementation } from "./w3c/implementation.js";
 import * as tgppSubstrate from "./tgpp/generated/substrate.js";
 import { tgppWorkerRuntime } from "./tgpp/grammar.worker.js";
 import { makeTgppGrammarImplementation } from "./tgpp/implementation.js";
+import { lazyRuntime, parseBoundWith } from "../parg/bound.js";
 
 /** The worker-available flavor implementations, wired to each other:
  * every member's foreign lookups run over this same set (so bsi's
@@ -152,214 +153,246 @@ export function workerForeignResolver(): ForeignResolver {
   const map: Record<string, FlavorImplementation> = {
     oiml: oimlWorkerGrammarImplementation(),
     xsf: (() => {
-      xsfSubstrate.registerRuntime(xsfWorkerRuntime);
+      const runtime = lazyRuntime(xsfWorkerRuntime);
       return makeXsfGrammarImplementation(
-        (body) => xsfSubstrate.boundToWire(xsfSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          xsfSubstrate.boundToWire(parseBoundWith(runtime, xsfSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     doi: doiGrammarImplementation(),
     iana: (() => {
-      ianaSubstrate.registerRuntime(ianaWorkerRuntime);
+      const runtime = lazyRuntime(ianaWorkerRuntime);
       return makeIanaGrammarImplementation(
-        (body) => ianaSubstrate.boundToWire(ianaSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ianaSubstrate.boundToWire(parseBoundWith(runtime, ianaSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     un: unGrammarImplementation(),
     plateau: (() => {
-      plateauSubstrate.registerRuntime(plateauWorkerRuntime);
+      const runtime = lazyRuntime(plateauWorkerRuntime);
       return makePlateauGrammarImplementation(
-        (body) => plateauSubstrate.boundToWire(plateauSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          plateauSubstrate.boundToWire(parseBoundWith(runtime, plateauSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     w3c: (() => {
-      w3cSubstrate.registerRuntime(w3cWorkerRuntime);
+      const runtime = lazyRuntime(w3cWorkerRuntime);
       return makeW3cGrammarImplementation(
-        (body) => w3cSubstrate.boundToWire(w3cSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          w3cSubstrate.boundToWire(parseBoundWith(runtime, w3cSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     omg: (() => {
-      omgSubstrate.registerRuntime(omgWorkerRuntime);
+      const runtime = lazyRuntime(omgWorkerRuntime);
       return makeOmgGrammarImplementation(
-        (body) => omgSubstrate.boundToWire(omgSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          omgSubstrate.boundToWire(parseBoundWith(runtime, omgSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     ogc: (() => {
-      ogcSubstrate.registerRuntime(ogcWorkerRuntime);
+      const runtime = lazyRuntime(ogcWorkerRuntime);
       return makeOgcGrammarImplementation(
-        (body) => ogcSubstrate.boundToWire(ogcSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ogcSubstrate.boundToWire(parseBoundWith(runtime, ogcSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     isbn: isbnGrammarImplementation(),
     easc: (() => {
-      eascSubstrate.registerRuntime(eascWorkerRuntime);
+      const runtime = lazyRuntime(eascWorkerRuntime);
       return makeEascGrammarImplementation(
-        (body) => eascSubstrate.boundToWire(eascSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          eascSubstrate.boundToWire(parseBoundWith(runtime, eascSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     ecma: (() => {
-      ecmaSubstrate.registerRuntime(ecmaWorkerRuntime);
+      const runtime = lazyRuntime(ecmaWorkerRuntime);
       return makeEcmaGrammarImplementation(
-        (body) => ecmaSubstrate.boundToWire(ecmaSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ecmaSubstrate.boundToWire(parseBoundWith(runtime, ecmaSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     tgpp: (() => {
-      tgppSubstrate.registerRuntime(tgppWorkerRuntime);
+      const runtime = lazyRuntime(tgppWorkerRuntime);
       return makeTgppGrammarImplementation(
-        (body) => tgppSubstrate.boundToWire(tgppSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          tgppSubstrate.boundToWire(parseBoundWith(runtime, tgppSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     oasis: (() => {
-      oasisSubstrate.registerRuntime(oasisWorkerRuntime);
+      const runtime = lazyRuntime(oasisWorkerRuntime);
       return makeOasisGrammarImplementation(
-        (body) => oasisSubstrate.boundToWire(oasisSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          oasisSubstrate.boundToWire(parseBoundWith(runtime, oasisSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     iho: (() => {
-      ihoSubstrate.registerRuntime(ihoWorkerRuntime);
+      const runtime = lazyRuntime(ihoWorkerRuntime);
       return makeIhoGrammarImplementation(
-        (body) => ihoSubstrate.boundToWire(ihoSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ihoSubstrate.boundToWire(parseBoundWith(runtime, ihoSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     calconnect: (() => {
-      calconnectSubstrate.registerRuntime(calconnectWorkerRuntime);
+      const runtime = lazyRuntime(calconnectWorkerRuntime);
       return makeCalconnectGrammarImplementation(
-        (body) => calconnectSubstrate.boundToWire(calconnectSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          calconnectSubstrate.boundToWire(parseBoundWith(runtime, calconnectSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     gb: (() => {
-      gbSubstrate.registerRuntime(gbWorkerRuntime);
+      const runtime = lazyRuntime(gbWorkerRuntime);
       return makeGbGrammarImplementation(
-        (body) => gbSubstrate.boundToWire(gbSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          gbSubstrate.boundToWire(parseBoundWith(runtime, gbSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     jcgm: (() => {
-      jcgmSubstrate.registerRuntime(jcgmWorkerRuntime);
+      const runtime = lazyRuntime(jcgmWorkerRuntime);
       return makeJcgmGrammarImplementation(
-        (body) => jcgmSubstrate.boundToWire(jcgmSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          jcgmSubstrate.boundToWire(parseBoundWith(runtime, jcgmSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     sae: (() => {
-      saeSubstrate.registerRuntime(saeWorkerRuntime);
+      const runtime = lazyRuntime(saeWorkerRuntime);
       return makeSaeGrammarImplementation(
-        (body) => saeSubstrate.boundToWire(saeSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          saeSubstrate.boundToWire(parseBoundWith(runtime, saeSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     etsi: (() => {
-      etsiSubstrate.registerRuntime(etsiWorkerRuntime);
+      const runtime = lazyRuntime(etsiWorkerRuntime);
       return makeEtsiGrammarImplementation(
-        (body) => etsiSubstrate.boundToWire(etsiSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          etsiSubstrate.boundToWire(parseBoundWith(runtime, etsiSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     jis: (() => {
-      jisSubstrate.registerRuntime(jisWorkerRuntime);
+      const runtime = lazyRuntime(jisWorkerRuntime);
       return makeJisGrammarImplementation(
-        (body) => jisSubstrate.boundToWire(jisSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          jisSubstrate.boundToWire(parseBoundWith(runtime, jisSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     iec: (() => {
-      iecSubstrate.registerRuntime(iecWorkerRuntime);
+      const runtime = lazyRuntime(iecWorkerRuntime);
       return makeIecGrammarImplementation(
-        (body) => iecSubstrate.boundToWire(iecSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          iecSubstrate.boundToWire(parseBoundWith(runtime, iecSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     cie: (() => {
-      cieSubstrate.registerRuntime(cieWorkerRuntime);
+      const runtime = lazyRuntime(cieWorkerRuntime);
       return makeCieGrammarImplementation(
-        (body) => cieSubstrate.boundToWire(cieSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          cieSubstrate.boundToWire(parseBoundWith(runtime, cieSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     bipm: (() => {
-      bipmSubstrate.registerRuntime(bipmWorkerRuntime);
+      const runtime = lazyRuntime(bipmWorkerRuntime);
       return makeBipmGrammarImplementation(
-        (body) => bipmSubstrate.boundToWire(bipmSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          bipmSubstrate.boundToWire(parseBoundWith(runtime, bipmSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     iso: isoWorkerGrammarImplementation(),
     cen_cenelec: (() => {
-      cenSubstrate.registerRuntime(cenCenelecWorkerRuntime);
+      const runtime = lazyRuntime(cenCenelecWorkerRuntime);
       return makeCenCenelecGrammarImplementation(
-        (body) => cenSubstrate.boundToWire(cenSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          cenSubstrate.boundToWire(parseBoundWith(runtime, cenSubstrate.FLAVOR, body)) as TreeObject,
         resolve,
       );
     })(),
     astm: (() => {
-      astmSubstrate.registerRuntime(astmWorkerRuntime);
+      const runtime = lazyRuntime(astmWorkerRuntime);
       return makeAstmGrammarImplementation(
-        (body) => astmSubstrate.boundToWire(astmSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          astmSubstrate.boundToWire(parseBoundWith(runtime, astmSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     idf: (() => {
-      idfSubstrate.registerRuntime(idfWorkerRuntime);
+      const runtime = lazyRuntime(idfWorkerRuntime);
       return makeIdfGrammarImplementation(
-        (body) => idfSubstrate.boundToWire(idfSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          idfSubstrate.boundToWire(parseBoundWith(runtime, idfSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     gost: (() => {
-      gostSubstrate.registerRuntime(gostWorkerRuntime);
+      const runtime = lazyRuntime(gostWorkerRuntime);
       return makeGostGrammarImplementation(
-        (body) => gostSubstrate.boundToWire(gostSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          gostSubstrate.boundToWire(parseBoundWith(runtime, gostSubstrate.FLAVOR, body)) as TreeObject,
         resolve,
       );
     })(),
     evs: (() => {
       // The substrate with the pure-TS worker engine (node-only modules
       // never enter this graph); the delta is the shared implementation.
-      evsSubstrate.registerRuntime(evsWorkerRuntime);
+      const runtime = lazyRuntime(evsWorkerRuntime);
       return makeEvsGrammarImplementation(
         (body) =>
-          evsSubstrate.boundToWire(evsSubstrate.parseBound(body)) as TreeObject,
+          evsSubstrate.boundToWire(parseBoundWith(runtime, evsSubstrate.FLAVOR, body)) as TreeObject,
         resolve,
       );
     })(),
     ashrae: (() => {
-      ashraeSubstrate.registerRuntime(ashraeWorkerRuntime);
+      const runtime = lazyRuntime(ashraeWorkerRuntime);
       return makeAshraeGrammarImplementation(
-        (body) => ashraeSubstrate.boundToWire(ashraeSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ashraeSubstrate.boundToWire(parseBoundWith(runtime, ashraeSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     bsi: (() => {
-      bsiSubstrate.registerRuntime(bsiWorkerRuntime);
+      const runtime = lazyRuntime(bsiWorkerRuntime);
       return makeBsiGrammarImplementation(
-        (body) => bsiSubstrate.boundToWire(bsiSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          bsiSubstrate.boundToWire(parseBoundWith(runtime, bsiSubstrate.FLAVOR, body)) as TreeObject,
         resolve,
       );
     })(),
     csa: (() => {
-      csaSubstrate.registerRuntime(csaWorkerRuntime);
+      const runtime = lazyRuntime(csaWorkerRuntime);
       return makeCsaGrammarImplementation(
-        (body) => csaSubstrate.boundToWire(csaSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          csaSubstrate.boundToWire(parseBoundWith(runtime, csaSubstrate.FLAVOR, body)) as TreeObject,
         resolve,
       );
     })(),
     asme: (() => {
-      asmeSubstrate.registerRuntime(asmeWorkerRuntime);
+      const runtime = lazyRuntime(asmeWorkerRuntime);
       return makeAsmeGrammarImplementation(
-        (body) => asmeSubstrate.boundToWire(asmeSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          asmeSubstrate.boundToWire(parseBoundWith(runtime, asmeSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     amca: amcaGrammarImplementation(),
     api: (() => {
-      apiSubstrate.registerRuntime(apiWorkerRuntime);
+      const runtime = lazyRuntime(apiWorkerRuntime);
       return makeApiGrammarImplementation(
-        (body) => apiSubstrate.boundToWire(apiSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          apiSubstrate.boundToWire(parseBoundWith(runtime, apiSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     itu: (() => {
-      ituSubstrate.registerRuntime(ituWorkerRuntime);
+      const runtime = lazyRuntime(ituWorkerRuntime);
       return makeItuGrammarImplementation(
-        (body) => ituSubstrate.boundToWire(ituSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ituSubstrate.boundToWire(parseBoundWith(runtime, ituSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     ietf: (() => {
-      ietfSubstrate.registerRuntime(ietfWorkerRuntime);
+      const runtime = lazyRuntime(ietfWorkerRuntime);
       return makeIetfGrammarImplementation(
-        (body) => ietfSubstrate.boundToWire(ietfSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ietfSubstrate.boundToWire(parseBoundWith(runtime, ietfSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
     iala: (() => {
-      ialaSubstrate.registerRuntime(ialaWorkerRuntime);
+      const runtime = lazyRuntime(ialaWorkerRuntime);
       return makeIalaGrammarImplementation(
-        (body) => ialaSubstrate.boundToWire(ialaSubstrate.parseBound(body)) as TreeObject,
+        (body) =>
+          ialaSubstrate.boundToWire(parseBoundWith(runtime, ialaSubstrate.FLAVOR, body)) as TreeObject,
       );
     })(),
   };

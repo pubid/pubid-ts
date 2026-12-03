@@ -1,8 +1,6 @@
 //! The worker entry for the iec flavor: the same implementation the
 //! node entry runs - over the pure-TS worker engine
-//! (grammar.worker.ts), registered as the substrate runtime (pubid/
-//! pubid-grammar#164), so the node entry and this one share the delta
-//! byte for byte. Synchronous, no `node:*` module, no wasm.
+//! (grammar.worker.ts). Synchronous, no `node:*` module, no wasm.
 //!
 //!     import { iecWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/iec/worker.js";
 //!     const iec = iecWorkerGrammarImplementation();
@@ -13,13 +11,12 @@ import type { FlavorImplementation } from "../../conformance/implementation.js";
 import * as substrate from "./generated/substrate.js";
 import { iecWorkerRuntime } from "./grammar.worker.js";
 import { makeIecGrammarImplementation } from "./implementation.js";
+import { lazyRuntime, parseBoundWith } from "../../parg/bound.js";
 
-// Register a fresh substrate runtime per implementation request - the
-// worker entry must stay reentrant (no module-scope engine pin in the
-// worker graph, where another flavor may register its own).
 export function iecWorkerGrammarImplementation(): FlavorImplementation {
-  substrate.registerRuntime(iecWorkerRuntime);
+  const runtime = lazyRuntime(iecWorkerRuntime);
   return makeIecGrammarImplementation(
-    (body) => substrate.boundToWire(substrate.parseBound(body)) as TreeObject,
+    (body) =>
+      substrate.boundToWire(parseBoundWith(runtime, substrate.FLAVOR, body)) as TreeObject,
   );
 }

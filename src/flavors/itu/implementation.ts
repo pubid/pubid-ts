@@ -1,9 +1,7 @@
 //! The itu semantic delta over the generated substrate
 //! (pubid/pubid-grammar#164): the builder (the exact dispatch order the
 //! reference pins) and the input normalization peel. Pure — no
-//! `node:*` module, no engine import — so both entries (the node barrel
-//! over the wasm artifact runtime, the worker entry over the pure-TS
-//! worker engine) run the same delta.
+//! `node:*` module, no engine import — so both entries run the same delta.
 //!
 //! The parse function is injected: the entry binds it to
 //! `substrate.boundToWire(substrate.parseBound(body))` (node) or the

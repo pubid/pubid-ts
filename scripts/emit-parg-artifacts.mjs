@@ -19,8 +19,8 @@ const WORKER_ARTIFACT_GRAMMARS = [
   "nist", "ieee",
   // The substrate flavors' artifact worker entries (relaton-api-js#188).
   "api", "ashrae", "asme", "astm", "calconnect", "cie", "easc", "ecma",
-  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "jcgm", "oasis",
-  "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
+  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "itu", "jcgm",
+  "oasis", "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
 ];
 
 const grammars = process.argv.slice(2).length > 0 ? process.argv.slice(2) : WORKER_ARTIFACT_GRAMMARS;
