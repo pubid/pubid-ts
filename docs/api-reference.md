@@ -170,7 +170,7 @@ The all-parts lane: the parsed part (and subpart) stripped from the
 The dated lane: the normalized canonical (uppercased, de-spaced).
 
 ### `undated`
-The undated lane: every colon-year not followed by a dash is gone
+The undated lane: every colon-year and parenthesized date not
 
 
 ## `laneKeysFrom`

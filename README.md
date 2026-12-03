@@ -136,11 +136,13 @@ parseOk("garbage", "iso");    // false — rejections raise ParseError
 ```
 
 The lane keys: `dated` (the norm — the canonical uppercased and
-de-spaced), `undated` (every colon-year not followed by a dash is gone,
-base and supplement alike) and `all_parts` (the parsed part, with its
-subpart, stripped — structurally only, never into a longer number, never
-by guessing: `IEC 60601-1-10:2013/AMD1:2016` gives `IEC60601/AMD1`). The
-derivation helpers `norm` / `undatedNorm` / `allPartsNorm` /
+de-spaced), `undated` (every colon-year and parenthesized date not followed
+by a dash is gone, base and supplement alike, and so is every dash-year
+that the parse marks as a year; the digits of a document number always
+stay: `ISO 19115` gives `ISO19115`, `RFC 2045` gives `RFC2045`) and
+`all_parts` (the parsed part, with its subpart, stripped — structurally
+only, never into a longer number, never by guessing:
+`IEC 60601-1-10:2013/AMD1:2016` gives `IEC60601/AMD1`). The derivation helpers `norm` / `undatedNorm` / `allPartsNorm` /
 `structuralPart` / `laneKeysFrom` compose into them and are exported
 individually. The flavor must be named: grammar-ported flavors
 parse open-endedly; the rest resolve over the bundled corpus. `parse`

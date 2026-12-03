@@ -16,8 +16,10 @@
  * Parity law: every derivation mirrors the Ruby reference exactly. The
  * lane semantics are the ones the corpus lanes pin (the same the Ruby
  * key generator applies): `norm` uppercases the canonical render and
- * deletes spaces; `undated` strips every colon-year not followed by a
- * dash; `all_parts` additionally strips the parsed part — structurally,
+ * deletes spaces; `undated` strips every delimited year (a colon-year or
+ * a parenthesized date) not followed by a dash, plus every dash-year that
+ * the parse marks as a year, and never the digits of a document
+ * number; `all_parts` additionally strips the parsed part — structurally,
  * never by guessing (a trailing "-05" that pubid did not parse as a
  * part is a date day, not a part, and stays).
  */

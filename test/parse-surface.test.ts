@@ -70,6 +70,29 @@ const CANONICAL_DIVERGED: Record<string, string> = {
   "nist:NIST FIPS 140-3": "FIPS PUB 140-3",
 };
 
+// The keys fixture's undated / allparts goldens come from the old Ruby
+// regex, which stripped any 19xx / 20xx run inside a document number and
+// left the delimiters of an ITU paren-year or an IEEE dash-year. These
+// rows pin the fixed keys instead. When the Ruby reference takes the same
+// rule and the fixture regenerates, this map empties.
+const UNDATED_FIXED: Record<string, { undated: string; allparts: string }> = {
+  "iso:ISO 11970:2025": { undated: "ISO11970", allparts: "ISO11970" },
+  "iso:ISO 20695:2020": { undated: "ISO20695", allparts: "ISO20695" },
+  "iso:ISO/AWI TR 19672": { undated: "ISO/AWITR19672", allparts: "ISO/AWITR19672" },
+  "iso:ISO/CDTS 19673.2": { undated: "ISO/CDTS19673.2", allparts: "ISO/CDTS19673.2" },
+  "iso:ISO/TS 21957:2023": { undated: "ISO/TS21957", allparts: "ISO/TS21957" },
+  "iso:ISO/WD 19736": { undated: "ISO/WD19736", allparts: "ISO/WD19736" },
+  "iso:ISO 19115 (all parts)": { undated: "ISO19115(ALLPARTS)", allparts: "ISO19115(ALLPARTS)" },
+  "itu:ITU-T G.7710/Y.1705 (2001)": { undated: "ITU-TG.7710/Y.1705", allparts: "ITU-TG.7710/Y.1705" },
+  "ieee:IEEE Std 802.3-2015": { undated: "IEEESTD802.3", allparts: "IEEESTD802.3" },
+};
+
+/** The fixture's lane keys, with the {@link UNDATED_FIXED} rows applied. */
+function expectedKeys(row: KeysRow): KeysRow["keys"] {
+  const fixed = UNDATED_FIXED[`${row.flavor}:${row.input}`];
+  return fixed === undefined ? row.keys : { ...row.keys, ...fixed };
+}
+
 /** Deterministic sample: about `stride` rows, evenly spread from the first. */
 function sample<T>(rows: T[], stride: number): T[] {
   const out: T[] = [];
@@ -134,10 +157,64 @@ test("undatedNorm strips every colon-year not followed by a dash", () => {
   assert.equal(undatedNorm("IEC61010-2-201:2015+AMD1:2018CSV"), "IEC61010-2-201+AMD1CSV");
   // A dash after the year (a day of an ISO date, not a document year) stays.
   assert.equal(undatedNorm("ISO1234:2020-5"), "ISO1234:2020-5");
-  // The verbatim Ruby gsub: the match starts at the digits, so an
-  // ITU-style parenthesized year leaves its parens (the reference does
-  // exactly this - the keys fixture pins the same value).
-  assert.equal(undatedNorm("ITU-TG.7710/Y.1705(2001)"), "ITU-TG.7710/Y.1705()");
+});
+
+test("undatedNorm strips a parenthesized date with its parens", () => {
+  assert.equal(undatedNorm("ITU-TG.7710/Y.1705(2001)"), "ITU-TG.7710/Y.1705");
+  assert.equal(undatedNorm("ITU-TX.509(10/2019)"), "ITU-TX.509");
+  assert.equal(undatedNorm("IEEESTD1234-2015(R2020)"), "IEEESTD1234-2015");
+});
+
+test("undatedNorm never strips digits of a document number", () => {
+  // pubid-ts: the old `:?`-year regex had no colon and no digit boundary.
+  assert.equal(undatedNorm("ISO19115"), "ISO19115");
+  assert.equal(undatedNorm("ISO19105:2022"), "ISO19105");
+  assert.equal(undatedNorm("RFC2045"), "RFC2045");
+  assert.equal(undatedNorm("IEC62019"), "IEC62019");
+  assert.equal(undatedNorm("ISO19115(ALLPARTS)"), "ISO19115(ALLPARTS)");
+  assert.equal(undatedNorm("ISO/CDTS19673.2"), "ISO/CDTS19673.2");
+  assert.equal(undatedNorm("ISO9001:20150"), "ISO9001:20150");
+  assert.equal(undatedNorm("ISO8000-2019"), "ISO8000-2019");
+});
+
+test("laneKeysFrom strips a dash-year only when the parse marks it as the year", () => {
+  assert.deepEqual(laneKeysFrom("IEEE Std 802.3-2015", { year: "2015" }), {
+    dated: "IEEESTD802.3-2015",
+    undated: "IEEESTD802.3",
+    all_parts: "IEEESTD802.3",
+  });
+  assert.equal(laneKeysFrom("ISO 8000-2019", { part: "2019" }).undated, "ISO8000-2019");
+  assert.equal(laneKeysFrom("IEEE Std 11073-20101", { year: "2010" }).undated, "IEEESTD11073-20101");
+  assert.equal(laneKeysFrom("ISO 8000-2019:2019", { year: 2019, part: "2019" }).undated, "ISO8000-2019");
+  assert.equal(laneKeysFrom("IEEE Std 802.3-2015", { year: 2015 }).undated, "IEEESTD802.3");
+  assert.equal(laneKeysFrom("IEEE Std 802.3-2015", { year: { value: "2015" } }).undated, "IEEESTD802.3");
+});
+
+test("parse strips the IEEE base, supplement and reaffirmation years", () => {
+  const cases: [string, string][] = [
+    ["IEEE Std 802.3-2015/Cor 1-2017", "IEEESTD802.3/COR.1"],
+    ["IEEE Std 1547-2018/Amd 1-2020", "IEEESTD1547/AMD1"],
+    ["IEEE Std 1234-2015 (R2020)", "IEEESTD1234"],
+    ["IEEE Std 802.3-2015 Redline", "IEEESTD802.3-REDLINE"],
+    ["IEEE Std 11073-20101-2004", "IEEESTD11073-20101"],
+  ];
+  for (const [input, undated] of cases) {
+    assert.equal(parse(input, "ieee").keys.undated, undated, input);
+  }
+});
+
+test("parse gives distinct undated keys for numbers that hold a 19xx / 20xx run", () => {
+  const cases: [string, string, string, string][] = [
+    ["ISO 19115", "iso", "ISO19115", "ISO19115"],
+    ["ISO 19105:2022", "iso", "ISO19105", "ISO19105"],
+    ["RFC 2045", "ietf", "RFC2045", "RFC2045"],
+    ["IEC 62019", "iec", "IEC62019", "IEC62019"],
+  ];
+  for (const [input, flavor, undated, allParts] of cases) {
+    const { keys } = parse(input, flavor);
+    assert.equal(keys.undated, undated, input);
+    assert.equal(keys.all_parts, allParts, input);
+  }
 });
 
 test("allPartsNorm strips the first trailing part, structurally only", () => {
@@ -196,12 +273,13 @@ test("laneKeysFrom and laneKeysOf derive the parse keys", () => {
 test("norm and undatedNorm reproduce every Ruby-computed key in the corpus lanes", () => {
   // No parse needed: the fixture carries the reference's canonical, so
   // this proves the pure derivations across the whole lane corpus.
+  // The IEEE dash-year is the one miss: only the parsed year strips it.
   const misses = keysCorpus.filter(
-    (row) => norm(row.canonical) !== row.keys.norm || undatedNorm(row.keys.norm) !== row.keys.undated,
+    (row) => norm(row.canonical) !== row.keys.norm || undatedNorm(row.keys.norm) !== expectedKeys(row).undated,
   );
   assert.deepEqual(
     misses.map((m) => `${m.flavor}:${m.input}`),
-    [],
+    ["ieee:IEEE Std 802.3-2015"],
     "norm/undated derivation drift against the Ruby-computed keys",
   );
 });
@@ -234,11 +312,12 @@ test("parse reproduces the Ruby canonical and lane keys for the lane corpus rows
     if (result.keys.dated !== row.keys.norm) {
       misses.push(`${key} dated ${result.keys.dated} != ruby ${row.keys.norm}`);
     }
-    if (result.keys.undated !== row.keys.undated) {
-      misses.push(`${key} undated ${result.keys.undated} != ruby ${row.keys.undated}`);
+    const expected = expectedKeys(row);
+    if (result.keys.undated !== expected.undated) {
+      misses.push(`${key} undated ${result.keys.undated} != ruby ${expected.undated}`);
     }
-    if (result.keys.all_parts !== row.keys.allparts) {
-      misses.push(`${key} allparts ${result.keys.all_parts} != ruby ${row.keys.allparts}`);
+    if (result.keys.all_parts !== expected.allparts) {
+      misses.push(`${key} allparts ${result.keys.all_parts} != ruby ${expected.allparts}`);
     }
   }
   assert.deepEqual(gaps, [...PARSE_GAPS], "untracked parse gaps in the keys fixture");
@@ -305,7 +384,7 @@ test("the sampled corpus rows satisfy the lane-key invariants", () => {
       // The dated lane is the norm of the canonical render.
       assert.equal(keys.dated, norm(result.canonical), `${row.id} dated`);
       // The undated strip is idempotent: no strippable year remains.
-      if (/:?(?:19|20)\d{2}(?=[^-]*$)/.test(keys.undated)) {
+      if (undatedNorm(keys.undated) !== keys.undated) {
         misses.push(`${row.id} undated ${keys.undated} still carries a year`);
       }
       // The helpers compose into the returned keys exactly.

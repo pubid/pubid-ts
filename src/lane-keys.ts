@@ -6,7 +6,9 @@
  * the keys from any identifier that a worker flavor entry returns.
  *
  * `norm` uppercases the canonical render and deletes spaces; `undated`
- * strips every colon-year not followed by a dash; `all_parts`
+ * strips every delimited year (a colon-year or a parenthesized date) not
+ * followed by a dash, plus every dash-year that the parse marks as a
+ * year — never the digits of a document number; `all_parts`
  * additionally strips the parsed part (with its subpart) — structurally,
  * never by guessing: a trailing "-05" that pubid did not parse as a part
  * is a date day, not a part, and stays.
@@ -17,8 +19,10 @@
 export interface LaneKeys {
   /** The dated lane: the normalized canonical (uppercased, de-spaced). */
   dated: string;
-  /** The undated lane: every colon-year not followed by a dash is gone
-   * (base and supplement alike — one rule, no per-flavor casing). */
+  /** The undated lane: every colon-year and parenthesized date not
+   * followed by a dash is gone (base and supplement alike — one rule, no
+   * per-flavor casing), and so is every dash-year that the parse marks
+   * as a year. The digits of a document number always stay. */
   undated: string;
   /** The all-parts lane: the parsed part (and subpart) stripped from the
    * undated lane. Structural only — an unparsed trailing "-N" is never a
@@ -48,13 +52,46 @@ export function norm(canonical: string): string {
   return canonical.toUpperCase().replaceAll(" ", "");
 }
 
+const DELIMITED_YEAR = /(?::(?:19|20)\d{2}|\((?:\d{1,2}\/|R)?(?:19|20)\d{2}\))(?![0-9])(?=[^-]*$)/g;
+
+const YEAR = /^(?:19|20)\d{2}$/;
+
 /**
- * The undated lane from a norm key: every `:?`-year not followed by a
- * dash is stripped — globally, base and supplement years alike. Ruby's
- * `gsub(/:?(?:19|20)\d{2}(?=[^-]*$)/, "")` verbatim.
+ * The undated lane from a norm key: every delimited year not followed by
+ * a dash is stripped — globally, base and supplement years alike. A year
+ * is delimited when a colon introduces it (`:2015`) or when it is a whole
+ * parenthesized date (`(2001)`, `(10/2019)`, the reaffirmation
+ * `(R2020)`). No digit continues the year, and a bare digit run is never
+ * a year: `ISO19115`, `RFC2045` and `IEC62019` stay whole.
  */
 export function undatedNorm(normKey: string): string {
-  return normKey.replace(/:?(?:19|20)\d{2}(?=[^-]*$)/g, "");
+  return normKey.replace(DELIMITED_YEAR, "");
+}
+
+/** The years that the parse gives: the identifier's own, then each
+ * base's (a supplement keeps its base year on the base record). */
+function parsedYears(components: Record<string, unknown>): string[] {
+  const years: string[] = [];
+  let record: unknown = components;
+  while (record !== undefined && record !== null && typeof record === "object" && !Array.isArray(record)) {
+    const year = yearText((record as Record<string, unknown>)["year"]);
+    if (year !== undefined && YEAR.test(year)) years.push(year);
+    record = (record as Record<string, unknown>)["base"];
+  }
+  return years;
+}
+
+/** Each parsed year's first `-<year>` (the IEEE `802.3-2015/COR.1-2017`
+ * form) stripped from the dated key. No digit and no colon continues
+ * the match, so `11073-20101` and a part equal to the year
+ * (`ISO 8000-2019:2019`) stay. */
+function stripParsedDashYears(dated: string, years: string[]): string {
+  return years.reduce((key, year) => key.replace(new RegExp(`-${year}(?![0-9:])`), ""), dated);
+}
+
+function yearText(raw: unknown): string | undefined {
+  if (typeof raw === "number") return String(raw);
+  return facetText(raw);
 }
 
 function stripTrailingSegment(undated: string, segment: string): string | undefined {
@@ -124,10 +161,11 @@ function structuralSubpart(components: Record<string, unknown>): string | undefi
 }
 
 /** The lane keys for an already-canonical record: norm from the render,
- * undated from the norm, all_parts from the parsed part and subpart. */
+ * undated from the norm and the parsed year, all_parts from the parsed
+ * part and subpart. */
 export function laneKeysFrom(canonical: string, components: Record<string, unknown>): LaneKeys {
   const dated = norm(canonical);
-  const undated = undatedNorm(dated);
+  const undated = undatedNorm(stripParsedDashYears(dated, parsedYears(components)));
   return {
     dated,
     undated,
