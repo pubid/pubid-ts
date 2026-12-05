@@ -57,6 +57,14 @@ test("cie parses open-ended beyond the corpus", () => {
       base: { _type: "pubid:cie:standard", number: "198", year: "2011" },
     },
   });
+  // The consolidated correction has no year of its own (relaton-data-cie#12).
+  const consolidated = impl.parse("CIE 249:2022-Cor1");
+  assert.equal(consolidated.toHuman(), "CIE 249:2022-Cor1");
+  assert.deepEqual(consolidated.toHash(), {
+    _type: "pubid:cie:corrigendum",
+    number: "1",
+    base: { _type: "pubid:cie:standard", number: "249", year: "2022" },
+  });
 });
 
 test("cie rejects non-identifiers", () => {
@@ -67,4 +75,8 @@ test("cie rejects non-identifiers", () => {
   assert.throws(() => impl.parse("IEC 62471:2006"));
   // A 4-digit "part" is a year, not a part — unparseable as printed.
   assert.throws(() => impl.parse("CIE 015-2018:2006"));
+  // The slash face requires its year; the dash face is the only
+  // year-less corrigendum spelling.
+  assert.throws(() => impl.parse("CIE 249:2022/Cor1"));
+  assert.throws(() => impl.parse("CIE 249:2022-Cor 1"));
 });
