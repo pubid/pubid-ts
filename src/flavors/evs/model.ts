@@ -28,7 +28,10 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
       }
       segments.push(...adoptedUrn.slice(CEN_NAMESPACE.length).split(":"));
     } else if (id instanceof InternationalAdoption) {
-      segments.push((id.intl_org ?? "").toLowerCase());
+      // The joint org takes the CEN copublisher spelling ("iso-iec",
+      // cen_cenelec/model.ts), so the direct adoption of an ISO/IEC text
+      // keys where the EN adoption of the same text does (pubid#823).
+      segments.push((id.intl_org ?? "").toLowerCase().replaceAll("/", "-"));
       segments.push(id.part !== undefined ? `${id.number}-${id.part}` : (id.number ?? ""));
       if (id.year !== undefined) segments.push(id.year);
     } else {
@@ -85,7 +88,10 @@ export abstract class EvsIdentifier extends BaseIdentifier {
     let result = (this.draft_prefix === true ? "pr" : "") + "EVS" + (this.separator ?? "-");
     result += this.body();
     if (this.amd_separator !== undefined) {
-      result += `${this.amd_separator}AMD${this.amd_number ?? ""}`;
+      // The kind prints as captured — "AMD" is the EVS spelling, "A" the
+      // CEN-style amendment face a direct ISO/IEC adoption carries itself
+      // (the evs_a rule, pubid#823).
+      result += `${this.amd_separator}${this.amd_kind ?? ""}${this.amd_number ?? ""}`;
       if (this.amd_year !== undefined) result += `:${this.amd_year}`;
     }
     if (this.cor_separator !== undefined) {
