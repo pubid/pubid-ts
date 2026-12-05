@@ -21,7 +21,7 @@ import { cenCenelecWorkerGrammar } from "../cen_cenelec/grammar.worker.js";
 import type { SubstrateRuntime } from "./generated/substrate.js";
 
 /**
- * Wire-faithful port of the EVS grammar (evs.parg v0.3.0): the national
+ * Wire-faithful port of the EVS grammar (evs.parg v0.4.0): the national
  * prefix ("EVS" / "prEVS") over a CEN/CENELEC adoption, a direct ISO/IEC
  * adoption, or a plain Estonian standard — plus the EVS-list supplements
  * with the artifact's declared separator captures. The trailing language
@@ -52,11 +52,27 @@ function buildRules(): Record<string, P> {
     ).as("evs_amd"),
   );
 
-  // "+COR:2015" / "/COR" — the COR spelling (the CEN spine consumes +AC)
+  // "+A1:2024" / "/A1:2024" — the CEN-style amendment face of a direct
+  // ISO/IEC adoption. On an EN adoption the CEN spine consumes this face
+  // itself, so it only reaches the EVS list after evs_intl. No space
+  // spelling: that belongs to AMD alone (evs.parg rejects
+  // "EVS-ISO 28000:2022 A1:2024").
+  rule("evs_a", () =>
+    (
+      (plus.as("supp_plus").or(slash.as("supp_slash")))
+        .then(str("A").as("amd_kind"))
+        .then(digits.as("amd_number"))
+        .then(colon.then(year4.as("amd_year")).maybe())
+    ).as("evs_amd"),
+  );
+
+  // "+COR:2015" / "/COR" — the COR spelling; "+AC:2024" / "/AC:2024" is the
+  // CEN-style corrigendum face, which like evs_a reaches the EVS list only
+  // on a direct ISO/IEC adoption
   rule("evs_cor", () =>
     (
       (plus.as("supp_plus").or(slash.as("supp_slash")))
-        .then(str("COR").as("cor_kind"))
+        .then(str("COR").or(str("AC")).as("cor_kind"))
         .then(digits.as("cor_number").maybe())
         .then(colon.then(year4.as("cor_year")).maybe())
     ).as("evs_cor"),
@@ -81,10 +97,12 @@ function buildRules(): Record<string, P> {
     ).as("na"),
   );
 
-  // "EVS-ISO 9001:2015", "EVS-IEC 62368-1:2020"
+  // "EVS-ISO 9001:2015", "EVS-IEC 62368-1:2020", "EVS-ISO/IEC 20000-1:2013".
+  // The joint org is listed first: ordered choice is decisive, so "ISO"
+  // would otherwise claim "ISO/IEC" and fail on the slash.
   rule("evs_intl", () =>
     (
-      (str("ISO").or(str("IEC"))).as("intl_org")
+      str("ISO/IEC").or(str("ISO")).or(str("IEC")).as("intl_org")
         .then(space)
         .then(digits.as("number"))
         .then((str("-").then(digits.as("part"))).maybe())
@@ -110,7 +128,7 @@ function buildRules(): Record<string, P> {
           .or(ref(rules, "evs_intl"))
           .or(ref(rules, "evs_plain")),
       )
-      .then(ref(rules, "evs_amd").maybe())
+      .then(ref(rules, "evs_amd").or(ref(rules, "evs_a")).maybe())
       .then(ref(rules, "evs_cor").or(ref(rules, "evs_ac")).maybe())
       .then(ref(rules, "evs_na").maybe()),
   );

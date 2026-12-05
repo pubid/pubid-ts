@@ -270,10 +270,13 @@ function ihoLegacyText(body: string): string {
   return ihoCanonicalText(typeToken.toUpperCase(), attrs);
 }
 
-// The adopted CEN spine consumes its own supplements; their urn segments
-// carry the consolidation marker ("plus" = "+A1", its absence = "/A1") —
-// cen_cenelec/urn_generator.rb's supplement_segments.
-function adoptedSupplement(parts: string[]): string {
+// The amendment/corrigendum segments of a supplement, as the printed
+// faces: "plus" is the consolidation marker ("+A1", its absence "/A1") —
+// cen_cenelec/urn_generator.rb's supplement_segments for the adopted CEN
+// spine, evs/model.ts's UrnGenerator for the EVS-level supplements a
+// direct ISO/IEC adoption carries. The urn carries the CEN-style "A"/"AC"
+// face only, so the AMD/COR spellings come back reshaped.
+function supplementFaces(parts: string[]): string {
   let faces = "";
   while (["plus", "slash", "amd", "cor", "frag"].includes(parts[0] ?? "")) {
     let sep = "/";
@@ -791,23 +794,27 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
         text += ` ${number}`;
         const year = parts.shift();
         if (year !== undefined) text += `:${year}`;
-        text += adoptedSupplement(parts);
+        text += supplementFaces(parts);
       } else if (head === "ts" || head === "tr") {
         const number = parts.shift();
         const year = parts.shift();
         text += `-${types[head]} ${number}`;
         if (year !== undefined) text += `:${year}`;
-      } else if (head === "iso" || head === "iec" || head === "cispr") {
+      } else if (head === "iso" || head === "iso-iec" || head === "iec" || head === "cispr") {
+        // a direct ISO/IEC adoption: "iso:9001[:part]:year[:supplements]"
         const org = orgs[head];
         const number = parts.shift();
         let part: string | undefined;
         if (/^\d+$/.test(parts[0] ?? "") && !/^\d{4}$/.test(parts[0] as string) && parts.length > 1) {
           part = parts.shift();
         }
-        const year = parts.shift();
+        const year = /^\d{4}$/.test(parts[0] ?? "") ? parts.shift() : undefined;
         text += `-${org} ${number}`;
         if (part !== undefined) text += `-${part}`;
         if (year !== undefined) text += `:${year}`;
+        // the EVS-level amendment and corrigendum the adoption carries
+        // itself — the same urn segments the adopted CEN spine emits
+        text += supplementFaces(parts);
       } else if (/^\d/.test(head)) {
         const number = head;
         const year = parts.shift();
