@@ -6,10 +6,18 @@
 # The cie corpus is 366 cases; the bundled corpus and the pubid-URN parity
 # fixture regenerate against this ref.
 testsuite_ref: 0fe86cf08854769b3039e1fedadc92258ca7bfeb
-# pubid-grammar main (86bb5129, grammar #172): the cie corrigendum rule
-# reads both the numbered /CorN:year face and the consolidated dash face
-# (/CorN, no corrigendum year). Against the previous pin (5aae7edc) the cie
-# envelope is the only artifact that moved (checksum
-# sha256:689bb260e949c27876ca0777ca1542ba4b39a7df7d2807cd8f1b8f47e110bcc8);
-# the substrate delta is the checksum/source_hash pair plus the expanded scan.
-grammar_ref: 86bb512974f13b10e39460823bd236e86fa2b80a
+# pubid-grammar main (c7c59b17, grammar #173): the evs grammar syncs to
+# 0.4.0 — pubid#823 re-baked the gem's embedded EVS grammar to parse four
+# corpus designations that raised ParseError on the direct international
+# adoption, and the two sources disagreed. Three rule changes, all in the
+# EVS list: evs_intl lists "ISO/IEC" before "ISO" (ordered choice is
+# decisive, so "ISO" would otherwise claim the prefix and fail on the
+# slash); evs_a is the CEN-style +A1 / /A1 face of a direct adoption as its
+# own rule (the space spelling belongs to AMD alone); evs_cor reads COR and
+# AC under + and /. Against the previous pin (86bb5129) the evs envelope is
+# the only artifact that moved (checksum
+# sha256:305ee85b22fd235e83b76651b8c0e5c713a09654b31354a3411e2ef08ccfd794),
+# byte-identical to the gem's embedded data/parg/evs.json; the substrate
+# delta is the checksum/source_hash pair, the wire shape being unchanged
+# (evs_a emits under the evs_amd key, evs_cor under its own).
+grammar_ref: c7c59b17ea017d808c08475030ae68d837c87505
