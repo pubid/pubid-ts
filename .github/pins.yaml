@@ -1,18 +1,15 @@
-# pubid-testsuite (11b8fbf1 tip): the nist round:freeze (pubid-testsuite#141)
-# at pubid 11b8fbf1 - the NWIRP GCR + letter RPT forms. Five nist cases join
-# the corpus (the spaced NIST NWIRP GCR 1-2/1-3, the dotted NIST.NWIRP.GCR
-# parses at parsed_format mr, and the NBS RPT letter-number SA150) with three
-# non-normalized aliases (NIST NWIRP GCR.1-2, NBS.RPT.SA150, and the
-# NIST FIPS 199 Rev. 1 spelling that moves off the normalization table)
-# plus the normalization rows that carry the new forms.
-testsuite_ref: e8ff1eafea4a2ad62409861eff2c85e7d1278e89
-# pubid-grammar main (5aae7edc, grammar #170): the nist grammar parses the
-# NWIRP GCR compound series (space or dot after "NIST NWIRP GCR") and the
-# letter RPT numbers (one or two capitals before the digits, NBS RPT and
-# <publisher>.RPT paths only, last identifier alternative). No new captures
-# or bindings, so the nist substrate delta is the checksum/source_hash pair
-# plus the artifact's own ORDER_WARNINGS; the artifact rebake is the only
-# vendored artifact that moved against the previous pin (5c0c4698), verified
-# byte-for-byte by the "Vendored artifacts match the pinned grammar ref"
-# gate at this ref.
-grammar_ref: 5aae7edcae7bde43e413b43d10c0d7a4601ee501
+# pubid-testsuite main (0fe86cf0, pubid-testsuite#143): the cie round -
+# the cie corpus attests CIE 249:2022-Cor1 (relaton-data-cie#12), the dash
+# face CIE publishes for its consolidated correction (DOI
+# 10.25039/TR.249.2022.Cor1, no corrigendum year), and mirrors the pending
+# CCSDS 231.0-B-4 Cor.1 normalizing row the gem has carried since d3142d93.
+# The cie corpus is 366 cases; the bundled corpus and the pubid-URN parity
+# fixture regenerate against this ref.
+testsuite_ref: 0fe86cf08854769b3039e1fedadc92258ca7bfeb
+# pubid-grammar main (86bb5129, grammar #172): the cie corrigendum rule
+# reads both the numbered /CorN:year face and the consolidated dash face
+# (/CorN, no corrigendum year). Against the previous pin (5aae7edc) the cie
+# envelope is the only artifact that moved (checksum
+# sha256:689bb260e949c27876ca0777ca1542ba4b39a7df7d2807cd8f1b8f47e110bcc8);
+# the substrate delta is the checksum/source_hash pair plus the expanded scan.
+grammar_ref: 86bb512974f13b10e39460823bd236e86fa2b80a

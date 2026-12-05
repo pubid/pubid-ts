@@ -487,7 +487,14 @@ export class CieCorrigendum extends CieSupplementIdentifier {
   declare readonly year: string | undefined;
 
   render(): string {
-    return `${this.base?.toHuman()}/Cor${this.number}:${this.year}`;
+    // Two attested faces: the numbered record carries its own year
+    // ("/Cor1:2020"); the consolidated correction does not
+    // ("-Cor1", CIE 249:2022-Cor1, DOI 10.25039/TR.249.2022.Cor1).
+    const suffix =
+      this.year === undefined || this.year === null
+        ? `-Cor${this.number ?? ""}`
+        : `/Cor${this.number ?? ""}:${this.year}`;
+    return `${this.base?.toHuman() ?? ""}${suffix}`;
   }
 }
 registerType(CieCorrigendum as unknown as IdentifierStatic);
