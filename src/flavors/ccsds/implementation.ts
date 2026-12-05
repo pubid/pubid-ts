@@ -22,8 +22,16 @@ const UPDATE_CODE_LINES: Record<string, string> = {
   "CCSDS 320.0-B-1-S Corrigendum 1": "CCSDS 320.0-B-1-S Cor. 1",
 };
 
+// lib/pubid/ccsds/parser.rb: a glued corrigendum ("Cor.1") is rewritten
+// onto the spaced face the baked grammar reads (relaton-data-ccsds#18).
+const GLUED_CORRIGENDUM = /\bCor\.(?=\d)/g;
+
 function applyUpdateCodes(input: string): string {
   return UPDATE_CODE_LINES[input] ?? input;
+}
+
+function normalizeInput(input: string): string {
+  return applyUpdateCodes(input).replace(GLUED_CORRIGENDUM, "Cor. ");
 }
 
 const s = (v: unknown): string | undefined => {
@@ -63,7 +71,7 @@ export function makeCcsdsGrammarImplementation(
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      const normalized = applyUpdateCodes(input);
+      const normalized = normalizeInput(input);
       let bound: TreeObject;
       try {
         bound = parseWire(normalized);

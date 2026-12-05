@@ -87,6 +87,12 @@ test("ccsds parses open-ended beyond the corpus", () => {
     impl.parse("CCSDS 320.0-B-1-S Corrigendum 1").toHuman(),
     "CCSDS 320.0-B-1-S Cor. 1",
   );
+  // lib/pubid/ccsds/parser.rb: the glued "Cor.1" normalizes onto the
+  // spaced face (relaton-data-ccsds#18).
+  assert.equal(
+    impl.parse("CCSDS 231.0-B-4 Cor.1").toHuman(),
+    "CCSDS 231.0-B-4 Cor. 1",
+  );
 
   // The URN parser entry (lib/pubid/ccsds/urn_parser.rb): the body is
   // the full suffix; the cor-supplemented forms are rejected by the
