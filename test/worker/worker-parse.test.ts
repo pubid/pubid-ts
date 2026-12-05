@@ -125,6 +125,22 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
       .toBe("EVS-EN ISO 14001:2026");
     expect(evs.parse("EVS 811:2018 et-en").toHuman()).toBe("EVS 811:2018 et-en");
   });
+
+  // The evs 0.4.0 designation set (pubid#823 / grammar#173): the pure-TS
+  // engine carries the three rule changes, so the worker entry parses the
+  // joint ISO/IEC org and the supplement faces a direct adoption carries
+  // itself — the same accept/reject the baked artifact makes.
+  it("parses the evs direct-adoption supplement faces (no wasm)", () => {
+    const evs = evsWorkerGrammarImplementation();
+    expect(evs.parse("EVS-ISO/IEC 20000-1:2013").toHuman())
+      .toBe("EVS-ISO/IEC 20000-1:2013");
+    expect(evs.parse("EVS-ISO 28000:2022+A1:2024").toUrn())
+      .toBe("urn:evs:iso:28000:2022:plus:amd:1:2024");
+    expect(evs.parse("EVS-ISO 28000:2022/AC:2024").toUrn())
+      .toBe("urn:evs:iso:28000:2022:cor:2024");
+    // The space spelling belongs to AMD alone.
+    expect(() => evs.parse("EVS-ISO 28000:2022 A1:2024")).toThrow();
+  });
 });
 
 // The #236 remainder (the 2026-11-30 production fact-check): the
