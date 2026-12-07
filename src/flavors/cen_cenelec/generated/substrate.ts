@@ -1,7 +1,7 @@
 //! GENERATED FILE — do not edit. Emitted by pubid-grammar
 //! `scripts/codegen` (pubid/pubid-grammar#158) from
 //! artifacts/cen_cenelec.json (checksum
-//! sha256:1fa2d4512e433c4fd3ceb6057f3ba55abb7673374d385042c54e1719c2b12e59, source_hash dfbbc53ab1cc3c16e9587310d098dc0d06e07f69e4cbce845432a403b9d96a6a,
+//! sha256:ea51ec133ea47877effc8a12c40bf79134b8e896ef4a1f91a9025baffe69cbe4, source_hash c4b751ee26742f327e7dcb9d89cc24db2a89b9a69ad3087a1fabb50e136751ef,
 //! compiler_version 1.5.1.0).
 //!
 //! The parse lane runs the baked artifact through the
@@ -16,8 +16,8 @@ export const GRAMMAR = "PubidCenCenelec";
 export const ENTRY = "identifier";
 export const SHAPE = "parsanol-tree/v2";
 export const EDITION = 2;
-export const ARTIFACT_CHECKSUM = "sha256:1fa2d4512e433c4fd3ceb6057f3ba55abb7673374d385042c54e1719c2b12e59";
-export const SOURCE_HASH = "dfbbc53ab1cc3c16e9587310d098dc0d06e07f69e4cbce845432a403b9d96a6a";
+export const ARTIFACT_CHECKSUM = "sha256:ea51ec133ea47877effc8a12c40bf79134b8e896ef4a1f91a9025baffe69cbe4";
+export const SOURCE_HASH = "c4b751ee26742f327e7dcb9d89cc24db2a89b9a69ad3087a1fabb50e136751ef";
 export const COMPILER_VERSION = "1.5.1.0";
 
 /** The artifact's entries; ENTRY is the substrate's parse lane. */
@@ -33,13 +33,13 @@ export interface BindingRow {
 }
 
 /** M2 — the declared binding table, in artifact declaration order. */
-export const BINDINGS: readonly BindingRow[] = [{"capture":"publisher","path":"publisher","type":"string","card":null,"preprocess":null},{"capture":"copublisher","path":"copublishers[].copublisher","type":"string","card":null,"preprocess":null},{"capture":"type_with_stage","path":"type_with_stage","type":"string","card":null,"preprocess":null},{"capture":"type","path":"type","type":"string","card":null,"preprocess":null},{"capture":"number","path":"number","type":"string","card":null,"preprocess":null},{"capture":"version","path":"version","type":"string","card":null,"preprocess":null},{"capture":"part","path":"parts[].part","type":"string","card":null,"preprocess":null},{"capture":"year","path":"year","type":"string","card":null,"preprocess":null},{"capture":"adopted_string","path":"adopted_string","type":"string","card":null,"preprocess":null},{"capture":"edition","path":"edition","type":"string","card":null,"preprocess":null},{"capture":"amendment_number","path":"amendment_number","type":"string","card":null,"preprocess":null},{"capture":"amendment_year","path":"amendment_year","type":"string","card":null,"preprocess":null},{"capture":"fragment_number","path":"fragment_number","type":"string","card":null,"preprocess":null},{"capture":"supplement","path":"supplements[].supplement","type":"raw","card":null,"preprocess":null}];
+export const BINDINGS: readonly BindingRow[] = [{"capture":"publisher","path":"publisher","type":"string","card":null,"preprocess":null},{"capture":"copublisher","path":"copublishers[].copublisher","type":"string","card":null,"preprocess":null},{"capture":"type_with_stage","path":"type_with_stage","type":"string","card":null,"preprocess":null},{"capture":"type","path":"type","type":"string","card":null,"preprocess":null},{"capture":"number","path":"number","type":"string","card":null,"preprocess":null},{"capture":"version","path":"version","type":"string","card":null,"preprocess":null},{"capture":"part","path":"parts[].part","type":"string","card":null,"preprocess":null},{"capture":"part_separator","path":"parts[].part_separator","type":"string","card":null,"preprocess":null},{"capture":"sheet","path":"sheet","type":"string","card":null,"preprocess":null},{"capture":"year","path":"year","type":"string","card":null,"preprocess":null},{"capture":"adopted_string","path":"adopted_string","type":"string","card":null,"preprocess":null},{"capture":"edition","path":"edition","type":"string","card":null,"preprocess":null},{"capture":"amendment_number","path":"amendment_number","type":"string","card":null,"preprocess":null},{"capture":"amendment_year","path":"amendment_year","type":"string","card":null,"preprocess":null},{"capture":"fragment_number","path":"fragment_number","type":"string","card":null,"preprocess":null},{"capture":"supplement","path":"supplements[].supplement","type":"raw","card":null,"preprocess":null}];
 
 /** M2 — the wire keys (the declared paths), declaration order. */
-export const WIRE_KEYS = ["publisher","copublishers[].copublisher","type_with_stage","type","number","version","parts[].part","year","adopted_string","edition","amendment_number","amendment_year","fragment_number","supplements[].supplement"] as const;
+export const WIRE_KEYS = ["publisher","copublishers[].copublisher","type_with_stage","type","number","version","parts[].part","parts[].part_separator","sheet","year","adopted_string","edition","amendment_number","amendment_year","fragment_number","supplements[].supplement"] as const;
 
 /** M3 — the render-face order. No render spec is declared; this is the capture declaration order and the joins stay hand-side. */
-export const RENDER_FACES = ["publisher","copublisher","type_with_stage","type","number","version","part","year","adopted_string","edition","amendment_number","amendment_year","fragment_number","supplement"] as const;
+export const RENDER_FACES = ["publisher","copublisher","type_with_stage","type","number","version","part","part_separator","sheet","year","adopted_string","edition","amendment_number","amendment_year","fragment_number","supplement"] as const;
 /** The declared render spec variants, executable via renderBound(). */
 export const RENDER_FACES_DECLARED = [] as const;
 /** M4 — the declared derive (URN) template, or null when the

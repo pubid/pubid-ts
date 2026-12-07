@@ -599,9 +599,30 @@ const URN_TYPE_TOKENS = new Set([
   "tr", "ts", "pas", "guide", "dir", "dir-sup", "iwa-sup", "isp", "iwa", "r", "data",
 ]);
 const URN_SUPP_TYPES = new Set(["amd", "cor", "sup", "add"]);
+// An ISO 639 language field: 2-3 letter codes, comma-separated
+// (urn_parser.rb LANGUAGE_FIELD_RE). Item-path segments ("tech",
+// "ACTIVITY_MIM", "en,fr,other") do not match it.
+const LANGUAGE_FIELD_RE = /^[a-zA-Z]{2,3}(?:,[a-zA-Z]{2,3})*$/;
 // The URN type tokens are the gem's type keys; the ts leaf for ISO/R is
 // keyed "rec".
 const URN_TYPE_KEYS: Record<string, string> = { r: "rec" };
+
+// True when the token can only be an item-path segment (issue #645): it
+// is not a stage, supplement field, number/year, version or language
+// field, so it — and everything after it — names a resource inside the
+// document rather than a component of the identifier. The allow-list
+// mirrors exactly what the supplement loop can consume.
+function urnItemPathSegment(token: string | undefined): boolean {
+  if (token === undefined) return false;
+  if (/^\d+$/.test(token)) return false;
+  if (/^v\d/.test(token)) return false;
+  if (token.startsWith("stage-")) return false;
+  if (token.toUpperCase() in URN_STAGE_ABBRS) return false;
+  if (/^[A-Za-z]+\.\d+$/.test(token) &&
+    (token.toUpperCase().split(".")[0] ?? "") in URN_STAGE_ABBRS) return false;
+  if (URN_SUPP_TYPES.has(token.toLowerCase())) return false;
+  return !LANGUAGE_FIELD_RE.test(token);
+}
 
 function urnStageByHarmonized(code: string): IsoTypedStage | undefined {
   const candidates = ISO_TYPED_STAGES.filter((s) => s.harmonized?.includes(code));
@@ -705,7 +726,11 @@ function parseIsoUrn(urn: string): BaseIdentifier {
     parts[0] !== undefined && !/^\d+$/.test(parts[0]) &&
     !/^(amd|cor|sup|add|v\d+|stage-|ed-)/i.test(parts[0]) &&
     !(parts[0].toUpperCase() in URN_STAGE_ABBRS) &&
-    !/^[A-Za-z]+\.\d+$/.test(parts[0])
+    !/^[A-Za-z]+\.\d+$/.test(parts[0]) &&
+    // An ISO 639 language field: 2-3 letter codes, comma-separated. Item
+    // paths ("tech", "ACTIVITY_MIM", "en,fr,other") are not languages and
+    // are cut instead (urn_parser.rb LANGUAGE_FIELD_RE, issue #645).
+    LANGUAGE_FIELD_RE.test(parts[0])
   ) {
     languages = parts.shift()!.split(",").map((l) => l.toUpperCase()).join("/");
   }
@@ -753,6 +778,11 @@ function parseIsoUrn(urn: string): BaseIdentifier {
   // Supplements (amd, cor, sup, add), left-to-right: each wraps the previous.
   const supplements: UrnSupplement[] = [];
   while (parts.length > 0) {
+    // Item path (issue #645): the first token that cannot be a stage,
+    // supplement field, version or language starts the path; it and
+    // everything after it are dropped, so a duplicated extraction tail
+    // cannot derail the fields parsed before it.
+    if (urnItemPathSegment(parts[0])) break;
     const supp: UrnSupplement = {};
     if ((parts[0] ?? "").startsWith("stage-")) {
       supp.stage = parts.shift()!.slice(6).replace(/\.v\d+$/i, "");
@@ -772,7 +802,7 @@ function parseIsoUrn(urn: string): BaseIdentifier {
     // in its own slot, so a v-token after a number is the true
     // <supplversion>.
     const consumeV = () => {
-      if ((parts[0] ?? "").startsWith("v")) {
+      if (/^v\d/.test(parts[0] ?? "")) {
         const value = parts.shift()!.slice(1).split(".")[0]!;
         if (supp.number === undefined) supp.number = value;
         else supp.version = value;
@@ -784,7 +814,8 @@ function parseIsoUrn(urn: string): BaseIdentifier {
     consumeV();
     if (
       parts[0] !== undefined && !/^\d+$/.test(parts[0]) &&
-      !/^(amd|cor|sup|add|v\d+|stage-)/i.test(parts[0])
+      !/^(amd|cor|sup|add|v\d+|stage-)/i.test(parts[0]) &&
+      LANGUAGE_FIELD_RE.test(parts[0])
     ) {
       supp.languages = parts.shift()!.split(",").map((l) => l.toUpperCase()).join("/");
     }

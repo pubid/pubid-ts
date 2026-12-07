@@ -91,16 +91,37 @@ class CenBuilder {
       );
     }
 
+    this.guardHdFaces(d);
+
     const base = this.buildBaseDocument(d);
 
-    if (this.hasSlashSupplements(d)) {
-      return this.buildStandaloneSupplement(base, d);
-    }
-    const supplementsData = this.extractSupplements(d);
-    if (supplementsData.length > 0) {
-      return this.wrapWithConsolidated(base, supplementsData);
+    const run = this.supplementRun(d);
+    if (run.length > 0) {
+      return this.buildSupplementRun(base, run);
     }
     return base as unknown as Identifier;
+  }
+
+  /** The sheet and the dotted part belong to a harmonization document
+   *  ("HD 120 S1:2003", "HD 21.11 S1:2001"); any other publisher raises. */
+  private guardHdFaces(d: TreeObject): void {
+    const publisher = str(d["publisher"]) ?? "";
+    if (publisher === "HD") return;
+    if (d["sheet"] !== undefined) {
+      throw new ParseFailed(
+        `"${publisher}" cannot carry a sheet: the sheet column belongs to a harmonization document ("HD 120 S1:2003")`,
+        0,
+      );
+    }
+    const dotted =
+      Array.isArray(d["parts"]) &&
+      (d["parts"] as TreeObject[]).some((p) => str(p["part_separator"]) === ".");
+    if (dotted) {
+      throw new ParseFailed(
+        `"${publisher}" cannot carry a dotted part: the dotted part belongs to a harmonization document ("HD 21.11 S1:2001")`,
+        0,
+      );
+    }
   }
 
   private buildBaseDocument(d: TreeObject): CenIdentifier {
@@ -126,7 +147,7 @@ class CenBuilder {
   }
 
   private hasSupplements(d: TreeObject): boolean {
-    return this.hasSlashSupplements(d) || this.extractSupplements(d).length > 0;
+    return this.supplementRun(d).length > 0;
   }
 
   private buildPlainIdentifier(baseData: TreeObject): CenIdentifier {
@@ -186,8 +207,25 @@ class CenBuilder {
       attrs["version"] = str(baseData["version"]);
     }
     if (Array.isArray(baseData["parts"]) && baseData["parts"].length > 0) {
-      const first = baseData["parts"][0];
-      attrs["part"] = isObj(first) ? str(first["part"]) : str(first);
+      const partsArr = baseData["parts"] as TreeObject[];
+      // A multi-level part is the whole column: the first segment bare,
+      // each subsequent one with its written separator ("HD 384.7.711
+      // S1:2003" is three parts joined as "7.711") (pubid#826).
+      const partStr = partsArr
+        .map((p, i) =>
+          i === 0 ? str(p["part"]) : `${str(p["part_separator"]) ?? ""}${str(p["part"]) ?? ""}`,
+        )
+        .join("");
+      attrs["part"] = partStr;
+      // The printed separator of the part column is the first segment's
+      // ("." for the dotted harmonization part); the plain "-" is the
+      // attribute's default and stays unserialized (the canonical hash
+      // drops defaults).
+      const firstSep = isObj(partsArr[0]) ? str(partsArr[0]["part_separator"]) : undefined;
+      if (firstSep !== undefined && firstSep !== "-") attrs["part_separator"] = firstSep;
+    }
+    if (baseData["sheet"] !== undefined) {
+      attrs["sheet"] = str(baseData["sheet"]);
     }
     const year = str(baseData["year"]);
     if (year !== undefined) {
@@ -287,64 +325,99 @@ class CenBuilder {
     return s as TreeObject;
   }
 
-  private extractSupplements(d: TreeObject): { type: "amendment" | "corrigendum"; number?: string | undefined; year?: string | undefined; month?: string | undefined }[] {
+  /** The supplement run as printed: {type, separator: "+"|"/", number,
+   *  year, month} — the mixed run is not truncated (pubid#826). */
+  private supplementRun(d: TreeObject): RunItem[] {
     const supps = d["supplements"];
     if (!Array.isArray(supps) || supps.length === 0) return [];
-    return supps
-      .map((s) => this.supplementDataOf(s))
-      .filter((suppData) => suppData["amd_sep_plus"] !== undefined)
-      .map((suppData) => ({
-        type: (suppData["amd_number"] !== undefined ? "amendment" : "corrigendum") as "amendment" | "corrigendum",
-        number: str(suppData["amd_number"]) ?? str(suppData["cor_number"]),
-        year: str(suppData["amd_year"]) ?? str(suppData["year"]),
-        month: str(suppData["month"]),
-      }));
-  }
-
-  private hasSlashSupplements(d: TreeObject): boolean {
-    const supps = d["supplements"];
-    if (!Array.isArray(supps) || supps.length === 0) return false;
-    return supps.some((s) => this.supplementDataOf(s)["amd_sep_slash"] !== undefined);
-  }
-
-  private buildStandaloneSupplement(base: CenIdentifier, d: TreeObject): Identifier {
-    const supps = d["supplements"] as Tree[];
-    const suppData = this.supplementDataOf(supps[0]);
-    if (suppData["amd_number"] !== undefined) {
-      return new AmendmentClass({
-        base,
-        number: str(suppData["amd_number"]),
-        year: presentString(suppData["amd_year"]),
-      } as unknown as Record<string, unknown>) as unknown as Identifier;
+    const run: RunItem[] = [];
+    for (const s of supps) {
+      const supp = this.supplementDataOf(s);
+      const separator =
+        supp["amd_sep_plus"] !== undefined ? "+" : (supp["amd_sep_slash"] !== undefined ? "/" : undefined);
+      if (separator === undefined) continue;
+      if (supp["amd_number"] !== undefined) {
+        run.push({
+          type: "amendment",
+          separator,
+          number: str(supp["amd_number"]),
+          year: str(supp["amd_year"]),
+          month: str(supp["month"]),
+        });
+      } else {
+        run.push({
+          type: "corrigendum",
+          separator,
+          number: str(supp["cor_number"]),
+          year: str(supp["year"]),
+          month: str(supp["month"]),
+        });
+      }
     }
-    return new CorrigendumClass({
-      base,
-      number: presentString(suppData["cor_number"]),
-      year: presentString(suppData["year"]),
-      month: presentString(suppData["month"]),
-    } as unknown as Record<string, unknown>) as unknown as Identifier;
+    return run;
   }
 
-  private wrapWithConsolidated(
-    base: CenIdentifier,
-    supplementsData: { type: "amendment" | "corrigendum"; number?: string | undefined; year?: string | undefined; month?: string | undefined }[],
-  ): Identifier {
-    const supplementIds = supplementsData.map((supp) =>
-      supp.type === "amendment"
-        ? new AmendmentClass({
-            number: presentString(supp.number),
-            year: presentString(supp.year),
-          } as unknown as Record<string, unknown>)
-        : new CorrigendumClass({
-            number: presentString(supp.number),
-            year: presentString(supp.year),
-            month: presentString(supp.month),
-          } as unknown as Record<string, unknown>),
-    );
-    return new ConsolidatedIdentifierClass({
-      identifiers: [base, ...supplementIds],
-    } as unknown as Record<string, unknown>) as unknown as Identifier;
+  private supplementIdentifier(item: RunItem): CenIdentifier {
+    return (item.type === "amendment"
+      ? new AmendmentClass({
+          number: presentString(item.number),
+          year: presentString(item.year),
+        } as unknown as Record<string, unknown>)
+      : new CorrigendumClass({
+          number: presentString(item.number),
+          year: presentString(item.year),
+          month: presentString(item.month),
+        } as unknown as Record<string, unknown>)) as unknown as CenIdentifier;
   }
+
+  private standaloneSupplement(item: RunItem, base: CenIdentifier): CenIdentifier {
+    return (item.type === "amendment"
+      ? new AmendmentClass({
+          base,
+          number: presentString(item.number),
+          year: presentString(item.year),
+        } as unknown as Record<string, unknown>)
+      : new CorrigendumClass({
+          base,
+          number: presentString(item.number),
+          year: presentString(item.year),
+          month: presentString(item.month),
+        } as unknown as Record<string, unknown>)) as unknown as CenIdentifier;
+  }
+
+  /** Build the run left to right, as it prints: a "+" item joins the
+   *  consolidated bundle of the document before it, a "/" item wraps that
+   *  document as a standalone amendment or corrigendum. */
+  private buildSupplementRun(base: CenIdentifier, run: RunItem[]): Identifier {
+    let bundle: CenIdentifier | undefined;
+    let document: CenIdentifier = base;
+    for (const item of run) {
+      if (item.separator === "+") {
+        if (bundle === undefined) {
+          bundle = new ConsolidatedIdentifierClass({
+            identifiers: [document],
+          } as unknown as Record<string, unknown>) as unknown as CenIdentifier;
+          (bundle as unknown as Record<string, unknown>)["identifiers"] = [document];
+        }
+        const supplementId = this.supplementIdentifier(item);
+        const ids = [...((bundle as unknown as Record<string, unknown>)["identifiers"] as unknown[]), supplementId];
+        (bundle as unknown as Record<string, unknown>)["identifiers"] = ids;
+        document = bundle;
+      } else {
+        document = this.standaloneSupplement(item, document);
+        bundle = undefined;
+      }
+    }
+    return document as unknown as Identifier;
+  }
+}
+
+interface RunItem {
+  type: "amendment" | "corrigendum";
+  separator: "+" | "/";
+  number?: string | undefined;
+  year?: string | undefined;
+  month?: string | undefined;
 }
 
 import { PubidDate as PubidDateRef } from "../../model/component.js";

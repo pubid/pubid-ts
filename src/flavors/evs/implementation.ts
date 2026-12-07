@@ -10,10 +10,11 @@
 //! declared wire shape.
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";
+import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
 import { buildCenIdentifier } from "../cen_cenelec/implementation.js";
-import { EstonianStandard, InternationalAdoption, NationalAdoption } from "./model.js";
+import { EstonianStandard, EvsSupplement, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
 
 /**
  * Port of lib/pubid/evs/builder.rb — the :adopted subtree (from the
@@ -36,6 +37,22 @@ function buildIdentifier(
   const separator = d["evs_separator"] !== undefined ? String(d["evs_separator"]) : "-";
   const draft = d["draft_prefix"] !== undefined;
 
+  // The "/" separator is the printed face of the typed plain standard
+  // ("EVS/TS 1:2025", the form the EVS shop prints today). The grammar
+  // reads it in front of every branch because it models the printed
+  // surface; the model states where it belongs (builder.rb
+  // guard_separator!): an adoption prints with its dash.
+  if (
+    separator === "/" &&
+    !(isObj(d["plain"]) && (d["plain"] as TreeObject)["evs_type"] !== undefined)
+  ) {
+    throw new ParseFailed(
+      'the "/" separator belongs to the typed plain standard ("EVS/TS 1:2025"): an adoption prints with its dash',
+      0,
+    );
+  }
+
+  const supplements = buildSupplements(d);
   let id: Identifier;
   if (d["adopted"] !== undefined) {
     // The adopted TS face carries no TS marker ("EVS-EN 16798-1:2019"):
@@ -49,7 +66,7 @@ function buildIdentifier(
       : adoptedData;
     id = new NationalAdoption({
       base: buildCenIdentifier(cenTree as Tree, resolveForeign),
-      separator, draft_prefix: draft,
+      separator, draft_prefix: draft, supplements,
     }) as unknown as Identifier;
   } else if (d["intl"] !== undefined) {
     const intl = d["intl"] as TreeObject;
@@ -58,7 +75,7 @@ function buildIdentifier(
       part: intl["part"] !== undefined ? String(intl["part"]) : undefined,
       intl_org: String(intl["intl_org"] ?? ""),
       year: intl["year"] !== undefined ? String(intl["year"]) : undefined,
-      separator, draft_prefix: draft,
+      separator, draft_prefix: draft, supplements,
     }) as unknown as Identifier;
   } else {
     const plain = (d["plain"] ?? {}) as TreeObject;
@@ -67,11 +84,10 @@ function buildIdentifier(
       separator, language,
       year: plain["year"] !== undefined ? String(plain["year"]) : undefined,
       evs_type: plain["evs_type"] !== undefined ? String(plain["evs_type"]) : undefined,
-      draft_prefix: draft,
+      draft_prefix: draft, supplements,
     }) as unknown as Identifier;
   }
 
-  attachSupplement(id as unknown as Record<string, unknown>, d);
   if (language !== undefined) {
     (id as unknown as Record<string, unknown>)["language"] = language;
   }
@@ -80,8 +96,7 @@ function buildIdentifier(
 
 /** The artifact spells the supplement separators as separate captures
  * (supp_plus / supp_slash / supp_space — grammars/evs.parg), not as one
- * na_separator key: the spelling is identity (the list semantics). The
- * delta maps them back onto the model's separator field. */
+ * key: the spelling is identity (the list semantics, pubid#826). */
 function supplementSeparator(d: TreeObject): string {
   if (d["supp_plus"] !== undefined) return "+";
   if (d["supp_slash"] !== undefined) return "/";
@@ -89,26 +104,49 @@ function supplementSeparator(d: TreeObject): string {
   return "+";
 }
 
-function attachSupplement(id: Record<string, unknown>, d: TreeObject): void {
-  if (d["na"] !== undefined) {
-    const na = d["na"] as TreeObject;
-    id["na_separator"] = supplementSeparator(na);
-    id["na_year"] = na["na_year"] !== undefined ? String(na["na_year"]) : undefined;
+/** The EVS-level supplement list from the artifact's top-level
+ * `supplements` run: `{supplement: {evs_amd | evs_cor | na: {...}}}` in
+ * printed order (the order is identity — chains interleave the national
+ * annex among the amendments). */
+function buildSupplements(d: TreeObject): EvsSupplement[] {
+  const raw = Array.isArray(d["supplements"]) ? (d["supplements"] as unknown[]) : [];
+  const out: EvsSupplement[] = [];
+  for (const entry of raw) {
+    const wrapped = entry as TreeObject;
+    const item = wrapped["supplement"] !== undefined
+      ? (wrapped["supplement"] as TreeObject)
+      : wrapped;
+    if (!isObj(item)) continue;
+    if (item["evs_amd"] !== undefined) {
+      const amd = item["evs_amd"] as TreeObject;
+      out.push(new EvsSupplement({
+        separator: supplementSeparator(amd),
+        kind: amd["amd_kind"] !== undefined ? String(amd["amd_kind"]) : "AMD",
+        number: amd["amd_number"] !== undefined ? String(amd["amd_number"]) : undefined,
+        year: amd["amd_year"] !== undefined ? String(amd["amd_year"]) : undefined,
+      }));
+    } else if (item["evs_cor"] !== undefined) {
+      const cor = item["evs_cor"] as TreeObject;
+      out.push(new EvsSupplement({
+        separator: supplementSeparator(cor),
+        kind: cor["cor_kind"] !== undefined ? String(cor["cor_kind"]) : "COR",
+        number: cor["cor_number"] !== undefined ? String(cor["cor_number"]) : undefined,
+        year: cor["cor_year"] !== undefined ? String(cor["cor_year"]) : undefined,
+      }));
+    } else if (item["na"] !== undefined) {
+      const na = item["na"] as TreeObject;
+      out.push(new EvsSupplement({
+        separator: supplementSeparator(na),
+        kind: NATIONAL_ANNEX_KIND,
+        year: na["na_year"] !== undefined ? String(na["na_year"]) : undefined,
+      }));
+    }
   }
-  if (d["evs_amd"] !== undefined) {
-    const amd = d["evs_amd"] as TreeObject;
-    id["amd_separator"] = supplementSeparator(amd);
-    id["amd_kind"] = amd["amd_kind"] !== undefined ? String(amd["amd_kind"]) : "AMD";
-    id["amd_number"] = amd["amd_number"] !== undefined ? String(amd["amd_number"]) : undefined;
-    id["amd_year"] = amd["amd_year"] !== undefined ? String(amd["amd_year"]) : undefined;
-  }
-  if (d["evs_cor"] !== undefined) {
-    const cor = d["evs_cor"] as TreeObject;
-    id["cor_separator"] = supplementSeparator(cor);
-    id["cor_kind"] = cor["cor_kind"] !== undefined ? String(cor["cor_kind"]) : "COR";
-    id["cor_number"] = cor["cor_number"] !== undefined ? String(cor["cor_number"]) : undefined;
-    id["cor_year"] = cor["cor_year"] !== undefined ? String(cor["cor_year"]) : undefined;
-  }
+  return out;
+}
+
+function isObj(v: unknown): v is TreeObject {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 /** The bound → wire lane is injected so the node entry (the generated
