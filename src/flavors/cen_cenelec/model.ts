@@ -127,6 +127,10 @@ export abstract class CenIdentifier extends BaseIdentifier {
   static attributes = extendAttributes(BaseIdentifier, {
     number: { type: "string" },
     part: { type: "string" },
+    // The harmonization document's faces (pubid#826): the sheet column
+    // ("HD 120 S1:2003") and the dotted part separator ("HD 21.11 S1").
+    sheet: { type: "string" },
+    part_separator: { type: "string", equalityIgnored: true },
     date: { type: PubidDate },
     version: { type: "string" },
     typedStage: { type: "string" },
@@ -137,6 +141,8 @@ export abstract class CenIdentifier extends BaseIdentifier {
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
     { wire: "part", to: "part" },
+    { wire: "sheet", to: "sheet" },
+    { wire: "part_separator", to: "part_separator" },
     dateWire,
     { wire: "version", to: "version" },
     stageWire,
@@ -146,6 +152,8 @@ export abstract class CenIdentifier extends BaseIdentifier {
 
   declare readonly number: string | undefined;
   declare readonly part: string | undefined;
+  declare readonly sheet: string | undefined;
+  declare readonly part_separator: string | undefined;
   declare readonly version: string | undefined;
   declare readonly date: PubidDate | undefined;
   declare readonly typedStage: CenTypedStage | undefined;
@@ -213,7 +221,15 @@ function renderSingle(id: CenIdentifier, classShort: string): string {
   }
 
   if (id.number !== undefined) {
-    parts.push(id.part !== undefined ? `${id.number}-${id.part}` : id.number);
+    // The part prints with its written separator ("HD 21.11" — the
+    // dotted part), then the harmonization document's sheet column
+    // ("HD 120 S1:2003") (pubid#826).
+    parts.push(
+      id.part !== undefined
+        ? `${id.number}${id.part_separator ?? "-"}${id.part}`
+        : id.number,
+    );
+    if (id.sheet !== undefined) parts[parts.length - 1] += ` S${id.sheet}`;
     if (id.version !== undefined) parts[parts.length - 1] += id.version;
   }
 
@@ -357,6 +373,12 @@ class CenUrnGenerator extends BaseUrnGenerator<CenIdentifier> {
     }
     if (id.number !== undefined) {
       parts.push(id.part !== undefined ? `${id.number}-${id.part}` : id.number);
+    }
+    // The harmonization document's sheet column: a word and its ordinal,
+    // as the supplement segments are ("urn:cen:hd:120:sheet:1:2003").
+    if (id.sheet !== undefined) {
+      parts.push("sheet");
+      parts.push(id.sheet);
     }
     if (id.date !== undefined && id.date.present()) {
       parts.push(id.date.render("urn") as string);

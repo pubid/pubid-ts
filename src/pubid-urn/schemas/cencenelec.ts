@@ -13,6 +13,7 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.atom("publisher", "pub");
   s.atom("copublishers", "co", "list");
   s.atom("part", "part");
+  s.atom("sheet", "sheet");
   s.atom("subpart", "subpart");
   s.atom("year", "year");
   s.atom("month", "month");
@@ -23,6 +24,8 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.atom("adopted", "adopted", "id");
   s.atom("identifiers", "ids", "ids");
   s.atom("relations", "edges", "edges");
+
+  s.facet("part_separator", "partsep");
 
   s.type("pubid:cencenelec:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:cencenelec:amendment", "amd");

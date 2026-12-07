@@ -122,16 +122,26 @@ function buildRules(): Record<string, P> {
   rule("root", () =>
     str("pr").as("draft_prefix").maybe()
       .then(str("EVS"))
-      .then(str("-").or(str(" ")).as("evs_separator"))
+      .then(str("-").or(str(" ")).or(str("/")).as("evs_separator"))
       .then(
         (ref(cenCenelecWorkerGrammar.rules, "identifier").as("adopted"))
           .or(ref(rules, "evs_intl"))
           .or(ref(rules, "evs_plain")),
       )
-      .then(ref(rules, "evs_amd").or(ref(rules, "evs_a")).maybe())
-      .then(ref(rules, "evs_cor").or(ref(rules, "evs_ac")).maybe())
-      .then(ref(rules, "evs_na").maybe()),
+      .then(ref(rules, "evs_supplements")),
   );
+
+  // The supplement run: zero or more items in printed order — the
+  // shop sells chains two to seven deep and interleaves the national
+  // annex among the amendments (pubid#826). Each item wraps in
+  // `supplement`, the run wraps in `supplements` (the wire shape).
+  rule("evs_supplements", () =>
+    ref(rules, "evs_supplement").repeat(0, Infinity).as("supplements"));
+
+  rule("evs_supplement", () =>
+    (ref(rules, "evs_amd").or(ref(rules, "evs_a"))
+      .or(ref(rules, "evs_cor")).or(ref(rules, "evs_ac"))
+      .or(ref(rules, "evs_na"))).as("supplement"));
 
   return rules;
 }

@@ -89,6 +89,10 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     // The adopted form routes through tryForeign → the worker iso entry.
     expect(bsi.parse("BS EN ISO 105-B06:2020").toHuman())
       .toBe("BS EN ISO 105-B06:2020");
+    // The HD sheet passes through the same CEN-adoption routing
+    // (pubid#826).
+    expect(bsi.parse("BS HD 629.1 S3:2019").toHuman())
+      .toBe("BS HD 629.1 S3:2019");
   });
 
   it("parses cen_cenelec plain and adopted identifiers (no wasm)", () => {
@@ -96,6 +100,10 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     expect(cen.parse("EN 10160:1999").toHuman()).toBe("EN 10160:1999");
     expect(cen.parse("EN ISO 11140-3:2009").toHuman())
       .toBe("EN ISO 11140-3:2009");
+    // The HD sheet and the dotted harmonization part (pubid#826).
+    expect(cen.parse("HD 629.1 S3:2019").toHuman()).toBe("HD 629.1 S3:2019");
+    expect(cen.parse("HD 384.7.711 S1:2003").toHuman())
+      .toBe("HD 384.7.711 S1:2003");
   });
 
   it("parses csa plain and adopted identifiers (no wasm)", () => {
@@ -124,6 +132,20 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
     expect(evs.parse("EVS-EN ISO 14001:2026").toHuman())
       .toBe("EVS-EN ISO 14001:2026");
     expect(evs.parse("EVS 811:2018 et-en").toHuman()).toBe("EVS 811:2018 et-en");
+  });
+
+  // The evs residual faces (pubid#826 / grammar#176): the EVS-level
+  // supplements are one ordered run — the national annex interleaves
+  // among the amendments — and the CEN spine reads the HD sheet.
+  it("parses the evs supplement run and the HD sheet (no wasm)", () => {
+    const evs = evsWorkerGrammarImplementation();
+    expect(evs.parse("EVS-EN 1993-1-4:2006+A1+NA+A2:2021").toHuman())
+      .toBe("EVS-EN 1993-1-4:2006+A1+NA+A2:2021");
+    expect(evs.parse("EVS-EN 1993-1-4:2006+A1+NA+A2:2021").toUrn())
+      .toBe("urn:evs:en:1993-1-4:2006:plus:amd:1:na:plus:amd:2:2021");
+    expect(evs.parse("EVS-EN 1993-1-1:2005+NA:2010").toHuman())
+      .toBe("EVS-EN 1993-1-1:2005+NA:2010");
+    expect(evs.parse("EVS-HD 120 S1:2003").toHuman()).toBe("EVS-HD 120 S1:2003");
   });
 
   // The evs 0.4.0 designation set (pubid#823 / grammar#173): the pure-TS

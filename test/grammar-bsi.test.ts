@@ -60,6 +60,13 @@ test("bsi rejects non-identifiers", () => {
   assert.throws(() => impl.parse("AMD"));
   // The adopted routing raises through when the foreign parse fails
   // (mirrors the gem).
-  assert.throws(() => impl.parse("BS HD 629.1 S3:2019"));
   assert.throws(() => impl.parse("BS EN 2591-B2:1994"));
+});
+
+test("bsi adopts the CEN HD sheet face (pubid#826)", () => {
+  const impl = grammarImplementation("bsi")!;
+  // The HD sheet rows pass on the BSI adoption too: the CEN spine reads
+  // "S3" as the sheet, not as part of the number.
+  assert.equal(impl.parse("BS HD 629.1 S3:2019").toHuman(), "BS HD 629.1 S3:2019");
+  assert.equal(impl.parse("BS HD 629.2 S3:2024").toHuman(), "BS HD 629.2 S3:2024");
 });

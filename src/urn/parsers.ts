@@ -270,15 +270,23 @@ function ihoLegacyText(body: string): string {
   return ihoCanonicalText(typeToken.toUpperCase(), attrs);
 }
 
-// The amendment/corrigendum segments of a supplement, as the printed
-// faces: "plus" is the consolidation marker ("+A1", its absence "/A1") —
-// cen_cenelec/urn_generator.rb's supplement_segments for the adopted CEN
-// spine, evs/model.ts's UrnGenerator for the EVS-level supplements a
-// direct ISO/IEC adoption carries. The urn carries the CEN-style "A"/"AC"
-// face only, so the AMD/COR spellings come back reshaped.
+// The supplement segments of a run, as the printed faces and in the
+// order they appear: "plus" is the consolidation marker ("+A1", its
+// absence "/A1") — cen_cenelec/urn_generator.rb's supplement_segments for
+// the adopted CEN spine, evs/model.ts's UrnGenerator for the EVS-level
+// supplements. The urn carries the CEN-style "A"/"AC" face only, so the
+// AMD/COR spellings come back reshaped, and "na" (the national annex) is
+// read in place, because the EVS list interleaves it among amendments.
 function supplementFaces(parts: string[]): string {
   let faces = "";
-  while (["plus", "slash", "amd", "cor", "frag"].includes(parts[0] ?? "")) {
+  while (["plus", "slash", "amd", "cor", "frag", "na"].includes(parts[0] ?? "")) {
+    if (parts[0] === "na") {
+      parts.shift();
+      const naYear = /^\d{4}$/.test(parts[0] ?? "") ? parts.shift() : undefined;
+      faces += "+NA";
+      if (naYear !== undefined) faces += `:${naYear}`;
+      continue;
+    }
     let sep = "/";
     let kind: string;
     if (parts[0] === "plus" || parts[0] === "slash") {
@@ -485,11 +493,14 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
   },
 
   // lib/pubid/jis/urn_parser.rb — "JIS <code>[:<year>]".
+  // lib/pubid/jis/urn_parser.rb — the WES series carries its own root
+  // ("urn:jis:WES 7700-1:2019" is "WES 7700-1:2019", no JIS prefix).
   jis: {
     prefix: "urn:jis:",
     reconstruct(body, parse) {
       const [code = "", year] = splitParts(body);
-      return parse(withYear(`JIS ${code}`, year));
+      const text = code.startsWith("WES ") ? code : `JIS ${code}`;
+      return parse(withYear(text, year));
     },
   },
 
@@ -644,11 +655,17 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
     prefix: "urn:itu:",
     reconstruct(body, parse) {
       const parts = splitParts(body);
-      const sector = parts[0] ?? "";
-      if (parts[1] === "report") {
-        return parse(`Report ITU-${sector.toUpperCase()} ${parts[2] ?? ""}`);
-      }
-      return parse(`ITU-${sector.toUpperCase()} ${parts[1] ?? ""}`);
+      const sector = (parts[0] ?? "").toUpperCase();
+      // The series that number independently of the Recommendation series
+      // carry a type segment: urn:itu:r:report:BT.2020-1,
+      // urn:itu:r:resolution:1-9.
+      const typeSegments: Record<string, string> = {
+        report: "Report",
+        resolution: "Resolution",
+      };
+      const word = typeSegments[parts[1] ?? ""];
+      if (word !== undefined) return parse(`${word} ITU-${sector} ${parts[2] ?? ""}`);
+      return parse(`ITU-${sector} ${parts[1] ?? ""}`);
     },
   },
 
@@ -758,30 +775,34 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
         cispr: "CISPR",
       };
       const types: Record<string, string> = { ts: "TS", tr: "TR" };
+      // The CEN deliverable tokens the adopted branch reads as the
+      // designation itself ("urn:evs:hd:120:sheet:1:2003" is EVS-HD 120
+      // S1:2003), as cen_cenelec's own URN writes them.
+      const cenPublishers: Record<string, string> = {
+        en: "EN",
+        hd: "HD",
+        cwa: "CWA",
+        cr: "CR",
+        es: "ES",
+        env: "ENV",
+      };
 
-      // The trailing language and the EVS-level national annex peel
-      // before the body dispatch — both are EVS-level, never CEN
-      // segments.
+      // The trailing language code peels before the body dispatch — it is
+      // EVS-level, never a CEN segment.
       let language: string | undefined;
       const last = parts[parts.length - 1];
       if (parts.length > 1 && last !== undefined && /^(et-en|et|en)$/.test(last)) {
         language = parts.pop();
       }
-      let naPresent = false;
-      let naYear: string | undefined;
-      const naIndex = parts.indexOf("na");
-      if (naIndex >= 0) {
-        parts.splice(naIndex, 1);
-        naPresent = true;
-        if (/^\d{4}$/.test(parts[naIndex] ?? "")) naYear = parts.splice(naIndex, 1)[0];
-      }
 
       const head = parts.shift() ?? "";
       let text = draft ? "prEVS" : "EVS";
-      if (/^en$/i.test(head)) {
-        text += "-EN";
+      if (cenPublishers[head] !== undefined) {
+        // the adopted CEN identifier:
+        // "<pub> [org] number[ S<sheet>][:year] [supplements]"
+        text += `-${cenPublishers[head]}`;
         const orgParts: string[] = [];
-        while (parts[0] !== undefined && /^[a-z][a-z-]*$/.test(parts[0] as string)) {
+        while (parts[0] !== undefined && Object.hasOwn(orgs, parts[0] as string)) {
           orgParts.push(parts.shift() as string);
         }
         if (orgParts.length) {
@@ -792,14 +813,21 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
         const number = parts.shift();
         if (number === undefined) throw new Error(`missing number in ${JSON.stringify(body)}`);
         text += ` ${number}`;
-        const year = parts.shift();
+        if (parts[0] === "sheet") {
+          parts.shift();
+          const sheet = parts.shift();
+          if (sheet === undefined) throw new Error(`missing sheet ordinal in ${JSON.stringify(body)}`);
+          text += ` S${sheet}`;
+        }
+        const year = /^\d{4}$/.test(parts[0] ?? "") ? parts.shift() : undefined;
         if (year !== undefined) text += `:${year}`;
         text += supplementFaces(parts);
       } else if (head === "ts" || head === "tr") {
         const number = parts.shift();
-        const year = parts.shift();
+        const year = /^\d{4}$/.test(parts[0] ?? "") ? parts.shift() : undefined;
         text += `-${types[head]} ${number}`;
         if (year !== undefined) text += `:${year}`;
+        text += supplementFaces(parts);
       } else if (head === "iso" || head === "iso-iec" || head === "iec" || head === "cispr") {
         // a direct ISO/IEC adoption: "iso:9001[:part]:year[:supplements]"
         const org = orgs[head];
@@ -816,19 +844,18 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
         // itself — the same urn segments the adopted CEN spine emits
         text += supplementFaces(parts);
       } else if (/^\d/.test(head)) {
+        // a plain Estonian standard, which carries chains of its own
+        // ("EVS 807:2016+A1+A2:2022")
         const number = head;
-        const year = parts.shift();
+        const year = /^\d{4}$/.test(parts[0] ?? "") ? parts.shift() : undefined;
         text += ` ${number}`;
         if (year !== undefined) text += `:${year}`;
+        text += supplementFaces(parts);
       } else {
         throw new Error(`unsupported shape in ${JSON.stringify(body)}`);
       }
 
       if (parts.length) throw new Error(`trailing segments in ${JSON.stringify(body)}`);
-      if (naPresent) {
-        text += "+NA";
-        if (naYear !== undefined) text += `:${naYear}`;
-      }
       if (language !== undefined) text += ` ${language}`;
       return parse(text);
     },

@@ -50,6 +50,8 @@ test("evs parses open-ended beyond the corpus", () => {
   // A bare "EVS-EN" still parses (empty CEN base).
   assert.equal(impl.parse("EVS-EN").toHuman(), "EVS-EN");
   assert.equal(impl.parse("EVS-EN").toUrn(), "urn:evs:en");
+  // The "/" separator is the typed plain standard's printed face.
+  assert.equal(impl.parse("EVS/TS 1:2025").toHuman(), "EVS/TS 1:2025");
 });
 
 test("evs rejects non-identifiers", () => {
@@ -59,6 +61,9 @@ test("evs rejects non-identifiers", () => {
   // EVS-ISO is supported now (the EVS prefix list); an unknown national
   // adoption org still rejects.
   assert.throws(() => impl.parse("EVS-XX 1234:2015"));
+  // The "/" separator belongs to the typed plain standard alone — an
+  // adoption prints with its dash (the gem's guard_separator!).
+  assert.throws(() => impl.parse("EVS/EN 18216:2026"));
 });
 
 // The joint ISO/IEC organization and the supplement faces a direct
@@ -91,10 +96,7 @@ test("evs carries the joint ISO/IEC org and its own supplement faces", () => {
       number: "28000",
       intl_org: "ISO",
       year: "2022",
-      amd_separator: separator,
-      amd_kind: "A",
-      amd_number: "1",
-      amd_year: "2024",
+      supplements: [{ separator, kind: "A", number: "1", year: "2024" }],
     });
   }
   // The corrigendum face.
@@ -106,9 +108,7 @@ test("evs carries the joint ISO/IEC org and its own supplement faces", () => {
       number: "28000",
       intl_org: "ISO",
       year: "2022",
-      cor_separator: separator,
-      cor_kind: "AC",
-      cor_year: "2024",
+      supplements: [{ separator, kind: "AC", year: "2024" }],
     });
   }
   // The space spelling stays AMD's alone.

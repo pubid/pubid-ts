@@ -1,8 +1,78 @@
 import { BaseIdentifier, registerType } from "../../model/identifier.js";
 import type { IdentifierStatic } from "../../model/identifier.js";
+import { Component, type RenderContext } from "../../model/component.js";
 import { keyValue, extendAttributes, type FieldMapping } from "../../model/attribute.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { CenIdentifier } from "../cen_cenelec/model.js";
+
+/** The amendment words: "A" (the CEN-style face) and "AMD" (the EVS
+ *  spelling, which alone takes the space separator). */
+export const AMENDMENT_KINDS = ["A", "AMD"];
+/** The corrigendum words: "AC" (the CEN-style face) and "COR". */
+export const CORRIGENDUM_KINDS = ["AC", "COR"];
+export const NATIONAL_ANNEX_KIND = "NA";
+
+/**
+ * One item of the EVS-level supplement list (pubid#826): the national
+ * annex ("+NA:2010" / "/NA"), the AMD amendment, the COR corrigendum and
+ * the CEN-style A/AC faces a direct ISO/IEC adoption carries itself.
+ * The list renders, serializes and URN-keys in the captured order — the
+ * order is identity (the shop sells chains two to seven deep and
+ * interleaves the national annex among the amendments).
+ *
+ * Known divergence from the gem: its `equality_ignored :separator` lives
+ * INSIDE the supplement. ts equality is hash-based and has no nested
+ * ignore, so a supplement's separator participates in ts equality (an
+ * edge case no corpus row exercises).
+ */
+export class EvsSupplement extends Component {
+  readonly separator: string | undefined;
+  readonly kind: string;
+  readonly number: string | undefined;
+  readonly year: string | undefined;
+
+  constructor(attrs: Record<string, unknown>) {
+    super();
+    this.separator = attrs["separator"] as string | undefined;
+    this.kind = attrs["kind"] as string;
+    this.number = attrs["number"] as string | undefined;
+    this.year = attrs["year"] as string | undefined;
+  }
+
+  get amendment(): boolean {
+    return AMENDMENT_KINDS.includes(this.kind);
+  }
+
+  get corrigendum(): boolean {
+    return CORRIGENDUM_KINDS.includes(this.kind);
+  }
+
+  get nationalAnnex(): boolean {
+    return this.kind === NATIONAL_ANNEX_KIND;
+  }
+
+  render(_context?: RenderContext): string {
+    let face = `${this.separator ?? "+"}${this.nationalAnnex ? NATIONAL_ANNEX_KIND : this.kind}`;
+    if (this.number !== undefined) face += this.number;
+    if (this.year !== undefined) face += `:${this.year}`;
+    return face;
+  }
+
+  toWire(): Record<string, unknown> {
+    const wire: Record<string, unknown> = { kind: this.kind };
+    if (this.separator !== undefined) wire["separator"] = this.separator;
+    if (this.number !== undefined) wire["number"] = this.number;
+    if (this.year !== undefined) wire["year"] = this.year;
+    return wire;
+  }
+}
+
+function firstSupplementOf(
+  supplements: EvsSupplement[] | undefined,
+  pred: (s: EvsSupplement) => boolean,
+): EvsSupplement | undefined {
+  return supplements?.find(pred);
+}
 
 /**
  * Port of lib/pubid/evs: the national identifier ("EVS" / "prEVS" over a
@@ -41,21 +111,15 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
       if (est.year !== undefined) segments.push(est.year);
     }
 
-    if (id.na_separator !== undefined) {
-      segments.push("na");
-      if (id.na_year !== undefined) segments.push(id.na_year);
-    }
-    if (id.amd_separator !== undefined) {
-      if (id.amd_separator === "+") segments.push("plus");
-      segments.push("amd");
-      if (id.amd_number !== undefined) segments.push(id.amd_number);
-      if (id.amd_year !== undefined) segments.push(id.amd_year);
-    }
-    if (id.cor_separator !== undefined) {
-      if (id.cor_separator === "+") segments.push("plus");
-      segments.push("cor");
-      if (id.cor_number !== undefined) segments.push(id.cor_number);
-      if (id.cor_year !== undefined) segments.push(id.cor_year);
+    for (const supplement of id.supplements ?? []) {
+      if (supplement.nationalAnnex) {
+        segments.push("na");
+      } else {
+        if (supplement.separator === "+") segments.push("plus");
+        segments.push(supplement.corrigendum ? "cor" : "amd");
+        if (supplement.number !== undefined) segments.push(supplement.number);
+      }
+      if (supplement.year !== undefined) segments.push(supplement.year);
     }
     if (id.language !== undefined) segments.push(id.language);
 
@@ -65,42 +129,58 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
 
 export abstract class EvsIdentifier extends BaseIdentifier {
   declare readonly base: CenIdentifier | undefined;
-  // "-" or " " — preserves the printed separator ("EVS-EN" vs "EVS EN").
+  // "-", " " or "/" — preserves the printed separator ("EVS-EN" vs
+  // "EVS EN", and the slash of the typed plain standard "EVS/TS 1:2025").
   declare readonly separator: string | undefined;
   declare readonly draft_prefix: boolean | undefined;
   declare readonly language: string | undefined;
-  // The national annex: separator ("+"/"/") and optional year.
-  declare readonly na_separator: string | undefined;
-  declare readonly na_year: string | undefined;
-  // The AMD amendment spelling.
-  declare readonly amd_separator: string | undefined;
-  declare readonly amd_kind: string | undefined;
-  declare readonly amd_number: string | undefined;
-  declare readonly amd_year: string | undefined;
-  // The COR corrigendum spelling.
-  declare readonly cor_separator: string | undefined;
-  declare readonly cor_kind: string | undefined;
-  declare readonly cor_number: string | undefined;
-  declare readonly cor_year: string | undefined;
+  // The EVS-level supplement list, in printed order (pubid#826).
+  declare readonly supplements: EvsSupplement[] | undefined;
+
+  // The per-kind readers of the list, for the callers that read one
+  // supplement of a kind (relaton's HitCollection#consolidated? reads
+  // amd_separator / cor_separator). The list is the model; these name
+  // the first of each kind.
+  get amdSeparator(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.amendment)?.separator;
+  }
+
+  get amdKind(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.amendment)?.kind;
+  }
+
+  get amdNumber(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.amendment)?.number;
+  }
+
+  get amdYear(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.amendment)?.year;
+  }
+
+  get corSeparator(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.corrigendum)?.separator;
+  }
+
+  get naSeparator(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.nationalAnnex)?.separator;
+  }
+
+  get naYear(): string | undefined {
+    return firstSupplementOf(this.supplements, (s) => s.nationalAnnex)?.year;
+  }
+
+  /** True when a "+" supplement is printed: the full standard plus its
+   *  supplements, as against the supplement alone. */
+  get consolidated(): boolean {
+    return (this.supplements ?? []).some((s) => s.separator === "+");
+  }
 
   /** "EVS" + separator + the shape's body + the supplements + the language. */
   render(): string {
     let result = (this.draft_prefix === true ? "pr" : "") + "EVS" + (this.separator ?? "-");
     result += this.body();
-    if (this.amd_separator !== undefined) {
-      // The kind prints as captured — "AMD" is the EVS spelling, "A" the
-      // CEN-style amendment face a direct ISO/IEC adoption carries itself
-      // (the evs_a rule, pubid#823).
-      result += `${this.amd_separator}${this.amd_kind ?? ""}${this.amd_number ?? ""}`;
-      if (this.amd_year !== undefined) result += `:${this.amd_year}`;
-    }
-    if (this.cor_separator !== undefined) {
-      result += `${this.cor_separator}${this.cor_kind ?? "COR"}${this.cor_number ?? ""}`;
-      if (this.cor_year !== undefined) result += `:${this.cor_year}`;
-    }
-    if (this.na_separator !== undefined) {
-      result += `${this.na_separator}NA`;
-      if (this.na_year !== undefined) result += `:${this.na_year}`;
+    for (const supplement of this.supplements ?? []) {
+      result += supplement.render();
     }
     if (this.language !== undefined) result += ` ${this.language}`;
     return result;
@@ -112,31 +192,13 @@ export abstract class EvsIdentifier extends BaseIdentifier {
 const SHARED_ATTRIBUTES = {
   draft_prefix: { type: "boolean" as const, default: false },
   language: { type: "string" as const },
-  na_separator: { type: "string" as const },
-  na_year: { type: "string" as const },
-  amd_separator: { type: "string" as const },
-  amd_kind: { type: "string" as const },
-  amd_number: { type: "string" as const },
-  amd_year: { type: "string" as const },
-  cor_separator: { type: "string" as const },
-  cor_kind: { type: "string" as const },
-  cor_number: { type: "string" as const },
-  cor_year: { type: "string" as const },
+  supplements: { type: EvsSupplement, collection: true },
 };
 
 const SHARED_MAPPINGS: FieldMapping[] = [
   { wire: "draft_prefix", to: "draft_prefix" },
   { wire: "language", to: "language" },
-  { wire: "na_separator", to: "na_separator" },
-  { wire: "na_year", to: "na_year" },
-  { wire: "amd_separator", to: "amd_separator" },
-  { wire: "amd_kind", to: "amd_kind" },
-  { wire: "amd_number", to: "amd_number" },
-  { wire: "amd_year", to: "amd_year" },
-  { wire: "cor_separator", to: "cor_separator" },
-  { wire: "cor_kind", to: "cor_kind" },
-  { wire: "cor_number", to: "cor_number" },
-  { wire: "cor_year", to: "cor_year" },
+  { wire: "supplements", to: "supplements" },
 ];
 
 export class NationalAdoption extends EvsIdentifier {
@@ -172,16 +234,7 @@ export class InternationalAdoption extends EvsIdentifier {
     year: { type: "string" },
     language: { type: "string" as const },
     draft_prefix: { type: "boolean" as const, default: false },
-    na_separator: { type: "string" as const },
-    na_year: { type: "string" as const },
-    amd_separator: { type: "string" as const },
-    amd_kind: { type: "string" as const },
-    amd_number: { type: "string" as const },
-    amd_year: { type: "string" as const },
-    cor_separator: { type: "string" as const },
-    cor_kind: { type: "string" as const },
-    cor_number: { type: "string" as const },
-    cor_year: { type: "string" as const },
+    supplements: { type: EvsSupplement, collection: true },
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
@@ -190,16 +243,7 @@ export class InternationalAdoption extends EvsIdentifier {
     { wire: "year", to: "year" },
     { wire: "draft_prefix", to: "draft_prefix" },
     { wire: "language", to: "language" },
-    { wire: "na_separator", to: "na_separator" },
-    { wire: "na_year", to: "na_year" },
-    { wire: "amd_separator", to: "amd_separator" },
-    { wire: "amd_kind", to: "amd_kind" },
-    { wire: "amd_number", to: "amd_number" },
-    { wire: "amd_year", to: "amd_year" },
-    { wire: "cor_separator", to: "cor_separator" },
-    { wire: "cor_kind", to: "cor_kind" },
-    { wire: "cor_number", to: "cor_number" },
-    { wire: "cor_year", to: "cor_year" },
+    { wire: "supplements", to: "supplements" },
   );
 
   protected body(): string {
@@ -223,16 +267,7 @@ export class EstonianStandard extends EvsIdentifier {
     year: { type: "string" },
     evs_type: { type: "string" as const },
     draft_prefix: { type: "boolean" as const, default: false },
-    na_separator: { type: "string" as const },
-    na_year: { type: "string" as const },
-    amd_separator: { type: "string" as const },
-    amd_kind: { type: "string" as const },
-    amd_number: { type: "string" as const },
-    amd_year: { type: "string" as const },
-    cor_separator: { type: "string" as const },
-    cor_kind: { type: "string" as const },
-    cor_number: { type: "string" as const },
-    cor_year: { type: "string" as const },
+    supplements: { type: EvsSupplement, collection: true },
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
@@ -240,6 +275,7 @@ export class EstonianStandard extends EvsIdentifier {
     { wire: "language", to: "language" },
     { wire: "year", to: "year" },
     { wire: "evs_type", to: "evs_type" },
+    { wire: "supplements", to: "supplements" },
   );
 
   protected body(): string {

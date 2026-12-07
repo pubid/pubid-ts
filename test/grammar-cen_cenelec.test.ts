@@ -75,4 +75,23 @@ test("cen_cenelec rejects non-identifiers", () => {
   assert.doesNotThrow(() => impl.parse("EN"));
   assert.throws(() => impl.parse("ISO 1234"));
   assert.throws(() => impl.parse("NONSENSE 123"));
+  // The sheet and the dotted part belong to a harmonization document
+  // alone (the gem's guard_hd_faces!).
+  assert.throws(() => impl.parse("EN 120 S1:2003"));
+  assert.throws(() => impl.parse("EN 384.7.711:2003"));
+});
+
+test("cen_cenelec reads the HD sheet and the dotted part (pubid#826)", () => {
+  const impl = grammarImplementation("cen_cenelec")!;
+  // The sheet is the ordinal between the number and the year.
+  assert.equal(impl.parse("HD 629.1 S3:2019").toHuman(), "HD 629.1 S3:2019");
+  assert.equal(
+    impl.parse("HD 629.1 S3:2019").toUrn(),
+    "urn:cen:hd:629-1:sheet:3:2019",
+  );
+  // The dotted harmonization part keeps its separator.
+  assert.equal(impl.parse("HD 384.7.711 S1:2003").toHuman(), "HD 384.7.711 S1:2003");
+  const hash = impl.parse("HD 384.7.711 S1:2003").toHash() as Record<string, unknown>;
+  assert.equal(hash["part"], "7.711");
+  assert.equal(hash["part_separator"], ".");
 });

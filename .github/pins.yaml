@@ -1,23 +1,16 @@
-# pubid-testsuite main (0fe86cf0, pubid-testsuite#143): the cie round -
-# the cie corpus attests CIE 249:2022-Cor1 (relaton-data-cie#12), the dash
-# face CIE publishes for its consolidated correction (DOI
-# 10.25039/TR.249.2022.Cor1, no corrigendum year), and mirrors the pending
-# CCSDS 231.0-B-4 Cor.1 normalizing row the gem has carried since d3142d93.
-# The cie corpus is 366 cases; the bundled corpus and the pubid-URN parity
-# fixture regenerate against this ref.
+# pubid-testsuite main (8c09d47, pubid-testsuite#146): the coupled corpus
+# cascade — the EVS residual faces (the national annex interleaving the
+# amendment run, the HD sheet and dotted-part harmonization rows, the BSI
+# HD adoption) and the IEC letter-coded fragment graduations land in one
+# round. #147 re-pins provenance so the oracle records the merged gem
+# commit (34449c5 = pubid 2.0.65). The bundled corpus and both URN parity
+# fixtures regenerate against this ref.
 testsuite_ref: 8c09d473b22f36b77ac8fa206eb45c8dcb48f586
-# pubid-grammar main (c7c59b17, grammar #173): the evs grammar syncs to
-# 0.4.0 — pubid#823 re-baked the gem's embedded EVS grammar to parse four
-# corpus designations that raised ParseError on the direct international
-# adoption, and the two sources disagreed. Three rule changes, all in the
-# EVS list: evs_intl lists "ISO/IEC" before "ISO" (ordered choice is
-# decisive, so "ISO" would otherwise claim the prefix and fail on the
-# slash); evs_a is the CEN-style +A1 / /A1 face of a direct adoption as its
-# own rule (the space spelling belongs to AMD alone); evs_cor reads COR and
-# AC under + and /. Against the previous pin (86bb5129) the evs envelope is
-# the only artifact that moved (checksum
-# sha256:305ee85b22fd235e83b76651b8c0e5c713a09654b31354a3411e2ef08ccfd794),
-# byte-identical to the gem's embedded data/parg/evs.json; the substrate
-# delta is the checksum/source_hash pair, the wire shape being unchanged
-# (evs_a emits under the evs_amd key, evs_cor under its own).
+# pubid-grammar main (e8be48f, grammar #176): the EVS grammar syncs to the
+# supplement-run model (pubid#826) — the EVS-level supplements are one
+# ordered run ("na", "plus:amd", "cor", …) whose national annex interleaves
+# among amendments, and "/" is a plain separator on every branch — and the
+# CEN spine reads the HD sheet ("HD 120 S1:2003") and the dotted
+# harmonization part ("HD 384.7.711"). The ancestry carries grammar #175's
+# letter-coded IEC fragments, which the same corpus round attests.
 grammar_ref: e8be48f80538f592cc54799a26473060b720f39e

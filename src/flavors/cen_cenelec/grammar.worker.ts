@@ -78,9 +78,18 @@ function buildRules(): Record<string, P> {
 
   rule("number", () => digits.then(match(" [0-9]").then(digits).repeat(0, Infinity)).as("number"));
 
-  rule("part", () => dash.then(match("[0-9-]").repeat(1, Infinity).as("part")));
+  // The part carries its printed separator ("-" the EN face, "." the
+  // harmonization documents' dotted part, "HD 21.11 S1:2001").
+  rule("part", () =>
+    (dash.or(str(".")).as("part_separator"))
+      .then(match("[0-9-]").repeat(1, Infinity).as("part")));
 
   rule("parts", () => ref(rules, "part").repeat(0, Infinity).as("parts"));
+
+  // The sheet column of a harmonization document ("HD 120 S1:2003"):
+  // CENELEC publishes an HD in sheets, the ordinal between the number and
+  // the date; the " S" prefix prints with it (pubid#826).
+  rule("sheet", () => space.then(str("S")).then(digits.as("sheet")));
 
   rule("year", () => colon.then(digit.repeat(4, 4).as("year")));
 
@@ -170,6 +179,7 @@ function buildRules(): Record<string, P> {
         )
         .then(
           space.then(ref(rules, "number")).then(ref(rules, "parts"))
+            .then(ref(rules, "sheet").maybe())
             .then(ref(rules, "version").maybe())
             .then(ref(rules, "year").maybe())
             .maybe(),

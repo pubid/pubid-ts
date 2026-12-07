@@ -13,20 +13,15 @@ export const evsSchema = define("evs", (s) => {
   s.atom("part", "part");
   s.atom("year", "year");
   s.atom("language", "lang");
-  s.atom("amd_kind", "amdkind");
-  s.atom("amd_number", "amdnumber");
-  s.atom("amd_year", "amdyear");
-  s.atom("cor_kind", "corkind");
-  s.atom("cor_year", "coryear");
   s.atom("evs_type", "evstype");
   s.atom("intl_org", "intlorg");
-  s.atom("na_year", "nayear");
+  s.atom("supplements.*.kind", "supkind");
+  s.atom("supplements.*.number", "supnumber");
+  s.atom("supplements.*.year", "supyear");
   s.atom("draft_prefix", "draftprefix", "bool");
 
   s.facet("separator", "separator");
-  s.facet("amd_separator", "amdseparator");
-  s.facet("cor_separator", "corseparator");
-  s.facet("na_separator", "naseparator");
+  s.facet("supplements.*.separator", "supseparator");
 
   s.type("pubid:evs:estonian-standard", "es");
   s.type("pubid:evs:identifier", "id");
