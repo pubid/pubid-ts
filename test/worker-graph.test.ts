@@ -4,7 +4,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 // The worker entries — loading them in a worker is pubid-ts#232's
 // deliverable; these checks pin the property that makes it possible:
 // no node:* module anywhere in their import graphs.
-import { build } from "esbuild";
+import { build, transform, type Plugin } from "esbuild";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // The compiled-tree closure of a module: relative specifiers resolve
 // and recurse; bare specifiers are collected as externals.
@@ -209,6 +211,50 @@ test("the worker entries bundle with esbuild --platform=neutral (no node externa
     assert.ok(
       !/["']node:[a-z]+["']/.test(output),
       `${entry}'s neutral bundle must contain no node: specifier`,
+    );
+  }
+});
+
+const COMPILED_SOURCE_ROOT = fileURLToPath(new URL("../src", import.meta.url));
+const INSTALLED_PACKAGE_ROOT = "/consumer/node_modules/@pubid/pubid/dist";
+
+const loadAsInstalledPackage: Plugin = {
+  name: "load-as-installed-package",
+  setup(builder) {
+    builder.onResolve({ filter: /.*/ }, (args) => {
+      if (args.kind !== "entry-point" && !args.path.startsWith(".")) return { external: true };
+      const importerDirectory = args.kind === "entry-point"
+        ? COMPILED_SOURCE_ROOT
+        : args.resolveDir.replace(INSTALLED_PACKAGE_ROOT, COMPILED_SOURCE_ROOT);
+      return {
+        path: resolve(importerDirectory, args.path).replace(COMPILED_SOURCE_ROOT, INSTALLED_PACKAGE_ROOT),
+      };
+    });
+    builder.onLoad({ filter: /.*/ }, (args) => ({
+      contents: readFileSync(args.path.replace(INSTALLED_PACKAGE_ROOT, COMPILED_SOURCE_ROOT), "utf8"),
+      resolveDir: dirname(args.path),
+      loader: "js",
+    }));
+  },
+};
+
+test("a consumer bundle of the package with legalComments eof (the wrangler default) parses", async () => {
+  for (const entry of ["index.js", ...WORKER_ENTRIES]) {
+    const result = await build({
+      entryPoints: [entry],
+      platform: "node",
+      format: "esm",
+      bundle: true,
+      legalComments: "eof",
+      write: false,
+      logLevel: "silent",
+      plugins: [loadAsInstalledPackage],
+    });
+    const output = result.outputFiles.map((f) => f.text).join("");
+    assert.match(output, /Bundled license information/, `${entry} must bundle as a node_modules package`);
+    await assert.doesNotReject(
+      transform(output, { format: "esm", logLevel: "silent" }),
+      `${entry}'s consumer bundle must parse`,
     );
   }
 });

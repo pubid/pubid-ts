@@ -3,7 +3,7 @@
 //! `node:*` module, no wasm — for the worker entries, where the
 //! artifact runtime's node:fs walk (and the lazy wasm init) cannot run.
 //! Its captures are the artifact's DECLARED wire (the position-scoped
-//! supplement layers supp_*/supp2_*, the collected arrays
+//! supplement layers supp_*, supp2_*, the collected arrays
 //! copublishers[]/consolidated_supplements[], and number_with_part as
 //! ONE scalar the builder splits), so the shared delta in
 //! implementation.ts reads one shape on both engines, and the codegen
