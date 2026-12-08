@@ -205,6 +205,17 @@ describe("worker lane keys (relaton-api-js#188)", () => {
       all_parts: "IEC60601/AMD1",
     });
   });
+
+  it("keeps the 3GPP prefix in the tgpp keys", async () => {
+    const tgpp = await tgppWorkerGrammarImplementation(parsanolWasm);
+    const id = tgpp.parse("3GPP TR 21.905:REL-10/10.0.0");
+    expect(id.toHuman()).toBe("TR 21.905:REL-10/10.0.0");
+    expect(laneKeysOf(id)).toEqual({
+      dated: "3GPPTR21.905:REL-10/10.0.0",
+      undated: "3GPPTR21.905:REL-10/10.0.0",
+      all_parts: "3GPPTR21.905:REL-10/10.0.0",
+    });
+  });
 });
 
 // relaton-api-js#188: from 0.1.71 the node entry of each substrate

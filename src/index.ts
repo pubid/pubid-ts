@@ -27,6 +27,7 @@ export {
   structuralPart,
   laneKeysFrom,
   laneKeysOf,
+  laneCanonicalOf,
   ParseError,
 } from "./parse-surface.js";
 export type { ParseResult, LaneKeys, LaneKeySource } from "./parse-surface.js";

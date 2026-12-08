@@ -7,12 +7,13 @@ import { BaseUrnGenerator } from "../../model/urn-generator.js";
  * The tgpp model — moved verbatim from the former hand entry. Release
  * tokens are colon/slash-free by grammar; a version-shaped segment
  * after ":" is rejected (mistyped separator). URN drops TRAILING empty
- * segments but keeps interior ones ("urn:3gpp:ts:29.215::2.0.0"); the
- * printed form carries no publisher token. `parts` uses initializeEmpty
- * (always []).
+ * segments but keeps interior ones ("urn:3gpp:ts:29.215::2.0.0").
+ * `parts` uses initializeEmpty (always []).
  */
 
 export type TgppKind = "technical-report" | "technical-specification";
+
+export const PUBLISHER = "3GPP";
 
 export const KIND_PREFIXES: Record<TgppKind, string> = {
   "technical-report": "TR",
@@ -48,6 +49,15 @@ export function tgppClass(kind: TgppKind): IdentifierStatic {
       let result = this.number + (this.suffix ?? "");
       if (this.parts.length > 0) result += this.parts.map((p) => `-${p}`).join("");
       return result;
+    }
+
+    toHuman(opts?: { withPublisher?: boolean }): string {
+      const human = super.toHuman();
+      return opts?.withPublisher === true ? `${PUBLISHER} ${human}` : human;
+    }
+
+    laneCanonical(): string {
+      return this.toHuman({ withPublisher: true });
     }
 
     render(): string {

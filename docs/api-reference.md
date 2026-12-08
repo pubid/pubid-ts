@@ -158,6 +158,9 @@ The URN; undefined when the flavor emits none.
 ## `isReview`
 
 
+## `laneCanonicalOf`
+
+
 ## `laneKeys`
 
 
@@ -180,6 +183,8 @@ The undated lane: every colon-year and parenthesized date not
 
 
 ## `LaneKeySource`
+
+### `laneCanonical()`
 
 ### `toHash()`
 The canonical component record (the wire shape).

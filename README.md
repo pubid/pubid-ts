@@ -153,8 +153,12 @@ raises `ParseError` (with `input`, `flavor` and the wrapped engine
 
 `dist/lane-keys.js` imports nothing, so a Cloudflare Worker with no
 `nodejs_compat` can import it. `laneKeysOf(id)` is
-`laneKeysFrom(id.toHuman(), id.toHash())`: apply it to the identifier
-that a worker flavor entry returns.
+`laneKeysFrom(laneCanonicalOf(id), id.toHash())`: apply it to the identifier
+that a worker flavor entry returns. `laneCanonicalOf(id)` is `id.toHuman()`,
+except for a flavor whose default render drops the publisher. The tgpp render
+is `TR 21.905:REL-10/10.0.0`, but its lane keys read
+`toHuman({ withPublisher: true })` and keep the prefix:
+`3GPPTR21.905:REL-10/10.0.0`. `parse(...).canonical` stays the default render.
 
 ```ts
 import { laneKeysOf } from "@pubid/pubid/dist/lane-keys.js";
