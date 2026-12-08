@@ -1,11 +1,14 @@
-# pubid-testsuite main (8c09d47, pubid-testsuite#146): the coupled corpus
-# cascade — the EVS residual faces (the national annex interleaving the
-# amendment run, the HD sheet and dotted-part harmonization rows, the BSI
-# HD adoption) and the IEC letter-coded fragment graduations land in one
-# round. #147 re-pins provenance so the oracle records the merged gem
-# commit (34449c5 = pubid 2.0.65). The bundled corpus and both URN parity
-# fixtures regenerate against this ref.
-testsuite_ref: 8c09d473b22f36b77ac8fa206eb45c8dcb48f586
+# pubid-testsuite main (fc998f4, pubid-testsuite#149): the stale-payload
+# re-freeze at the unchanged oracle (34449c5 = pubid 2.0.65). The weekly
+# corpus-check gate (#148) now regenerates in the recorded freeze
+# environment and named the three payloads that predated the oracle:
+# etsi gains the URNs of its August/September documents (3,286 rows; the
+# gem's urn_date octal-trap repair, c5cb5fc1), bsi_pfs graduates six debt
+# rows into three cases (later ids renumber), ieee's normalization list
+# follows its fixtures. Cases 128,025 -> 128,028; the corpus reproduces
+# byte-identically from its recorded environment. The bundled corpus and
+# both URN parity fixtures regenerate against this ref.
+testsuite_ref: fc998f4c38c62d3b59a6203a625b82fe6099182d
 # pubid-grammar main (e8be48f, grammar #176): the EVS grammar syncs to the
 # supplement-run model (pubid#826) — the EVS-level supplements are one
 # ordered run ("na", "plus:amd", "cor", …) whose national annex interleaves
