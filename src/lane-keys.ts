@@ -36,6 +36,7 @@ export interface LaneKeySource {
   toHuman(): string;
   /** The canonical component record (the wire shape). */
   toHash(): Record<string, unknown>;
+  laneCanonical?(): string;
 }
 
 /** Ruby Regexp.escape, for the all-parts strip of an arbitrary part. */
@@ -173,9 +174,17 @@ export function laneKeysFrom(canonical: string, components: Record<string, unkno
   };
 }
 
-/** The lane keys of a parsed identifier: `laneKeysFrom(id.toHuman(),
- * id.toHash())`. Use it on the identifier that a worker flavor entry
- * (`dist/flavors/<flavor>/worker.js`) returns. */
+/** The form the lane keys of an identifier read: its `laneCanonical()`
+ * when the flavor gives one (tgpp: `3GPP TR 21.905:REL-10/10.0.0`),
+ * else its canonical render. */
+export function laneCanonicalOf(identifier: LaneKeySource): string {
+  return identifier.laneCanonical?.() ?? identifier.toHuman();
+}
+
+/** The lane keys of a parsed identifier:
+ * `laneKeysFrom(laneCanonicalOf(id), id.toHash())`. Use it on the
+ * identifier that a worker flavor entry (`dist/flavors/<flavor>/worker.js`)
+ * returns. */
 export function laneKeysOf(identifier: LaneKeySource): LaneKeys {
-  return laneKeysFrom(identifier.toHuman(), identifier.toHash());
+  return laneKeysFrom(laneCanonicalOf(identifier), identifier.toHash());
 }

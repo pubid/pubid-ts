@@ -14,6 +14,7 @@ import {
   structuralPart,
   laneKeysFrom,
   laneKeysOf,
+  laneCanonicalOf,
   ParseError,
   isErrorCase,
   isQuarantined,
@@ -134,6 +135,7 @@ test("the parse surface exports are present at the package root", () => {
     "structuralPart",
     "laneKeysFrom",
     "laneKeysOf",
+    "laneCanonicalOf",
   ];
   for (const name of functions) {
     assert.equal(typeof (pubid as Record<string, unknown>)[name], "function", `${name} export`);
@@ -268,6 +270,50 @@ test("laneKeysFrom and laneKeysOf derive the parse keys", () => {
   assert.deepEqual(laneKeysOf(identifier), result.keys);
 });
 
+const TGPP_LANE_ROWS: readonly { input: string; canonical: string; key: string }[] = [
+  {
+    input: "3GPP TR 21.905:REL-10/10.0.0",
+    canonical: "TR 21.905:REL-10/10.0.0",
+    key: "3GPPTR21.905:REL-10/10.0.0",
+  },
+  {
+    input: "TR 00.01U:UMTS/3.0.0",
+    canonical: "TR 00.01U:UMTS/3.0.0",
+    key: "3GPPTR00.01U:UMTS/3.0.0",
+  },
+];
+
+test("tgpp lane keys carry the 3GPP prefix, the canonical does not", () => {
+  for (const row of TGPP_LANE_ROWS) {
+    const result = parse(row.input, "tgpp");
+    assert.equal(result.canonical, row.canonical, row.input);
+    assert.equal(render(row.input, "tgpp"), row.canonical, row.input);
+    const expected = { dated: row.key, undated: row.key, all_parts: row.key };
+    assert.deepEqual(result.keys, expected, row.input);
+    assert.deepEqual(laneKeys(row.input, "tgpp"), expected, row.input);
+  }
+});
+
+test("tgpp toHuman takes withPublisher, as the Ruby to_s(with_publisher:)", () => {
+  const identifier = pubid.grammarImplementation("tgpp")!.parse("3GPP TR 21.905:REL-10/10.0.0") as unknown as {
+    toHuman(opts?: { withPublisher?: boolean }): string;
+    toString(): string;
+  };
+  assert.equal(identifier.toHuman(), "TR 21.905:REL-10/10.0.0");
+  assert.equal(identifier.toHuman({ withPublisher: false }), "TR 21.905:REL-10/10.0.0");
+  assert.equal(identifier.toHuman({ withPublisher: true }), "3GPP TR 21.905:REL-10/10.0.0");
+  assert.equal(identifier.toString(), "TR 21.905:REL-10/10.0.0");
+});
+
+test("laneKeysOf reads laneCanonical when the source gives it", () => {
+  const identifier = pubid.grammarImplementation("tgpp")!.parse("TR 00.01U:UMTS/3.0.0");
+  assert.equal(laneCanonicalOf(identifier), "3GPP TR 00.01U:UMTS/3.0.0");
+  assert.equal(laneKeysOf(identifier).dated, "3GPPTR00.01U:UMTS/3.0.0");
+  const plain = { toHuman: () => "TR 00.01U:UMTS/3.0.0", toHash: () => ({}) };
+  assert.equal(laneCanonicalOf(plain), "TR 00.01U:UMTS/3.0.0");
+  assert.equal(laneKeysOf(plain).dated, "TR00.01U:UMTS/3.0.0");
+});
+
 // --- lane keys against the Ruby reference's own corpus-lane goldens -----
 
 test("norm and undatedNorm reproduce every Ruby-computed key in the corpus lanes", () => {
@@ -375,14 +421,17 @@ test("parse components, canonical, urn, year and part match the corpus rows", ()
   assert.deepEqual(misses, [], "parse drift against the corpus rows");
 });
 
+function laneCanonicalFor(flavor: string, canonical: string): string {
+  return flavor === "tgpp" ? `3GPP ${canonical}` : canonical;
+}
+
 test("the sampled corpus rows satisfy the lane-key invariants", () => {
   const misses: string[] = [];
   for (const [flavor, payloads] of corpus.flavors) {
     for (const row of sample(parseableRows(payloads.cases), 1)) {
       const result = parse(row.representations.human, flavor);
       const keys = result.keys;
-      // The dated lane is the norm of the canonical render.
-      assert.equal(keys.dated, norm(result.canonical), `${row.id} dated`);
+      assert.equal(keys.dated, norm(laneCanonicalFor(flavor, result.canonical)), `${row.id} dated`);
       // The undated strip is idempotent: no strippable year remains.
       if (undatedNorm(keys.undated) !== keys.undated) {
         misses.push(`${row.id} undated ${keys.undated} still carries a year`);

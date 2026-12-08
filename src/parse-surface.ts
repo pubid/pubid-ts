@@ -27,7 +27,7 @@ import type { FlavorImplementation } from "./conformance/implementation.js";
 import { grammarImplementation } from "./flavors/index.js";
 import { corpusModeImplementation } from "./implementations/corpus-mode.js";
 import { loadBundledCorpus } from "./corpus/artifact.js";
-import { laneKeysFrom, structuralPart, type LaneKeys } from "./lane-keys.js";
+import { laneCanonicalOf, laneKeysFrom, structuralPart, type LaneKeys } from "./lane-keys.js";
 
 export {
   norm,
@@ -36,6 +36,7 @@ export {
   structuralPart,
   laneKeysFrom,
   laneKeysOf,
+  laneCanonicalOf,
 } from "./lane-keys.js";
 export type { LaneKeys, LaneKeySource } from "./lane-keys.js";
 
@@ -154,7 +155,7 @@ export function parse(input: string, flavor: string): ParseResult {
     components,
     ...(year !== undefined ? { year } : {}),
     ...(part !== undefined ? { part } : {}),
-    keys: laneKeysFrom(canonical, components),
+    keys: laneKeysFrom(laneCanonicalOf(identifier), components),
   };
 }
 
