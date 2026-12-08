@@ -3,7 +3,7 @@
 //! `node:*` module, no wasm — for the worker entries, where the
 //! artifact runtime's node:fs walk (and the lazy wasm init) cannot run.
 //! Its captures are the artifact's DECLARED wire (the supplement layers
-//! bind FLAT — amd_*/corr_*/expl_* land on the top level; parts collect
+//! bind FLAT — amd_*, corr_*, expl_* land on the top level; parts collect
 //! under parts[].part), so the shared delta in implementation.ts reads
 //! one shape on both engines, and the codegen differential
 //! (pubid-grammar#164's parity scaffold) pins this engine against the

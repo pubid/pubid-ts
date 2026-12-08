@@ -3,9 +3,9 @@
 //! `node:*` module, no wasm — for the worker entries, where the
 //! artifact runtime's node:fs walk (and the lazy wasm init) cannot run.
 //! Its captures are the artifact's DECLARED wire (the position-scoped
-//! supplement layers supp_*/supp2_*/supp3_*, the ISO-R layer
+//! supplement layers supp_*, supp2_*, supp3_*, the ISO-R layer
 //! isor_supp_*, the directives supplement dsupp_*, the bundle items
-//! bs1_*/bs2_*/bs3_*, and the supplement base's base_edition), so the
+//! bs1_*, bs2_*, bs3_*, and the supplement base's base_edition), so the
 //! shared delta in implementation.ts reads one flat shape on both
 //! engines, and the codegen differential (pubid-grammar#164's parity
 //! scaffold) pins this engine against the artifact on every corpus row.

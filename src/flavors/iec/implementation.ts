@@ -11,7 +11,7 @@
 //! `substrate.boundToWire(substrate.parseBound(body))` (node) or the
 //! worker engine's equivalent (worker), both producing the artifact's
 //! declared wire shape. The wire is FLAT - no `base` wrappers: the
-//! supplement layers capture into the position-scoped supp_*/supp2_*
+//! supplement layers capture into the position-scoped supp_*, supp2_*
 //! names and peel by key.
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";

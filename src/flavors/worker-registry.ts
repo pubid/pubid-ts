@@ -16,7 +16,7 @@
 //! subset. The gost-style fallback walks then run over the
 //! worker-available flavors only — the honest answer for a worker,
 //! where the parg-backed flavors have no worker implementation yet
-//! (a consumer can inject them via their `*/worker.js` entries with
+//! (a consumer can inject them via their `<flavor>/worker.js` entries with
 //! `workerForeignResolverWith`).
 //!
 //! The wave-2 substrate flavors (pubid/pubid-grammar#158) — api,

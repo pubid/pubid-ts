@@ -11,8 +11,8 @@
 //! worker engine's equivalent (worker), both producing the artifact's
 //! declared FLAT wire — the position-scoped capture map the adapter
 //! re-nests into the builder's tree (the supplement layers
-//! supp_*/supp2_*/supp3_* peel into base wrappers, the bundle items
-//! bs1_*/bs2_*/bs3_* into base_document + supplements, the directives
+//! supp_*, supp2_*, supp3_* peel into base wrappers, the bundle items
+//! bs1_*, bs2_*, bs3_* into base_document + supplements, the directives
 //! supplement dsupp_* into the layer over the DIR base).
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";
