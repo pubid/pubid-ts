@@ -167,13 +167,13 @@ The URN; undefined when the flavor emits none.
 ## `LaneKeys`
 
 ### `all_parts`
-The all-parts lane: the parsed part (and subpart) stripped from the
+The all-parts lane: the identifier without its year, its parts and
 
 ### `dated`
 The dated lane: the normalized canonical (uppercased, de-spaced).
 
 ### `undated`
-The undated lane: every colon-year and parenthesized date not
+The undated lane: the identifier without its year and date (the
 
 
 ## `laneKeysFrom`
@@ -183,6 +183,8 @@ The undated lane: every colon-year and parenthesized date not
 
 
 ## `LaneKeySource`
+
+### `fromHash(hash)`
 
 ### `laneCanonical()`
 
