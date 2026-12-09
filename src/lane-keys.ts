@@ -5,13 +5,13 @@
  * `nodejs_compat`) can import `@pubid/pubid/dist/lane-keys.js` and derive
  * the keys from any identifier that a worker flavor entry returns.
  *
- * `norm` uppercases the canonical render and deletes spaces; `undated`
- * strips every delimited year (a colon-year or a parenthesized date) not
- * followed by a dash, plus every dash-year that the parse marks as a
- * year — never the digits of a document number; `all_parts`
- * additionally strips the parsed part (with its subpart) — structurally,
- * never by guessing: a trailing "-05" that pubid did not parse as a part
- * is a date day, not a part, and stays.
+ * {@link laneKeysOf} follows the Ruby reference: `undated` is the render
+ * without the year and the date (Ruby `exclude(:year)`), and `all_parts`
+ * is the render without the parts and the edition keys (Ruby
+ * `to_all_parts`). {@link laneKeysFrom} is the string rule for a record
+ * that does not render again: it strips each delimited year, each parsed
+ * dash-year and date, and the parsed part, never the digits of a
+ * document number.
  */
 
 /** The lane keys of one identifier: the lookup lanes the corpus and the
@@ -19,14 +19,12 @@
 export interface LaneKeys {
   /** The dated lane: the normalized canonical (uppercased, de-spaced). */
   dated: string;
-  /** The undated lane: every colon-year and parenthesized date not
-   * followed by a dash is gone (base and supplement alike — one rule, no
-   * per-flavor casing), and so is every dash-year that the parse marks
-   * as a year. The digits of a document number always stay. */
+  /** The undated lane: the identifier without its year and date (the
+   * edition and the version stay), and without any colon-year or
+   * parenthesized date that no dash follows. */
   undated: string;
-  /** The all-parts lane: the parsed part (and subpart) stripped from the
-   * undated lane. Structural only — an unparsed trailing "-N" is never a
-   * part. */
+  /** The all-parts lane: the identifier without its year, its parts and
+   * its edition keys. */
   all_parts: string;
 }
 
@@ -37,6 +35,7 @@ export interface LaneKeySource {
   /** The canonical component record (the wire shape). */
   toHash(): Record<string, unknown>;
   laneCanonical?(): string;
+  fromHash?(hash: Record<string, unknown>): LaneKeySource;
 }
 
 /** Ruby Regexp.escape, for the all-parts strip of an arbitrary part. */
@@ -55,7 +54,81 @@ export function norm(canonical: string): string {
 
 const DELIMITED_YEAR = /(?::(?:19|20)\d{2}|\((?:\d{1,2}\/|R)?(?:19|20)\d{2}\))(?![0-9])(?=[^-]*$)/g;
 
-const YEAR = /^(?:19|20)\d{2}$/;
+const YEAR = /^(?:(?:19|20)\d{2}|\d{2})$/;
+
+const DATE = /^\d{4,8}$/;
+
+const YEAR_KEYS: readonly string[] = ["year", "date"];
+
+const PART_KEYS: readonly string[] = ["part", "subpart", "parts"];
+
+const EDITION_KEYS: readonly string[] = ["date", "year", "edition", "version"];
+
+const YEAR_IS_IDENTITY: ReadonlySet<string> = new Set(["arxiv", "eu", "ogc"]);
+
+const EDITION_KEYS_BY_FLAVOR: Readonly<Record<string, readonly string[]>> = {
+  "3gpp": [...EDITION_KEYS, "release"],
+  amca: [...EDITION_KEYS, "reaffirmed", "revision"],
+  arxiv: ["edition", "version"],
+  eu: ["edition", "version"],
+  ieee: [...EDITION_KEYS, "revision", "rev_sep", "rev_bare", "reaffirmed", "edition_month"],
+  nist: [...EDITION_KEYS, "update", "update_component"],
+  ogc: ["revision"],
+};
+
+const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
+  ansi: ["date_separator"],
+  csa: ["year_format", "year_prefix", "original_year_4digit", "french"],
+};
+
+const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
+
+const UNRENDERED_VALUE = /\b(?:undefined|null)\b/i;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== undefined && value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function flavorOf(record: Record<string, unknown>): string | undefined {
+  const type = record["_type"];
+  return typeof type === "string" ? type.split(":")[1] : undefined;
+}
+
+function companionKeys(flavor: string | undefined, record: Record<string, unknown>, keys: readonly string[]): string[] {
+  const companions: string[] = [];
+  if (flavor === undefined) return companions;
+  if (keys.includes("year") || keys.includes("date")) companions.push(...(YEAR_COMPANION_KEYS[flavor] ?? []));
+  if (flavor === "sae" && keys.includes("part") && isPresent(record["part"])) companions.push("revision");
+  if (flavor === "oasis" && keys.some((key) => OASIS_DECOMPOSITION_KEYS.includes(key))) companions.push("original");
+  if (flavor === "ieee" && keys.includes("parts")) companions.push("separators");
+  return companions;
+}
+
+function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+  const excluded = new Set([...keys, ...companionKeys(flavorOf(record), record, keys)]);
+  const result: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(record)) {
+    if (excluded.has(name)) continue;
+    result[name] = withoutKeysNested(value, keys);
+  }
+  return result;
+}
+
+function withoutKeysNested(value: unknown, keys: readonly string[]): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutKeysNested(item, keys));
+  if (isRecord(value) && typeof value["_type"] === "string") return withoutKeys(value, keys);
+  return value;
+}
+
+function undatedKeys(components: Record<string, unknown>): readonly string[] {
+  const flavor = flavorOf(components);
+  return flavor !== undefined && YEAR_IS_IDENTITY.has(flavor) ? [] : YEAR_KEYS;
+}
+
+function allPartsKeys(components: Record<string, unknown>): readonly string[] {
+  const flavor = flavorOf(components);
+  return [...PART_KEYS, ...((flavor !== undefined ? EDITION_KEYS_BY_FLAVOR[flavor] : undefined) ?? EDITION_KEYS)];
+}
 
 /**
  * The undated lane from a norm key: every delimited year not followed by
@@ -72,12 +145,15 @@ export function undatedNorm(normKey: string): string {
 /** The years that the parse gives: the identifier's own, then each
  * base's (a supplement keeps its base year on the base record). */
 function parsedYears(components: Record<string, unknown>): string[] {
+  if (undatedKeys(components).length === 0) return [];
   const years: string[] = [];
   let record: unknown = components;
-  while (record !== undefined && record !== null && typeof record === "object" && !Array.isArray(record)) {
-    const year = yearText((record as Record<string, unknown>)["year"]);
+  while (isRecord(record)) {
+    const year = yearText(record["year"]);
     if (year !== undefined && YEAR.test(year)) years.push(year);
-    record = (record as Record<string, unknown>)["base"];
+    const date = record["date"];
+    if (typeof date === "string" && DATE.test(date)) years.push(date);
+    record = record["base"];
   }
   return years;
 }
@@ -87,7 +163,14 @@ function parsedYears(components: Record<string, unknown>): string[] {
  * the match, so `11073-20101` and a part equal to the year
  * (`ISO 8000-2019:2019`) stay. */
 function stripParsedDashYears(dated: string, years: string[]): string {
-  return years.reduce((key, year) => key.replace(new RegExp(`-${year}(?![0-9:])`), ""), dated);
+  return [...new Set(years)].reduce((key, year) => stripDashYear(key, year), dated);
+}
+
+function stripDashYear(key: string, year: string): string {
+  if (year.length !== 2) return key.replace(new RegExp(`-${year}(?![0-9:])`), "");
+  const twoDigitYear = new RegExp(`-${year}(?![0-9:.])`, "g");
+  const last = [...key.matchAll(twoDigitYear)].at(-1);
+  return last?.index === undefined ? key : key.slice(0, last.index) + key.slice(last.index + last[0].length);
 }
 
 function yearText(raw: unknown): string | undefined {
@@ -156,6 +239,24 @@ export function structuralPart(components: Record<string, unknown>): string | un
   return record === undefined ? undefined : facetText(record["part"]);
 }
 
+function partsList(components: Record<string, unknown>): string[] {
+  const parts = components["parts"];
+  return Array.isArray(parts) ? parts.filter((part): part is string => typeof part === "string" && part !== "") : [];
+}
+
+function stripPartsList(undated: string, parts: string[]): string {
+  const segment = escapeRegExp(`-${parts.join("-")}`.toUpperCase());
+  const digitBoundary = /[0-9]$/.test(segment) ? "(?![0-9])" : "";
+  return undated.replace(new RegExp(`${segment}${digitBoundary}`), "");
+}
+
+function allPartsFrom(undated: string, components: Record<string, unknown>): string {
+  const part = structuralPart(components);
+  if (part !== undefined) return allPartsNorm(undated, part, structuralSubpart(components));
+  const parts = partsList(components);
+  return parts.length === 0 ? undated : stripPartsList(undated, parts);
+}
+
 function structuralSubpart(components: Record<string, unknown>): string | undefined {
   const record = partRecord(components);
   return record === undefined ? undefined : facetText(record["subpart"]);
@@ -170,7 +271,7 @@ export function laneKeysFrom(canonical: string, components: Record<string, unkno
   return {
     dated,
     undated,
-    all_parts: allPartsNorm(undated, structuralPart(components), structuralSubpart(components)),
+    all_parts: allPartsFrom(undated, components),
   };
 }
 
@@ -181,10 +282,63 @@ export function laneCanonicalOf(identifier: LaneKeySource): string {
   return identifier.laneCanonical?.() ?? identifier.toHuman();
 }
 
-/** The lane keys of a parsed identifier:
- * `laneKeysFrom(laneCanonicalOf(id), id.toHash())`. Use it on the
- * identifier that a worker flavor entry (`dist/flavors/<flavor>/worker.js`)
- * returns. */
+/** The lane keys of a parsed identifier, by the Ruby rule: `dated` is the
+ * norm of its lane canonical; `undated` is the norm of the identifier
+ * without its year and date (Ruby `exclude(:year)`; ogc and eu keep the
+ * year, which is a part of their number); `all_parts` is the norm of the
+ * identifier without its parts and its edition keys (Ruby `to_all_parts`,
+ * with the flavor's `all_parts_edition_keys`). The identifier renders
+ * again through its `fromHash`. When it has none, or when its component
+ * record does not render the same canonical again, the keys come from
+ * {@link laneKeysFrom}. Use it on the identifier that a worker flavor
+ * entry (`dist/flavors/<flavor>/worker.js`) returns. */
 export function laneKeysOf(identifier: LaneKeySource): LaneKeys {
-  return laneKeysFrom(laneCanonicalOf(identifier), identifier.toHash());
+  const canonical = laneCanonicalOf(identifier);
+  const components = identifier.toHash();
+  return rebuiltLaneKeys(identifier, canonical, components) ?? laneKeysFrom(canonical, components);
+}
+
+function rebuiltLaneKeys(
+  identifier: LaneKeySource,
+  canonical: string,
+  components: Record<string, unknown>,
+): LaneKeys | undefined {
+  const rebuild = identifier.fromHash;
+  if (rebuild === undefined) return undefined;
+  const renderWithout = (keys: readonly string[]): string =>
+    laneCanonicalOf(rebuild.call(identifier, keys.length === 0 ? components : withoutKeys(components, keys)));
+  try {
+    if (renderWithout([]) !== canonical) return undefined;
+    const undatedRender = renderWithout(undatedKeys(components));
+    const allPartsRender = renderWithout([...undatedKeys(components), ...allPartsKeys(components)]);
+    if (hasUnrenderedValue(canonical, undatedRender) || hasUnrenderedValue(canonical, allPartsRender)) {
+      return undefined;
+    }
+    const keys = {
+      dated: norm(canonical),
+      undated: undatedNorm(norm(undatedRender)),
+      all_parts: undatedNorm(norm(allPartsRender)),
+    };
+    return isLaneReduction(keys) ? keys : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function hasUnrenderedValue(canonical: string, render: string): boolean {
+  return UNRENDERED_VALUE.test(render) && !UNRENDERED_VALUE.test(canonical);
+}
+
+function isLaneReduction(keys: LaneKeys): boolean {
+  return keys.all_parts !== "" && keepsOnlyCharactersOf(keys.undated, keys.dated) && keepsOnlyCharactersOf(keys.all_parts, keys.dated);
+}
+
+function keepsOnlyCharactersOf(reduced: string, source: string): boolean {
+  let position = 0;
+  for (const character of reduced) {
+    position = source.indexOf(character, position);
+    if (position === -1) return false;
+    position += character.length;
+  }
+  return true;
 }

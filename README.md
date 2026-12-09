@@ -135,16 +135,33 @@ parseOk("ISO 9001", "iso");   // true  — the verdict helper; never throws
 parseOk("garbage", "iso");    // false — rejections raise ParseError
 ```
 
-The lane keys: `dated` (the norm — the canonical uppercased and
-de-spaced), `undated` (every colon-year and parenthesized date not followed
-by a dash is gone, base and supplement alike, and so is every dash-year
-that the parse marks as a year; the digits of a document number always
-stay: `ISO 19115` gives `ISO19115`, `RFC 2045` gives `RFC2045`) and
-`all_parts` (the parsed part, with its subpart, stripped — structurally
-only, never into a longer number, never by guessing:
-`IEC 60601-1-10:2013/AMD1:2016` gives `IEC60601/AMD1`). The derivation helpers `norm` / `undatedNorm` / `allPartsNorm` /
-`structuralPart` / `laneKeysFrom` compose into them and are exported
-individually. The flavor must be named: grammar-ported flavors
+The lane keys follow the Ruby reference's own exclusion rules:
+
+- `dated` is the norm: the canonical uppercased, with the spaces deleted.
+- `undated` is the norm of the identifier without its year and date, as
+  Ruby `exclude(:year)` gives it. The edition and the version stay:
+  `GOST 5724-75` gives `GOST5724`, `W3C CR-2dcontext-20121217` gives
+  `W3CCR-2DCONTEXT`, and `NIST SP 800-53 Rev. 5` keeps `REV.5`. In
+  arxiv, eu and ogc the year is a part of the number, so it stays.
+  Every colon-year and parenthesized date not followed by a dash is also
+  stripped (`(R2020)`, `+A2:2022`), as before.
+- `all_parts` is the norm of the identifier without its parts and its
+  edition, as the Ruby `to_all_parts` identity gives it: `part`,
+  `subpart`, `parts` and the flavor's `all_parts_edition_keys` (`date`,
+  `year`, `edition`, `version`, plus the nist, ieee, amca, tgpp and ogc
+  additions). `JIS A 1016-1:2026` gives `JISA1016`,
+  `draft-richards-fake-draft-00` gives `DRAFT-RICHARDS-FAKE-DRAFT`, and
+  `CCSDS 350.9-G-2` gives `CCSDS350-G`.
+
+The identifier renders again from its component record without those
+facets (`fromHash`). When the record does not render the canonical again,
+the keys come from the string rule `laneKeysFrom`: it strips each parsed
+year and date and the parsed part, and never the digits of a document
+number. `test/lane-keys-ruby-parity.test.ts` compares the keys with the
+Ruby gem for a corpus sample (`node scripts/gen-lane-keys-ruby-parity.mjs
+<pubid-checkout>`) and pins each known difference. The derivation helpers
+`norm` / `undatedNorm` / `allPartsNorm` / `structuralPart` /
+`laneKeysFrom` are exported individually. The flavor must be named: grammar-ported flavors
 parse open-endedly; the rest resolve over the bundled corpus. `parse`
 raises `ParseError` (with `input`, `flavor` and the wrapped engine
 `cause`) on every rejection.
@@ -152,13 +169,14 @@ raises `ParseError` (with `input`, `flavor` and the wrapped engine
 ### Lane keys in a worker
 
 `dist/lane-keys.js` imports nothing, so a Cloudflare Worker with no
-`nodejs_compat` can import it. `laneKeysOf(id)` is
-`laneKeysFrom(laneCanonicalOf(id), id.toHash())`: apply it to the identifier
+`nodejs_compat` can import it. Apply `laneKeysOf(id)` to the identifier
 that a worker flavor entry returns. `laneCanonicalOf(id)` is `id.toHuman()`,
 except for a flavor whose default render drops the publisher. The tgpp render
 is `TR 21.905:REL-10/10.0.0`, but its lane keys read
 `toHuman({ withPublisher: true })` and keep the prefix:
-`3GPPTR21.905:REL-10/10.0.0`. `parse(...).canonical` stays the default render.
+`3GPPTR21.905:REL-10/10.0.0` (all parts: `3GPPTR21.905`). `parse(...).canonical`
+stays the default render. ccsds has a worker entry too:
+`dist/flavors/ccsds/worker.js`.
 
 ```ts
 import { laneKeysOf } from "@pubid/pubid/dist/lane-keys.js";

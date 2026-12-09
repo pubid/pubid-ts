@@ -16,6 +16,7 @@ import { csaWorkerGrammarImplementation } from "../../src/flavors/csa/worker.js"
 import { gostWorkerGrammarImplementation } from "../../src/flavors/gost/worker.js";
 import { evsWorkerGrammarImplementation } from "../../src/flavors/evs/worker.js";
 import { iecWorkerGrammarImplementation } from "../../src/flavors/iec/worker.js";
+import { jisWorkerGrammarImplementation } from "../../src/flavors/jis/worker.js";
 import { apiWorkerGrammarImplementation } from "../../src/flavors/api/worker.js";
 import { ashraeWorkerGrammarImplementation } from "../../src/flavors/ashrae/worker.js";
 import { asmeWorkerGrammarImplementation } from "../../src/flavors/asme/worker.js";
@@ -25,6 +26,7 @@ import { cieWorkerGrammarImplementation } from "../../src/flavors/cie/worker.js"
 import { eascWorkerGrammarImplementation } from "../../src/flavors/easc/worker.js";
 import { ecmaWorkerGrammarImplementation } from "../../src/flavors/ecma/worker.js";
 import { etsiWorkerGrammarImplementation } from "../../src/flavors/etsi/worker.js";
+import { ccsdsWorkerGrammarImplementation } from "../../src/flavors/ccsds/worker.js";
 import { gbWorkerGrammarImplementation } from "../../src/flavors/gb/worker.js";
 import { ialaWorkerGrammarImplementation } from "../../src/flavors/iala/worker.js";
 import { ianaWorkerGrammarImplementation } from "../../src/flavors/iana/worker.js";
@@ -213,9 +215,32 @@ describe("worker lane keys (relaton-api-js#188)", () => {
     expect(laneKeysOf(id)).toEqual({
       dated: "3GPPTR21.905:REL-10/10.0.0",
       undated: "3GPPTR21.905:REL-10/10.0.0",
-      all_parts: "3GPPTR21.905:REL-10/10.0.0",
+      all_parts: "3GPPTR21.905",
     });
   });
+
+  const rubyRuleRows: [string, () => Promise<FlavorImplementation>, string, string, string][] = [
+    ["gost", async () => gostWorkerGrammarImplementation(), "GOST 5724-75", "GOST5724", "GOST5724"],
+    ["easc", () => eascWorkerGrammarImplementation(parsanolWasm), "ПМГ 02-93", "ПМГ02", "ПМГ02"],
+    ["jis", async () => jisWorkerGrammarImplementation(), "JIS A 1016-1:2026", "JISA1016-1", "JISA1016"],
+    ["w3c", () => w3cWorkerGrammarImplementation(parsanolWasm), "W3C CR-2dcontext-20121217", "W3CCR-2DCONTEXT", "W3CCR-2DCONTEXT"],
+    ["nist", () => nistWorkerGrammarImplementation(parsanolWasm), "FIPS PUB 100-1e1991", "FIPSPUB100-1E1991", "FIPSPUB100-1"],
+    [
+      "ietf",
+      () => ietfWorkerGrammarImplementation(parsanolWasm),
+      "draft-richards-fake-draft-00",
+      "DRAFT-RICHARDS-FAKE-DRAFT-00",
+      "DRAFT-RICHARDS-FAKE-DRAFT",
+    ],
+    ["ccsds", () => ccsdsWorkerGrammarImplementation(parsanolWasm), "CCSDS 350.9-G-2", "CCSDS350.9-G-2", "CCSDS350-G"],
+  ];
+  for (const [flavor, workerGrammarImplementation, input, undated, allParts] of rubyRuleRows) {
+    it(`derives the Ruby exclude(:year) and to_all_parts keys of ${input} (${flavor})`, async () => {
+      const implementation = await workerGrammarImplementation();
+      const keys = laneKeysOf(implementation.parse(input));
+      expect([keys.undated, keys.all_parts]).toEqual([undated, allParts]);
+    });
+  }
 });
 
 // relaton-api-js#188: from 0.1.71 the node entry of each substrate
@@ -232,6 +257,7 @@ describe("worker parse, artifact entries (relaton-api-js#188)", () => {
     ["cie", cieWorkerGrammarImplementation, "CIE 198-SP1.1:2011,198-SP1.2:2011,198-SP1.3:2011,198-SP1.4:2011"],
     ["easc", eascWorkerGrammarImplementation, "ПМГ 02-2008"],
     ["ecma", ecmaWorkerGrammarImplementation, "ECMA MEM/1962"],
+    ["ccsds", ccsdsWorkerGrammarImplementation, "CCSDS 350.9-G-2"],
     ["etsi", etsiWorkerGrammarImplementation, "ETSI ETR 108/A1 ed.1 (1995-08)"],
     ["gb", gbWorkerGrammarImplementation, "GB/T 5606 (all parts)"],
     ["iala", ialaWorkerGrammarImplementation, "IALA G1045 Annex Ed 1"],

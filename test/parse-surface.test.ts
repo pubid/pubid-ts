@@ -88,10 +88,95 @@ const UNDATED_FIXED: Record<string, { undated: string; allparts: string }> = {
   "ieee:IEEE Std 802.3-2015": { undated: "IEEESTD802.3", allparts: "IEEESTD802.3" },
 };
 
-/** The fixture's lane keys, with the {@link UNDATED_FIXED} rows applied. */
+const ALL_PARTS_FROM_RUBY_TO_ALL_PARTS: Record<string, string> = {
+  "iso:ISO/IEC DIR 1 IEC:1986": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:1992": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:1995": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2001": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2004": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2008": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2009": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2011": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2012": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2013": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2014": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2016": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2017": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2018": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2019": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2020": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2021": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2022": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC:2023": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 IEC": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:1986": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:1992": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:1995": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2001": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2004": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2008": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2009": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2011": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2012": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2013": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2014": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2016": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2017": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2018": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2019": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2020": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2021": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2022": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO:2023": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 1 ISO": "ISO/IECDIR1",
+  "iso:ISO/IEC DIR 2 IEC:1986": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 IEC:2011": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 IEC:2016": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 IEC:2018": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 IEC:2021": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 IEC": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:1986": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:1992": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:1997": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2001": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2004": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2011": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2016": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2018": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO:2021": "ISO/IECDIR2",
+  "iso:ISO/IEC DIR 2 ISO": "ISO/IECDIR2",
+  "iho:S-100 Part 0": "IHOS-100",
+  "iho:S-100 Part 10b": "IHOS-100",
+  "iho:S-100 Part 11": "IHOS-100",
+  "iho:S-100 Part 13": "IHOS-100",
+  "iho:S-100 Part 15": "IHOS-100",
+  "iho:S-100 Part 16a": "IHOS-100",
+  "iho:S-100 Part 18": "IHOS-100",
+  "iho:S-100 Part 2": "IHOS-100",
+  "iho:S-100 Part 2b": "IHOS-100",
+  "iho:S-100 Part 4a": "IHOS-100",
+  "iho:S-100 Part 4c": "IHOS-100",
+  "iho:S-100 Part 6": "IHOS-100",
+  "iho:S-100 Part 8": "IHOS-100",
+  "iho:S-100 Part 9a": "IHOS-100",
+  "iho:S-4 Part A": "IHOS-4",
+  "iho:S-4 Part C": "IHOS-4",
+  "iho:S-98 Part B": "IHOS-98",
+  "iho:S-98 Part D": "IHOS-98",
+  "itu:ITU-R V.574-5": "ITU-RV.574",
+  "nist:NIST SP 800-53 Rev. 5": "NISTSP800-53",
+  "iec:IEC 61010-2-201:2015+AMD1:2018 CSV": "IEC61010+AMD1CSV",
+  "ieee:IEEE 802.3": "IEEESTD802",
+  "ieee:IEEE Std 802.3-2015": "IEEESTD802",
+  "ieee:IEEE 11073-10101": "IEEESTD11073",
+  "ieee:IEEE/ISO/IEC 8802-3": "ISO/IEC/IEEE8802",
+};
+
 function expectedKeys(row: KeysRow): KeysRow["keys"] {
-  const fixed = UNDATED_FIXED[`${row.flavor}:${row.input}`];
-  return fixed === undefined ? row.keys : { ...row.keys, ...fixed };
+  const key = `${row.flavor}:${row.input}`;
+  const fixed = { ...row.keys, ...UNDATED_FIXED[key] };
+  const allparts = ALL_PARTS_FROM_RUBY_TO_ALL_PARTS[key];
+  return allparts === undefined ? fixed : { ...fixed, allparts };
 }
 
 /** Deterministic sample: about `stride` rows, evenly spread from the first. */
@@ -259,7 +344,7 @@ test("laneKeysFrom and laneKeysOf derive the parse keys", () => {
     undated: "IEC60601-1-10/AMD1",
     all_parts: "IEC60601/AMD1",
   });
-  assert.equal(parse("IEC 60050-101:1977 ED1", "iec").keys.all_parts, "IEC60050ED1");
+  assert.equal(parse("IEC 60050-101:1977 ED1", "iec").keys.all_parts, "IEC60050");
   assert.equal(parse("IEC 60601-2-20:2020 RLV", "iec").keys.all_parts, "IEC60601RLV");
   const result = parse("IEC 60601-1-10:2013/AMD1:2016", "iec");
   assert.equal(result.keys.all_parts, "IEC60601/AMD1");
@@ -270,16 +355,18 @@ test("laneKeysFrom and laneKeysOf derive the parse keys", () => {
   assert.deepEqual(laneKeysOf(identifier), result.keys);
 });
 
-const TGPP_LANE_ROWS: readonly { input: string; canonical: string; key: string }[] = [
+const TGPP_LANE_ROWS: readonly { input: string; canonical: string; key: string; allPartsKey: string }[] = [
   {
     input: "3GPP TR 21.905:REL-10/10.0.0",
     canonical: "TR 21.905:REL-10/10.0.0",
     key: "3GPPTR21.905:REL-10/10.0.0",
+    allPartsKey: "3GPPTR21.905",
   },
   {
     input: "TR 00.01U:UMTS/3.0.0",
     canonical: "TR 00.01U:UMTS/3.0.0",
     key: "3GPPTR00.01U:UMTS/3.0.0",
+    allPartsKey: "3GPPTR00.01U",
   },
 ];
 
@@ -288,7 +375,7 @@ test("tgpp lane keys carry the 3GPP prefix, the canonical does not", () => {
     const result = parse(row.input, "tgpp");
     assert.equal(result.canonical, row.canonical, row.input);
     assert.equal(render(row.input, "tgpp"), row.canonical, row.input);
-    const expected = { dated: row.key, undated: row.key, all_parts: row.key };
+    const expected = { dated: row.key, undated: row.key, all_parts: row.allPartsKey };
     assert.deepEqual(result.keys, expected, row.input);
     assert.deepEqual(laneKeys(row.input, "tgpp"), expected, row.input);
   }
@@ -312,6 +399,110 @@ test("laneKeysOf reads laneCanonical when the source gives it", () => {
   const plain = { toHuman: () => "TR 00.01U:UMTS/3.0.0", toHash: () => ({}) };
   assert.equal(laneCanonicalOf(plain), "TR 00.01U:UMTS/3.0.0");
   assert.equal(laneKeysOf(plain).dated, "TR00.01U:UMTS/3.0.0");
+});
+
+interface RubyRuleRow {
+  flavor: string;
+  input: string;
+  dated: string;
+  undated: string;
+  all_parts: string;
+}
+
+const RUBY_RULE_ROWS: readonly RubyRuleRow[] = [
+  { flavor: "gost", input: "GOST 5724-75", dated: "GOST5724-75", undated: "GOST5724", all_parts: "GOST5724" },
+  { flavor: "easc", input: "ПМГ 02-93", dated: "ПМГ02-93", undated: "ПМГ02", all_parts: "ПМГ02" },
+  { flavor: "jis", input: "JIS A 1016-1:2026", dated: "JISA1016-1:2026", undated: "JISA1016-1", all_parts: "JISA1016" },
+  {
+    flavor: "w3c",
+    input: "W3C CR-2dcontext-20121217",
+    dated: "W3CCR-2DCONTEXT-20121217",
+    undated: "W3CCR-2DCONTEXT",
+    all_parts: "W3CCR-2DCONTEXT",
+  },
+  {
+    flavor: "nist",
+    input: "FIPS PUB 100-1e1991",
+    dated: "FIPSPUB100-1E1991",
+    undated: "FIPSPUB100-1E1991",
+    all_parts: "FIPSPUB100-1",
+  },
+  {
+    flavor: "nist",
+    input: "NIST SP 800-53 Rev. 5",
+    dated: "NISTSP800-53REV.5",
+    undated: "NISTSP800-53REV.5",
+    all_parts: "NISTSP800-53",
+  },
+  {
+    flavor: "ietf",
+    input: "draft-richards-fake-draft-00",
+    dated: "DRAFT-RICHARDS-FAKE-DRAFT-00",
+    undated: "DRAFT-RICHARDS-FAKE-DRAFT-00",
+    all_parts: "DRAFT-RICHARDS-FAKE-DRAFT",
+  },
+  { flavor: "ccsds", input: "CCSDS 350.9-G-2", dated: "CCSDS350.9-G-2", undated: "CCSDS350.9-G-2", all_parts: "CCSDS350-G" },
+  {
+    flavor: "iec",
+    input: "IEC 60601-1-10:2013/AMD1:2016",
+    dated: "IEC60601-1-10:2013/AMD1:2016",
+    undated: "IEC60601-1-10/AMD1",
+    all_parts: "IEC60601/AMD1",
+  },
+  {
+    flavor: "ieee",
+    input: "IEEE Std 802.3-2015",
+    dated: "IEEESTD802.3-2015",
+    undated: "IEEESTD802.3",
+    all_parts: "IEEESTD802",
+  },
+  { flavor: "ogc", input: "OGC 01-009a", dated: "01-009A", undated: "01-009A", all_parts: "01-009" },
+  { flavor: "eu", input: "EU Decision 10/1967", dated: "EUDECISION10/1967", undated: "EUDECISION10/1967", all_parts: "EUDECISION10/1967" },
+];
+
+test("the lane keys follow the Ruby exclude(:year) and to_all_parts rule", () => {
+  for (const row of RUBY_RULE_ROWS) {
+    const expected = { dated: row.dated, undated: row.undated, all_parts: row.all_parts };
+    assert.deepEqual(laneKeys(row.input, row.flavor), expected, `${row.flavor}:${row.input} laneKeys`);
+    const identifier = pubid.grammarImplementation(row.flavor)!.parse(row.input);
+    assert.deepEqual(laneKeysOf(identifier), expected, `${row.flavor}:${row.input} laneKeysOf`);
+  }
+});
+
+test("laneKeysOf falls back to the string rule when the hash does not rebuild the render", () => {
+  const identifier = pubid.grammarImplementation("nist")!.parse("NBS CIRC 24e7sup");
+  assert.equal(identifier.toHuman(), "NBS CIRC 24e7sup");
+  assert.deepEqual(laneKeysOf(identifier), {
+    dated: "NBSCIRC24E7SUP",
+    undated: "NBSCIRC24E7SUP",
+    all_parts: "NBSCIRC24E7SUP",
+  });
+});
+
+test("laneKeysFrom reads a two-digit year, a string date and a parts list", () => {
+  assert.equal(laneKeysFrom("GOST 5724-75", { _type: "pubid:gost:interstate-standard", year: "75" }).undated, "GOST5724");
+  assert.equal(laneKeysFrom("W3C CR-2dcontext-20121217", { date: "20121217" }).undated, "W3CCR-2DCONTEXT");
+  assert.equal(laneKeysFrom("JIS A 1016-1:2026", { parts: ["1"], year: 2026 }).all_parts, "JISA1016");
+  assert.equal(laneKeysFrom("JIS B 0001-1-2:2010", { parts: ["1", "2"] }).all_parts, "JISB0001");
+  assert.equal(laneKeysFrom("01-009a", { _type: "pubid:ogc:document", year: "01" }).undated, "01-009A");
+});
+
+test("laneKeysFrom strips a two-digit year once, at its last position, never inside a number", () => {
+  assert.equal(laneKeysFrom("GOST 10-10.1-10", { year: "10", base: { year: "10" } }).undated, "GOST10-10.1");
+  assert.equal(laneKeysFrom("GOST R ISO 9001-01.1-01", { year: "01" }).undated, "GOSTRISO9001-01.1");
+});
+
+test("laneKeysFrom strips a parts list where it renders, never a date month", () => {
+  const components = pubid.grammarImplementation("etsi")!.parse("ETSI EN 301 029-10 V1.1.3 (1998-10)").toHash();
+  assert.equal(
+    laneKeysFrom("ETSI EN 301 029-10 V1.1.3 (1998-10)", components).all_parts,
+    "ETSIEN301029V1.1.3(1998-10)",
+  );
+});
+
+test("the ieee copublished all-parts key has no dangling separators", () => {
+  assert.equal(laneKeys("IEC/IEEE 60214-2:2019", "ieee").all_parts, "IEC/IEEE60214");
+  assert.equal(laneKeys("IEC/IEEE 60076-57-129:2017", "ieee").all_parts, "IEC/IEEE60076");
 });
 
 // --- lane keys against the Ruby reference's own corpus-lane goldens -----
@@ -421,6 +612,16 @@ test("parse components, canonical, urn, year and part match the corpus rows", ()
   assert.deepEqual(misses, [], "parse drift against the corpus rows");
 });
 
+function keepsOnlyCharactersOf(reduced: string, source: string): boolean {
+  let position = 0;
+  for (const character of reduced) {
+    position = source.indexOf(character, position);
+    if (position === -1) return false;
+    position += character.length;
+  }
+  return true;
+}
+
 function laneCanonicalFor(flavor: string, canonical: string): string {
   return flavor === "tgpp" ? `3GPP ${canonical}` : canonical;
 }
@@ -436,9 +637,11 @@ test("the sampled corpus rows satisfy the lane-key invariants", () => {
       if (undatedNorm(keys.undated) !== keys.undated) {
         misses.push(`${row.id} undated ${keys.undated} still carries a year`);
       }
-      // The helpers compose into the returned keys exactly.
-      if (keys.all_parts !== allPartsNorm(keys.undated, result.part)) {
-        misses.push(`${row.id} all_parts ${keys.all_parts} breaks the composition identity`);
+      if (!keepsOnlyCharactersOf(keys.undated, keys.dated) || !keepsOnlyCharactersOf(keys.all_parts, keys.dated)) {
+        misses.push(`${row.id} undated ${keys.undated} / all_parts ${keys.all_parts} add characters to ${keys.dated}`);
+      }
+      if (keys.all_parts.length > keys.undated.length) {
+        misses.push(`${row.id} all_parts ${keys.all_parts} is longer than undated ${keys.undated}`);
       }
     }
   }
