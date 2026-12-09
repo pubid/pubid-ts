@@ -13,6 +13,7 @@ import { cieWorkerGrammarImplementation } from "../src/flavors/cie/worker.js";
 import { eascWorkerGrammarImplementation } from "../src/flavors/easc/worker.js";
 import { ecmaWorkerGrammarImplementation } from "../src/flavors/ecma/worker.js";
 import { etsiWorkerGrammarImplementation } from "../src/flavors/etsi/worker.js";
+import { ccsdsWorkerGrammarImplementation } from "../src/flavors/ccsds/worker.js";
 import { gbWorkerGrammarImplementation } from "../src/flavors/gb/worker.js";
 import { ialaWorkerGrammarImplementation } from "../src/flavors/iala/worker.js";
 import { ianaWorkerGrammarImplementation } from "../src/flavors/iana/worker.js";
@@ -52,6 +53,7 @@ const WORKER_ENTRIES: Record<string, (wasm: Uint8Array) => Promise<FlavorImpleme
   cie: cieWorkerGrammarImplementation,
   easc: eascWorkerGrammarImplementation,
   ecma: ecmaWorkerGrammarImplementation,
+  ccsds: ccsdsWorkerGrammarImplementation,
   etsi: etsiWorkerGrammarImplementation,
   gb: gbWorkerGrammarImplementation,
   iala: ialaWorkerGrammarImplementation,

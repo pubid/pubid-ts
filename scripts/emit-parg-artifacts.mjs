@@ -18,7 +18,7 @@ mkdirSync(outDir, { recursive: true });
 const WORKER_ARTIFACT_GRAMMARS = [
   "nist", "ieee",
   // The substrate flavors' artifact worker entries (relaton-api-js#188).
-  "api", "ashrae", "asme", "astm", "calconnect", "cie", "easc", "ecma",
+  "api", "ashrae", "asme", "astm", "calconnect", "ccsds", "cie", "easc", "ecma",
   "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "itu", "jcgm",
   "oasis", "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
 ];
