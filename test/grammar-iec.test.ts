@@ -4,6 +4,8 @@ import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { iecWorkerGrammarImplementation } from "../src/flavors/iec/worker.js";
+import { laneKeysOf } from "../src/lane-keys.js";
 import { BaseIdentifier } from "../src/model/identifier.js";
 import type { IecIdentifier } from "../src/flavors/iec/model.js";
 import { parse as parsePubidUrn } from "../src/pubid-urn/index.js";
@@ -44,6 +46,22 @@ test("iec rejects non-identifiers and guarded forms", () => {
   assert.throws(() => impl.parse("IEC"));
   assert.throws(() => impl.parse("IECEE CAB-G01:2025-02"));
   assert.throws(() => impl.parse("IEC 60050-802/COR1/FRAGC1 ED1"));
+});
+
+test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edition, as the gem does", () => {
+  const engines = {
+    node: grammarImplementation("iec")!,
+    worker: iecWorkerGrammarImplementation(),
+  };
+  for (const [engine, impl] of Object.entries(engines)) {
+    const withEdition = impl.parse("IEC 60079-11/COR1/FRAG1 ED7");
+    assert.equal(withEdition.toHuman(), "IEC 60079-11/COR1/FRAGC1 ED7", engine);
+    assert.equal(laneKeysOf(withEdition).dated, "IEC60079-11/COR1/FRAGC1ED7", engine);
+    for (const input of ["IEC 60050-191/COR1/FRAG1", "IEC 60050-191/COR1/FRAGC1"]) {
+      assert.equal(impl.parse(input).toHuman(), "IEC 60050-191/COR1/FRAGC1", `${engine}: ${input}`);
+    }
+    assert.throws(() => impl.parse("IEC 60079-11/COR1/FRAGC1 ED7"), engine);
+  }
 });
 
 // The dotted sub-number of an IEC draft supplement (pubid#725; the TS
