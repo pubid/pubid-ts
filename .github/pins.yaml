@@ -8,7 +8,7 @@
 # follows its fixtures. Cases 128,025 -> 128,028; the corpus reproduces
 # byte-identically from its recorded environment. The bundled corpus and
 # both URN parity fixtures regenerate against this ref.
-testsuite_ref: fc998f4c38c62d3b59a6203a625b82fe6099182d
+testsuite_ref: c82e8b3972cf35884f042a963c573048cd8b960d
 # pubid-grammar main (e8be48f, grammar #176): the EVS grammar syncs to the
 # supplement-run model (pubid#826) — the EVS-level supplements are one
 # ordered run ("na", "plus:amd", "cor", …) whose national annex interleaves
@@ -16,4 +16,4 @@ testsuite_ref: fc998f4c38c62d3b59a6203a625b82fe6099182d
 # CEN spine reads the HD sheet ("HD 120 S1:2003") and the dotted
 # harmonization part ("HD 384.7.711"). The ancestry carries grammar #175's
 # letter-coded IEC fragments, which the same corpus round attests.
-grammar_ref: e8be48f80538f592cc54799a26473060b720f39e
+grammar_ref: 1b4b7b3349f33c9d20a7774a3c55134cebefe250
