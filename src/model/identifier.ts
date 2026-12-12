@@ -69,18 +69,28 @@ function isScalarType(t: AttributeSpec["type"]): t is "string" | "integer" | "bo
   return typeof t === "string";
 }
 
-function coerce(value: unknown, spec: AttributeSpec): unknown {
+function coerce(value: unknown, spec: AttributeSpec, name: string): unknown {
   if (value === undefined || value === null) return value;
   if (spec.collection) {
     const list = Array.isArray(value) ? value : [value];
-    return list.map((v) => coerceOne(v, spec));
+    return list.map((v) => coerceOne(v, spec, name));
   }
-  return coerceOne(value, spec);
+  return coerceOne(value, spec, name);
 }
 
-function coerceOne(value: unknown, spec: AttributeSpec): unknown {
+function coerceOne(value: unknown, spec: AttributeSpec, name: string): unknown {
   if (isScalarType(spec.type)) {
-    if (spec.type === "integer") return Number(value);
+    if (spec.type === "integer") {
+      // `Number` is lossy past the safe range (a 28-digit year reads back
+      // as 2e+27), so a value the number model cannot hold exactly is
+      // refused, never coerced — a lossy value renders as a spelling that
+      // does not re-parse.
+      const number = Number(value);
+      if (!Number.isSafeInteger(number)) {
+        throw new Error(`${name} is not a safe integer: ${String(value)}`);
+      }
+      return number;
+    }
     if (spec.type === "boolean") return Boolean(value);
     return typeof value === "object" && value !== null ? value : String(value);
   }
@@ -138,7 +148,7 @@ export abstract class BaseIdentifier {
     for (const [name, spec] of Object.entries(this.classAttributes())) {
       const value = attrs[name];
       if (value !== undefined) {
-        (this as Record<string, unknown>)[name] = coerce(value, spec);
+        (this as Record<string, unknown>)[name] = coerce(value, spec, name);
       } else if (spec.initializeEmpty && spec.collection) {
         (this as Record<string, unknown>)[name] = [];
       }
