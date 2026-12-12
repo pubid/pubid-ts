@@ -167,3 +167,32 @@ test("BaseBuilder assigns declared keys through cast and skips unknowns", () => 
     copublishers: [{ body: "ASME" }],
   });
 });
+
+test("an integer attribute refuses a value the number model cannot hold exactly", () => {
+  class Numbered extends BaseIdentifier {
+    static polymorphicName = "pubid:probe:numbered";
+    render(): string {
+      return "numbered";
+    }
+    static attributes = extendAttributes(BaseIdentifier, {
+      ...BASE_ATTRIBUTES,
+      year: { type: "integer" },
+    });
+  }
+  registerType(Numbered as unknown as IdentifierStatic);
+
+  assert.equal(new Numbered({ year: "1999" }).toHash()["year"], 1999);
+  assert.equal(
+    new Numbered({ year: Number.MAX_SAFE_INTEGER }).toHash()["year"],
+    Number.MAX_SAFE_INTEGER,
+  );
+  // Past the safe range `Number` is lossy: the 28-digit year the Rust
+  // nightly fuzz caught read back as 2e+27.
+  for (const value of ["1999999999999999999999995025", 2e27, 1.5, Number.NaN]) {
+    assert.throws(
+      () => new Numbered({ year: value }),
+      /year is not a safe integer/,
+      String(value),
+    );
+  }
+});
