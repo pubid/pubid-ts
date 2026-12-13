@@ -141,7 +141,10 @@ test("the worker entry's import graph is worker-safe", () => {
 // pubid/pubid-grammar#158 (wave 5 batch 2): sae joins the grammar
 // registry with its SaeIdentifier class, so the schema's
 // pubid:sae:identifier declaration resolves — +1.
-const REGISTERED_TYPES = 338;
+// pubid#827 (the idf round): the all-parts wrapper lands its class (the
+// gem's AllPartsWrap — the mark is a class, not a flag), so the schema's
+// pubid:idf:all-parts declaration resolves — +1.
+const REGISTERED_TYPES = 339;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;
