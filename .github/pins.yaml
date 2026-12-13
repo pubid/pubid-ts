@@ -1,9 +1,10 @@
-# pubid-testsuite main (dce9eb5, pubid-testsuite#153): the idf round
-# (pubid#827) — the stage iteration ("IDF 146:2003 / AMD1.2:2023"), the
-# supplement URN (base document + :amd:1:iter-2:2023), the all-parts
-# wrapper, and 9 negative rows. The bundled corpus regenerates against
-# this ref.
-testsuite_ref: dce9eb5366e193bed944eededfb3277a8a704405
+# pubid-testsuite main (98960b9, pubid-testsuite#154): the iec round
+# (pubid#830) — the 40 attested title-bearing rows (White Paper, Trend
+# Report, Technology Report, Technology and Market Outlook Paper) with
+# the published URN shape, and 5 malformed IEC//IEEE double-slash
+# negatives. The ancestry carries #153's idf round. The bundled corpus
+# regenerates against this ref.
+testsuite_ref: 98960b93a1e7303adc7d3208ddd7d4d5802d0feb
 # pubid-grammar main (715a9c5, grammar #184): the IEC title-bearing
 # publications face (pubid#830) — "IEC:White Paper:AI:2018" et al. parse
 # with the title as the number slot (title, date, third_part captures;

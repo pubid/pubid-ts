@@ -144,7 +144,11 @@ test("the worker entry's import graph is worker-safe", () => {
 // pubid#827 (the idf round): the all-parts wrapper lands its class (the
 // gem's AllPartsWrap — the mark is a class, not a flag), so the schema's
 // pubid:idf:all-parts declaration resolves — +1.
-const REGISTERED_TYPES = 339;
+// pubid#830 (the iec round): the gem's pubid-scheme schema declares the
+// Technology and Market Outlook Paper (token tmop), and its class landed
+// with the title-bearing mirror (pubid-ts#285), so the declaration
+// resolves — +1.
+const REGISTERED_TYPES = 340;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;
