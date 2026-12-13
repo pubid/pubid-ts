@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "79688b7c31367db6bb38316e2cc5c124105135af",
+  "pubid_ref": "c0c5484e5c7b79d90b4090a1d9345c6abe8913dc",
   "rows_per_flavor": 20
  },
  "rows": [
@@ -3122,24 +3122,45 @@
   },
   {
    "flavor": "idf",
-   "input": "IDF 140-1:2007/AMD 1:2012",
-   "dated": "IDF140-1:2007/AMD1:2012",
-   "undated": "IDF140-1/AMD1",
-   "all_parts": "IDF140/AMD1"
+   "input": "IDF 146 (all parts)",
+   "dated": "IDF146(ALLPARTS)",
+   "undated": "IDF146(ALLPARTS)",
+   "all_parts": "IDF146"
   },
   {
    "flavor": "idf",
-   "input": "IDF 117:2016",
-   "dated": "IDF117:2016",
-   "undated": "IDF117",
-   "all_parts": "IDF117"
+   "input": "IDF 146:2003/AMD 1:2023",
+   "dated": "IDF146:2003/AMD1:2023",
+   "undated": "IDF146/AMD1",
+   "all_parts": "IDF146/AMD1"
   },
   {
    "flavor": "idf",
-   "input": "IDF 125A:1988",
-   "dated": "IDF125A:1988",
-   "undated": "IDF125A",
-   "all_parts": "IDF125A"
+   "input": "IDF/RM 254:2022/AMD 1:2023",
+   "dated": "IDF/RM254:2022/AMD1:2023",
+   "undated": "IDF/RM254/AMD1",
+   "all_parts": "IDF/RM254/AMD1"
+  },
+  {
+   "flavor": "idf",
+   "input": "IDF 123.2:2010",
+   "dated": "IDF123.2:2010",
+   "undated": "IDF123.2",
+   "all_parts": "IDF123.2"
+  },
+  {
+   "flavor": "idf",
+   "input": "IDF 124-2:2005",
+   "dated": "IDF124-2:2005",
+   "undated": "IDF124-2",
+   "all_parts": "IDF124"
+  },
+  {
+   "flavor": "idf",
+   "input": "IDF 146:2003(en,fr)",
+   "dated": "IDF146:2003(EN,FR)",
+   "undated": "IDF146(EN,FR)",
+   "all_parts": "IDF146(EN,FR)"
   },
   {
    "flavor": "idf",
@@ -3171,52 +3192,59 @@
   },
   {
    "flavor": "idf",
-   "input": "IDF/CD 190:2023",
-   "dated": "IDF/CD190:2023",
-   "undated": "IDF/CD190",
-   "all_parts": "IDF/CD190"
+   "input": "IDF/CD 123.2",
+   "dated": "IDF/CD123.2",
+   "undated": "IDF/CD123.2",
+   "all_parts": "IDF/CD123.2"
   },
   {
    "flavor": "idf",
-   "input": "IDF/DIS 160:2022",
-   "dated": "IDF/DIS160:2022",
-   "undated": "IDF/DIS160",
-   "all_parts": "IDF/DIS160"
+   "input": "IDF/CD 95:2022",
+   "dated": "IDF/CD95:2022",
+   "undated": "IDF/CD95",
+   "all_parts": "IDF/CD95"
   },
   {
    "flavor": "idf",
-   "input": "IDF/FDIS 110:2022",
-   "dated": "IDF/FDIS110:2022",
-   "undated": "IDF/FDIS110",
-   "all_parts": "IDF/FDIS110"
+   "input": "IDF/FCD 130:2023",
+   "dated": "IDF/FCD130:2023",
+   "undated": "IDF/FCD130",
+   "all_parts": "IDF/FCD130"
   },
   {
    "flavor": "idf",
-   "input": "IDF/NP 260:2022",
-   "dated": "IDF/NP260:2022",
-   "undated": "IDF/NP260",
-   "all_parts": "IDF/NP260"
+   "input": "IDF/FDIS 195:2023",
+   "dated": "IDF/FDIS195:2023",
+   "undated": "IDF/FDIS195",
+   "all_parts": "IDF/FDIS195"
   },
   {
    "flavor": "idf",
-   "input": "IDF/PWI 150:2023",
-   "dated": "IDF/PWI150:2023",
-   "undated": "IDF/PWI150",
-   "all_parts": "IDF/PWI150"
+   "input": "IDF/PRF 100:2023",
+   "dated": "IDF/PRF100:2023",
+   "undated": "IDF/PRF100",
+   "all_parts": "IDF/PRF100"
   },
   {
    "flavor": "idf",
-   "input": "IDF/WD 244",
-   "dated": "IDF/WD244",
-   "undated": "IDF/WD244",
-   "all_parts": "IDF/WD244"
+   "input": "IDF/PWI 201:2024",
+   "dated": "IDF/PWI201:2024",
+   "undated": "IDF/PWI201",
+   "all_parts": "IDF/PWI201"
   },
   {
    "flavor": "idf",
-   "input": "IDF/WDAR 40:2019",
-   "dated": "IDF/WDAR40:2019",
-   "undated": "IDF/WDAR40",
-   "all_parts": "IDF/WDAR40"
+   "input": "IDF/WD 88:2021",
+   "dated": "IDF/WD88:2021",
+   "undated": "IDF/WD88",
+   "all_parts": "IDF/WD88"
+  },
+  {
+   "flavor": "idf",
+   "input": "IDF/WDR 50:2020",
+   "dated": "IDF/WDR50:2020",
+   "undated": "IDF/WDR50",
+   "all_parts": "IDF/WDR50"
   },
   {
    "flavor": "idf",
@@ -3231,34 +3259,6 @@
    "dated": "IDF/DRM155:2023",
    "undated": "IDF/DRM155",
    "all_parts": "IDF/DRM155"
-  },
-  {
-   "flavor": "idf",
-   "input": "IDF/FDRM 145:2022",
-   "dated": "IDF/FDRM145:2022",
-   "undated": "IDF/FDRM145",
-   "all_parts": "IDF/FDRM145"
-  },
-  {
-   "flavor": "idf",
-   "input": "IDF/PDRM 175:2024",
-   "dated": "IDF/PDRM175:2024",
-   "undated": "IDF/PDRM175",
-   "all_parts": "IDF/PDRM175"
-  },
-  {
-   "flavor": "idf",
-   "input": "IDF/PRF RM 125:2023",
-   "dated": "IDF/PRFRM125:2023",
-   "undated": "IDF/PRFRM125",
-   "all_parts": "IDF/PRFRM125"
-  },
-  {
-   "flavor": "idf",
-   "input": "IDF/RM 180:2018",
-   "dated": "IDF/RM180:2018",
-   "undated": "IDF/RM180",
-   "all_parts": "IDF/RM180"
   },
   {
    "flavor": "iec",
@@ -3416,129 +3416,129 @@
   },
   {
    "flavor": "ieee",
-   "input": "ISO/IEC/IEEE P29119-1/D=DIS-202012",
-   "dated": "ISO/IEC/IEEEP29119-1/D=DIS-202012",
-   "undated": "ISO/IEC/IEEEP29119-1/D=DIS-202012",
-   "all_parts": "ISO/IEC/IEEEP29119/D=DIS-202012"
+   "input": "ISO/IEC/IEEE P29119-1/D=DIS-201209",
+   "dated": "ISO/IEC/IEEEP29119-1/D=DIS-201209",
+   "undated": "ISO/IEC/IEEEP29119-1/D=DIS-201209",
+   "all_parts": "ISO/IEC/IEEEP29119/D=DIS-201209"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE P1302/D4, Jul, 2019",
-   "dated": "IEEEP1302/D4,JUL,2019",
-   "undated": "IEEEP1302/D4,JUL,2019",
-   "all_parts": "IEEEP1302/D4,JUL,2019"
+   "input": "IEEE P1302/D3, Jun, 2019",
+   "dated": "IEEEP1302/D3,JUN,2019",
+   "undated": "IEEEP1302/D3,JUN,2019",
+   "all_parts": "IEEEP1302/D3,JUN,2019"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE P1679.2/D17_June, 2017",
-   "dated": "IEEEP1679.2/D17_JUNE,2017",
-   "undated": "IEEEP1679.2/D17_JUNE,2017",
-   "all_parts": "IEEEP1679/D17_JUNE,2017"
+   "input": "IEEE P1679.2/D16, Jun, 2017",
+   "dated": "IEEEP1679.2/D16,JUN,2017",
+   "undated": "IEEEP1679.2/D16,JUN,2017",
+   "all_parts": "IEEEP1679/D16,JUN,2017"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE P2301/D14, Oct, 2018",
-   "dated": "IEEEP2301/D14,OCT,2018",
-   "undated": "IEEEP2301/D14,OCT,2018",
-   "all_parts": "IEEEP2301/D14,OCT,2018"
+   "input": "IEEE P2301/D13, Oct, 2018",
+   "dated": "IEEEP2301/D13,OCT,2018",
+   "undated": "IEEEP2301/D13,OCT,2018",
+   "all_parts": "IEEEP2301/D13,OCT,2018"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE P575/D11, Mar, 2012",
-   "dated": "IEEEP575/D11,MAR,2012",
-   "undated": "IEEEP575/D11,MAR,2012",
-   "all_parts": "IEEEP575/D11,MAR,2012"
+   "input": "IEEE P575/D10, Oct, 2011",
+   "dated": "IEEEP575/D10,OCT,2011",
+   "undated": "IEEEP575/D10,OCT,2011",
+   "all_parts": "IEEEP575/D10,OCT,2011"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE P802.1CS/D3.1, Aug, 2020",
-   "dated": "IEEEP802.1CS/D3.1,AUG,2020",
-   "undated": "IEEEP802.1CS/D3.1,AUG,2020",
-   "all_parts": "IEEEP802/D3.1,AUG,2020"
+   "input": "IEEE P802.1CS/D3.0, Apr 18 2020",
+   "dated": "IEEEP802.1CS/D3.0,APR182020",
+   "undated": "IEEEP802.1CS/D3.0,APR182020",
+   "all_parts": "IEEEP802/D3.0,APR182020"
   },
   {
    "flavor": "ieee",
-   "input": "ANSI C63.9-2008",
-   "dated": "ANSIC63.9-2008",
-   "undated": "ANSIC63.9",
-   "all_parts": "ANSIC63"
+   "input": "ANSI C63.7-2015 - Redline",
+   "dated": "ANSIC63.7-2015-REDLINE",
+   "undated": "ANSIC63.7-REDLINE",
+   "all_parts": "ANSIC63-REDLINE"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Draft 11073-10415/D11, Aug, 2008",
-   "dated": "IEEEDRAFT11073-10415/D11,AUG,2008",
-   "undated": "IEEEDRAFT11073-10415/D11,AUG,2008",
-   "all_parts": "IEEEDRAFT11073/D11,AUG,2008"
+   "input": "IEEE Draft 1076.1/D3.3, Feb 6 2007",
+   "dated": "IEEEDRAFT1076.1/D3.3,FEB62007",
+   "undated": "IEEEDRAFT1076.1/D3.3,FEB62007",
+   "all_parts": "IEEEDRAFT1076/D3.3,FEB62007"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Draft PC37.230/D2.6, Oct, 2019",
-   "dated": "IEEEDRAFTPC37.230/D2.6,OCT,2019",
-   "undated": "IEEEDRAFTPC37.230/D2.6,OCT,2019",
-   "all_parts": "IEEEDRAFTPC37/D2.6,OCT,2019"
+   "input": "IEEE Draft PC37.230/D2.5, Jun, 2019",
+   "dated": "IEEEDRAFTPC37.230/D2.5,JUN,2019",
+   "undated": "IEEEDRAFTPC37.230/D2.5,JUN,2019",
+   "all_parts": "IEEEDRAFTPC37/D2.5,JUN,2019"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE PC57.12.01/D8, Feb, 2020",
-   "dated": "IEEEPC57.12.01/D8,FEB,2020",
-   "undated": "IEEEPC57.12.01/D8,FEB,2020",
-   "all_parts": "IEEEPC57/D8,FEB,2020"
+   "input": "IEEE PC57.12.01/D8, 2014",
+   "dated": "IEEEPC57.12.01/D8,2014",
+   "undated": "IEEEPC57.12.01/D8,2014",
+   "all_parts": "IEEEPC57/D8,2014"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std 1128-1998",
-   "dated": "IEEESTD1128-1998",
-   "undated": "IEEESTD1128",
-   "all_parts": "IEEESTD1128"
+   "input": "IEEE Std 1127-2013 - Redline",
+   "dated": "IEEESTD1127-2013-REDLINE",
+   "undated": "IEEESTD1127-REDLINE",
+   "all_parts": "IEEESTD1127-REDLINE"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std 1484.12.3-2020",
-   "dated": "IEEESTD1484.12.3-2020",
+   "input": "IEEE Std 1484.12.3-2005",
+   "dated": "IEEESTD1484.12.3-2005",
    "undated": "IEEESTD1484.12.3",
    "all_parts": "IEEESTD1484"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std 1808-2011",
-   "dated": "IEEESTD1808-2011",
-   "undated": "IEEESTD1808",
-   "all_parts": "IEEESTD1808"
+   "input": "IEEE Std 1806-2021",
+   "dated": "IEEESTD1806-2021",
+   "undated": "IEEESTD1806",
+   "all_parts": "IEEESTD1806"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std 389-1979",
-   "dated": "IEEESTD389-1979",
-   "undated": "IEEESTD389",
-   "all_parts": "IEEESTD389"
+   "input": "IEEE Std 388-1992",
+   "dated": "IEEESTD388-1992",
+   "undated": "IEEESTD388",
+   "all_parts": "IEEESTD388"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std 802.11ay-2021",
-   "dated": "IEEESTD802.11AY-2021",
-   "undated": "IEEESTD802.11AY",
+   "input": "IEEE Std 802.11ax-2021",
+   "dated": "IEEESTD802.11AX-2021",
+   "undated": "IEEESTD802.11AX",
    "all_parts": "IEEESTD802"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std C37.015-2017",
-   "dated": "IEEESTDC37.015-2017",
-   "undated": "IEEESTDC37.015",
-   "all_parts": "IEEESTDC37"
+   "input": "IEEE Std C37.015-2009 - Redline",
+   "dated": "IEEESTDC37.015-2009-REDLINE",
+   "undated": "IEEESTDC37.015-REDLINE",
+   "all_parts": "IEEESTDC37-REDLINE"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Std C57.125-2015",
-   "dated": "IEEESTDC57.125-2015",
+   "input": "IEEE Std C57.125-1991",
+   "dated": "IEEESTDC57.125-1991",
    "undated": "IEEESTDC57.125",
    "all_parts": "IEEESTDC57"
   },
   {
    "flavor": "ieee",
-   "input": "IEEE Unapproved P1636/D1.7, Jul 2008",
-   "dated": "IEEEUNAPPROVEDP1636/D1.7,JUL2008",
-   "undated": "IEEEUNAPPROVEDP1636/D1.7,JUL2008",
-   "all_parts": "IEEEUNAPPROVEDP1636/D1.7,JUL2008"
+   "input": "IEEE Unapproved P1636/D1.6, Mar 2008",
+   "dated": "IEEEUNAPPROVEDP1636/D1.6,MAR2008",
+   "undated": "IEEEUNAPPROVEDP1636/D1.6,MAR2008",
+   "all_parts": "IEEEUNAPPROVEDP1636/D1.6,MAR2008"
   },
   {
    "flavor": "ietf",

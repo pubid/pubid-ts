@@ -31,6 +31,7 @@ const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
   "cen_cenelec:EN ISO 13408-2:2018": NOT_REBUILT,
   "evs:EVS-EN 301 406-1 V3.2.1:2026": NOT_REBUILT,
   "gb:GB/T 5606 (all parts)": PARSED_ALL_PARTS,
+  "idf:IDF 146 (all parts)": PARSED_ALL_PARTS,
   "gost:GOST 1437-2024 (ASTM D129-18)": NOT_REBUILT,
   "gost:GOST 35307.1-2025 (EN 50332-1:2013)": NOT_REBUILT,
   "oasis:OASIS OSLC-AM-2.1-CS01-Pt1": NOT_REBUILT,
