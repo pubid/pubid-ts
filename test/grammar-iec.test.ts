@@ -864,9 +864,11 @@ test("iec #191: the frag-ladder spellings stay raising (recorded gem divergence)
 // the debt notes) — these pins ARE the record.
 //
 // Official-URN asymmetries mirrored from the gem (probed, not judged):
-// - the type slot writes `tec`/`wp` for the published TechnologyReport
-//   / WhitePaper (TYPE_SLOT_CODES) but NOTHING for the sttr — its
-//   type code is not in the legacy slot list, so the slot stays empty;
+// - the title-bearing classes print their own token in the type slot
+//   (pubid#830, TITLE_BEARING_TYPE_TOKENS): the White Paper spells it
+//   out (`White Paper`), the other three carry their type codes — so
+//   the sttr slot, empty before, is filled; the number slot (the title)
+//   and the type slot keep the printed case;
 // - the gem's own UrnParser cannot read those slots back (`IEC TEC
 //   62674` has no grammar token): parseUrn of the emitted tec/wp URN
 //   raises, and the slot-less sttr URN re-parses as the plain
@@ -895,24 +897,24 @@ const deliverableRows: [string, string, string, string, string][] = [
   ["ISO/IEC Technology Report 62674:2019", "ISO/IEC Technology Report 62674:2019", "urn:iec:std:iso-iec:62674:2019:tec::", "urn:pubid:iec:tr2:62674:pub-ISO:co-IEC:year-2019", "technology-report"],
   // Trend Report (sttr): the official-URN type slot stays EMPTY (the
   // sttr code is not in the gem's legacy slot list).
-  ["IEC Trend Report 63090:2023", "IEC Trend Report 63090:2023", "urn:iec:std:iec:63090:2023:::", "urn:pubid:iec:sttr:63090:year-2023", "societal-technology-trend-report"],
-  ["IEC Trend Report 63090", "IEC Trend Report 63090", "urn:iec:std:iec:63090::::", "urn:pubid:iec:sttr:63090", "societal-technology-trend-report"],
-  ["IEC Trend Report 63090-1", "IEC Trend Report 63090-1", "urn:iec:std:iec:63090-1::::", "urn:pubid:iec:sttr:63090:part-1", "societal-technology-trend-report"],
-  ["IEC Trend Report 63090:2023 ED1", "IEC Trend Report 63090:2023 ED1", "urn:iec:std:iec:63090:2023::ed-1:", "urn:pubid:iec:sttr:63090:year-2023:ed-1", "societal-technology-trend-report"],
-  ["IEC Trend Report 63090 DB", "IEC Trend Report 63090 DB", "urn:iec:std:iec:63090::::", "urn:pubid:iec:sttr:63090:database-true", "societal-technology-trend-report"],
-  ["ISO/IEC Trend Report 63090", "ISO/IEC Trend Report 63090", "urn:iec:std:iso-iec:63090::::", "urn:pubid:iec:sttr:63090:pub-ISO:co-IEC", "societal-technology-trend-report"],
+  ["IEC Trend Report 63090:2023", "IEC Trend Report 63090:2023", "urn:iec:std:iec:63090:2023:sttr::", "urn:pubid:iec:sttr:63090:year-2023", "societal-technology-trend-report"],
+  ["IEC Trend Report 63090", "IEC Trend Report 63090", "urn:iec:std:iec:63090::sttr::", "urn:pubid:iec:sttr:63090", "societal-technology-trend-report"],
+  ["IEC Trend Report 63090-1", "IEC Trend Report 63090-1", "urn:iec:std:iec:63090-1::sttr::", "urn:pubid:iec:sttr:63090:part-1", "societal-technology-trend-report"],
+  ["IEC Trend Report 63090:2023 ED1", "IEC Trend Report 63090:2023 ED1", "urn:iec:std:iec:63090:2023:sttr:ed-1:", "urn:pubid:iec:sttr:63090:year-2023:ed-1", "societal-technology-trend-report"],
+  ["IEC Trend Report 63090 DB", "IEC Trend Report 63090 DB", "urn:iec:std:iec:63090::sttr::", "urn:pubid:iec:sttr:63090:database-true", "societal-technology-trend-report"],
+  ["ISO/IEC Trend Report 63090", "ISO/IEC Trend Report 63090", "urn:iec:std:iso-iec:63090::sttr::", "urn:pubid:iec:sttr:63090:pub-ISO:co-IEC", "societal-technology-trend-report"],
   // White Paper (wp): the letter numbers ride the shared number rule
   // (the AAL / RE site examples).
-  ["IEC White Paper AAL", "IEC White Paper AAL", "urn:iec:std:iec:aal::wp::", "urn:pubid:iec:wp:AAL", "white-paper"],
-  ["IEC White Paper RE", "IEC White Paper RE", "urn:iec:std:iec:re::wp::", "urn:pubid:iec:wp:RE", "white-paper"],
-  ["IEC White Paper AAL:2018", "IEC White Paper AAL:2018", "urn:iec:std:iec:aal:2018:wp::", "urn:pubid:iec:wp:AAL:year-2018", "white-paper"],
-  ["IEC White Paper 62674:2019", "IEC White Paper 62674:2019", "urn:iec:std:iec:62674:2019:wp::", "urn:pubid:iec:wp:62674:year-2019", "white-paper"],
-  ["IEC White Paper AAL-1", "IEC White Paper AAL-1", "urn:iec:std:iec:aal-1::wp::", "urn:pubid:iec:wp:AAL:part-1", "white-paper"],
-  ["IEC White Paper AAL Edition 1", "IEC White Paper AAL ED1", "urn:iec:std:iec:aal::wp:ed-1:", "urn:pubid:iec:wp:AAL:ed-1", "white-paper"],
+  ["IEC White Paper AAL", "IEC White Paper AAL", "urn:iec:std:iec:AAL::White Paper::", "urn:pubid:iec:wp:AAL", "white-paper"],
+  ["IEC White Paper RE", "IEC White Paper RE", "urn:iec:std:iec:RE::White Paper::", "urn:pubid:iec:wp:RE", "white-paper"],
+  ["IEC White Paper AAL:2018", "IEC White Paper AAL:2018", "urn:iec:std:iec:AAL:2018:White Paper::", "urn:pubid:iec:wp:AAL:year-2018", "white-paper"],
+  ["IEC White Paper 62674:2019", "IEC White Paper 62674:2019", "urn:iec:std:iec:62674:2019:White Paper::", "urn:pubid:iec:wp:62674:year-2019", "white-paper"],
+  ["IEC White Paper AAL-1", "IEC White Paper AAL-1", "urn:iec:std:iec:AAL-1::White Paper::", "urn:pubid:iec:wp:AAL:part-1", "white-paper"],
+  ["IEC White Paper AAL Edition 1", "IEC White Paper AAL ED1", "urn:iec:std:iec:AAL::White Paper:ed-1:", "urn:pubid:iec:wp:AAL:ed-1", "white-paper"],
   // The exact rows the #191 reject pin used to carry — the flip itself.
   ["IEC Technology Report 2024", "IEC Technology Report 2024", "urn:iec:std:iec:2024::tec::", "urn:pubid:iec:tr2:2024", "technology-report"],
-  ["IEC Trend Report 2024", "IEC Trend Report 2024", "urn:iec:std:iec:2024::::", "urn:pubid:iec:sttr:2024", "societal-technology-trend-report"],
-  ["IEC White Paper 2024", "IEC White Paper 2024", "urn:iec:std:iec:2024::wp::", "urn:pubid:iec:wp:2024", "white-paper"],
+  ["IEC Trend Report 2024", "IEC Trend Report 2024", "urn:iec:std:iec:2024::sttr::", "urn:pubid:iec:sttr:2024", "societal-technology-trend-report"],
+  ["IEC White Paper 2024", "IEC White Paper 2024", "urn:iec:std:iec:2024::White Paper::", "urn:pubid:iec:wp:2024", "white-paper"],
 ];
 
 for (const [input, render, urn, purn, type] of deliverableRows) {
@@ -945,9 +947,9 @@ test("iec #195: the deliverable types take the shared wrapper path (gem parity)"
     // VAP deliverable suffix over a Technology Report.
     ["IEC Technology Report 62674:2019 CSV", "IEC Technology Report 62674:2019 CSV", "urn:iec:std:iec:62674:2019:tec:csv:", "urn:pubid:iec:tr2:62674:year-2019:vi:vap-CSV", "vap-identifier"],
     // A consolidated amendment over a Trend Report.
-    ["IEC Trend Report 63090:2023+AMD1:2024", "IEC Trend Report 63090:2023+AMD1:2024", "urn:iec:std:iec:63090:2023::::plus:amd:1:2024", "urn:pubid:iec:consol:ids-(iec:sttr:63090:year-2023),(iec:amd:1:year-2024):edges-consolidates-((iec:sttr:63090:year-2023))", "consolidated-identifier"],
+    ["IEC Trend Report 63090:2023+AMD1:2024", "IEC Trend Report 63090:2023+AMD1:2024", "urn:iec:std:iec:63090:2023:sttr:::plus:amd:1:2024", "urn:pubid:iec:consol:ids-(iec:sttr:63090:year-2023),(iec:amd:1:year-2024):edges-consolidates-((iec:sttr:63090:year-2023))", "consolidated-identifier"],
     // An on-base amendment over a White Paper.
-    ["IEC White Paper AAL:2018/AMD1:2019", "IEC White Paper AAL:2018/AMD1:2019", "urn:iec:std:iec:aal:2018:wp::::amd:1:2019", "urn:pubid:iec:wp:AAL:year-2018:amd:1:year-2019", "amendment"],
+    ["IEC White Paper AAL:2018/AMD1:2019", "IEC White Paper AAL:2018/AMD1:2019", "urn:iec:std:iec:AAL:2018:White Paper::::amd:1:2019", "urn:pubid:iec:wp:AAL:year-2018:amd:1:year-2019", "amendment"],
   ];
   for (const [input, render, urn, purn, type] of rows) {
     const id = impl.parse(input) as unknown as IecIdentifier;
@@ -1002,11 +1004,13 @@ test("iec #195: the official-URN slots and their parse asymmetry (gem parity)", 
     assert.equal(rebuilt.toHuman(), human, urn);
     assert.equal(rebuilt.constructor.polymorphicName, type, urn);
   }
-  // The emitted tec/wp official URNs do NOT re-parse (the gem's own
-  // UrnParser raises on them — `IEC TEC`/`IEC WP` are no grammar
-  // tokens), and the slot-LESS sttr URN re-parses as the plain IS.
+  // The emitted tec/wp/sttr official URNs do NOT re-parse (the gem's own
+  // UrnParser raises on them — `IEC TEC`, `IEC WHITE PAPER` and `IEC
+  // STTR` are no grammar tokens; the sttr slot filled with pubid#830),
+  // and the slot-LESS legacy sttr shape re-parses as the plain IS.
   assert.throws(() => impl.parseUrn!("urn:iec:std:iec:62674:2019:tec::"), "tec emission");
-  assert.throws(() => impl.parseUrn!("urn:iec:std:iec:aal::wp::"), "wp emission");
+  assert.throws(() => impl.parseUrn!("urn:iec:std:iec:AAL::White Paper::"), "wp emission");
+  assert.throws(() => impl.parseUrn!("urn:iec:std:iec:63090:2023:sttr::"), "sttr emission");
   const sttr = impl.parseUrn!("urn:iec:std:iec:63090::::") as unknown as IecIdentifier;
   assert.equal(sttr.constructor.polymorphicName, "pubid:iec:international-standard");
   assert.equal(sttr.toHuman(), "IEC 63090");
@@ -1438,11 +1442,22 @@ test("iec title-bearing publications: the title is the number slot (pubid#830)",
     ["IEC Technology Report Cyber security:2019", "pubid:iec:technology-report", "Cyber security"],
     ["IEC Trend Report DC power distribution:2022", "pubid:iec:societal-technology-trend-report", "DC power distribution"],
   ];
+  // The official URN prints the title verbatim (case, spaces, inner
+  // colon) and the type's own token, both in the printed case — the
+  // published relaton-data-iec shape (the gem's TITLE_BEARING_TYPE_TOKENS).
+  const tokens: Record<string, string> = {
+    "pubid:iec:white-paper": "White Paper",
+    "pubid:iec:societal-technology-trend-report": "sttr",
+    "pubid:iec:technology-report": "tec",
+    "pubid:iec:technology-and-market-outlook-paper": "tmop",
+  };
   for (const [input, type, number] of cases) {
     const id = impl.parse(input);
     assert.equal(id.toHuman(), input);
     assert.deepEqual(id.toHash(), { _type: type, number, year: input.slice(-4) });
+    assert.equal(id.toUrn(), `urn:iec:std:iec:${number}:${input.slice(-4)}:${tokens[type]}::`);
   }
+  assert.equal(impl.parse("IEC White Paper IoT:WSN:2014").toUrn(), "urn:iec:std:iec:IoT:WSN:2014:White Paper::");
   // A bare type token is not a designation.
   assert.throws(() => impl.parse("IEC White Paper"));
   assert.throws(() => impl.parse("IEC Trend Report"));

@@ -635,6 +635,25 @@ class IecBuilder {
 /** --- URN: the positional-slot machine (lib/pubid/iec/urn_generator.rb) --- */
 
 const TYPE_SLOT_CODES = new Set(["tr", "ts", "pas", "srd", "guide", "tec", "wp", "tmop"]);
+// The title-bearing publications (pubid#830) — keyed by kind, like
+// ADJUNCT_TOKENS — and the token each one prints in the type slot. They
+// number their documents by TITLE, and their published `urn:iec:std:`
+// values (relaton-data-iec) carry that title verbatim in the number
+// slot: its case and its spaces kept, an inner colon included
+// ("urn:iec:std:iec:IoT:WSN:2014-11:White Paper::"). The White Paper
+// alone spells its token out; the other three carry their type codes.
+// A title-bearing document resolves here before the generic type_code
+// lookup (the gem's TITLE_BEARING_TYPE_TOKENS).
+const TITLE_BEARING_TYPE_TOKENS: Record<string, string> = {
+  "white-paper": "White Paper",
+  "societal-technology-trend-report": "sttr",
+  "technology-report": "tec",
+  "technology-and-market-outlook-paper": "tmop",
+};
+// The slots of the positional URN that keep the printed case for a
+// title-bearing publication: the number slot (the title) and the type
+// slot (the White Paper's spelled-out token).
+const CASED_SLOTS = new Set([4, 6]);
 const DELIVERABLES = new Set(["cmv", "csv", "exv", "prv", "rlv", "ser"]);
 const ADJUNCT_TOKENS: Record<string, string> = {
   amendment: "amd",
@@ -743,11 +762,18 @@ export function iecToUrn(identifier: BaseIdentifier): string {
 
   const number = maybeOf<string>(docWithNumber as BaseIdentifier, "number");
   if (number === undefined) return "urn:iec:std:";
-  const numSegment = [number, maybeOf<string>(docWithNumber as BaseIdentifier, "part"), maybeOf<string>(docWithNumber as BaseIdentifier, "subpart")]
+  // Only a registered class can be title-bearing; a nested document
+  // object without a polymorphic name (the TRF org path) is not one.
+  const docKind = (docWithNumber as BaseIdentifier).constructor.polymorphicName;
+  const titleToken = docKind === undefined ? undefined : TITLE_BEARING_TYPE_TOKENS[idKind(docWithNumber as BaseIdentifier)];
+  // The number slot: the designation with its spaces hyphenated — or a
+  // title-bearing publication's TITLE printed verbatim, its spaces and
+  // inner colons included, as the published rows carry it (pubid#830).
+  const joined = [number, maybeOf<string>(docWithNumber as BaseIdentifier, "part"), maybeOf<string>(docWithNumber as BaseIdentifier, "subpart")]
     .filter((v) => v !== undefined && v !== "")
-    .join("-")
-    .replace(/\s+/g, "-");
-  if (numSegment === "") return "urn:iec:std:";
+    .join("-");
+  if (joined === "") return "urn:iec:std:";
+  const numSegment = titleToken === undefined ? joined.replace(/\s+/g, "-") : joined;
 
   const publishers = [
     maybeOf<string>(docWithNumber as BaseIdentifier, "publisher") ?? "IEC",
@@ -762,7 +788,7 @@ export function iecToUrn(identifier: BaseIdentifier): string {
   const dateSlot = date !== undefined ? (date.render() ?? "") : "";
 
   const ts = (docWithNumber as BaseIdentifier as unknown as { typedStage?: TypedStage }).typedStage;
-  const typeToken = ts !== undefined && TYPE_SLOT_CODES.has(ts.typeCode) ? ts.typeCode : "";
+  const typeToken = titleToken ?? (ts !== undefined && TYPE_SLOT_CODES.has(ts.typeCode) ? ts.typeCode : "");
   // The gem's stage_token (urn_generator.rb): nil when the stage is
   // published OR when the typed stage carries no harmonized code — there
   // is NO stage-code fallback, so a harmonized-less draft row (BPUB,
@@ -795,7 +821,12 @@ export function iecToUrn(identifier: BaseIdentifier): string {
     language === "";
   if (!bareSeries) slots.push(language);
 
-  return [...slots, ...adjuncts].join(":").toLowerCase();
+  const fields = [...slots, ...adjuncts];
+  // Every published URN is lower-case throughout, with one exception: a
+  // title-bearing publication's number and type slots keep the printed
+  // case; every other slot of such a URN lower-cases like any other.
+  if (titleToken === undefined) return fields.join(":").toLowerCase();
+  return fields.map((field, index) => (CASED_SLOTS.has(index) ? field : field.toLowerCase())).join(":");
 }
 
 // Attach the URN generator to every registered IEC class (the base
