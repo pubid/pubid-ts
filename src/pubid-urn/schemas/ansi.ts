@@ -16,6 +16,8 @@ export const ansiSchema = define("ansi", (s) => {
   s.atom("part", "part");
   s.atom("subpart", "subpart");
   s.atom("revision", "rev");
+  s.atom("affirmation_kind", "affirm");
+  s.atom("affirmation_year", "affirmyear");
   s.atom("year", "year");
   s.atom("date.year", "dateyear");
   s.atom("date.month", "datemonth");

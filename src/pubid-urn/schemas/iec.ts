@@ -60,6 +60,7 @@ export const iecSchema = define("iec", (s) => {
   s.type("pubid:iec:technical-report", "tr");
   s.type("pubid:iec:technical-specification", "ts");
   s.type("pubid:iec:technology-report", "tr2");
+  s.type("pubid:iec:technology-and-market-outlook-paper", "tmop");
   s.type("pubid:iec:test-report-form", "trf");
   s.type("pubid:iec:vap-identifier", "vi");
   s.type("pubid:iec:white-paper", "wp");
