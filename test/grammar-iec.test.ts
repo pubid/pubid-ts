@@ -878,8 +878,14 @@ const deliverableRows: [string, string, string, string, string][] = [
   // language, undated, dotted sub-number, copublishers.
   ["IEC Technology Report 62674:2019", "IEC Technology Report 62674:2019", "urn:iec:std:iec:62674:2019:tec::", "urn:pubid:iec:tr2:62674:year-2019", "technology-report"],
   ["IEC Technology Report 62674", "IEC Technology Report 62674", "urn:iec:std:iec:62674::tec::", "urn:pubid:iec:tr2:62674", "technology-report"],
-  ["IEC Technology Report 62674-1:2019", "IEC Technology Report 62674-1:2019", "urn:iec:std:iec:62674-1:2019:tec::", "urn:pubid:iec:tr2:62674:part-1:year-2019", "technology-report"],
-  ["IEC Technology Report 62674-1-2:2019", "IEC Technology Report 62674-1-2:2019", "urn:iec:std:iec:62674-1-2:2019:tec::", "urn:pubid:iec:tr2:62674:part-1:subpart-2:year-2019", "technology-report"],
+  // A dashed number WITH its year takes the title face (pubid#830): the
+  // title branch owns everything up to the ":year", so the part structure
+  // stays unsplit — the official URN is byte-identical, the pubid-scheme
+  // URN carries the whole designation in the number atom. The part-aware
+  // deliverable shape is the year-less spelling (the "62674-1.2" row
+  // below) and the undated forms.
+  ["IEC Technology Report 62674-1:2019", "IEC Technology Report 62674-1:2019", "urn:iec:std:iec:62674-1:2019:tec::", "urn:pubid:iec:tr2:62674-1:year-2019", "technology-report"],
+  ["IEC Technology Report 62674-1-2:2019", "IEC Technology Report 62674-1-2:2019", "urn:iec:std:iec:62674-1-2:2019:tec::", "urn:pubid:iec:tr2:62674-1-2:year-2019", "technology-report"],
   ["IEC Technology Report 62674:2019 ED1", "IEC Technology Report 62674:2019 ED1", "urn:iec:std:iec:62674:2019:tec:ed-1:", "urn:pubid:iec:tr2:62674:year-2019:ed-1", "technology-report"],
   ["IEC Technology Report 62674 Edition 2", "IEC Technology Report 62674 ED2", "urn:iec:std:iec:62674::tec:ed-2:", "urn:pubid:iec:tr2:62674:ed-2", "technology-report"],
   ["IEC Technology Report 62674 Ed. 1", "IEC Technology Report 62674 ED1", "urn:iec:std:iec:62674::tec:ed-1:", "urn:pubid:iec:tr2:62674:ed-1", "technology-report"],
@@ -966,7 +972,9 @@ test("iec #195: the spellings the gem rejects stay rejected (gem parity)", () =>
     "IEC white paper AAL", "IEC WHITE PAPER AAL",
     "IEC STTR 63090", "IEC WP AAL", "IEC TEC 62674",
     "IEC DTEC 62674", "IEC CD Technology Report 62674",
-    "IEC Technology Report Cyber security:2019",
+    // "IEC Technology Report Cyber security:2019" left this list with
+    // pubid#830: it is an attested title-bearing row (the title-bearing
+    // test below pins its parse).
     "IEC Trend Report IoT 2023",
   ];
   for (const input of rejects) {
@@ -1425,6 +1433,10 @@ test("iec title-bearing publications: the title is the number slot (pubid#830)",
     ["IEC Trend Report Smart Standards:2023", "pubid:iec:societal-technology-trend-report", "Smart Standards"],
     ["IEC Technology Report LVDC:2017", "pubid:iec:technology-report", "LVDC"],
     ["IEC Technology and Market Outlook Paper MSWtE:2023", "pubid:iec:technology-and-market-outlook-paper", "MSWtE"],
+    // The attested multi-word rows (relaton-data-iec): the title keeps
+    // its spaces and the pubid-scheme URN escapes them.
+    ["IEC Technology Report Cyber security:2019", "pubid:iec:technology-report", "Cyber security"],
+    ["IEC Trend Report DC power distribution:2022", "pubid:iec:societal-technology-trend-report", "DC power distribution"],
   ];
   for (const [input, type, number] of cases) {
     const id = impl.parse(input);
