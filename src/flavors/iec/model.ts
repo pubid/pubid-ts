@@ -13,7 +13,7 @@ import { Relation, CONSOLIDATES } from "../../model/relation.js";
 
 export type IecTypeCode =
   | "is" | "tr" | "ts" | "pas" | "srd" | "od" | "guide" | "ish"
-  | "frag" | "trf" | "tec" | "wp" | "sttr" | "amd" | "cor"
+  | "frag" | "trf" | "tec" | "wp" | "sttr" | "tmop" | "amd" | "cor"
   | "cs" | "ca";
 
 export interface TypedStage {
@@ -77,6 +77,9 @@ export const TYPED_STAGES: TypedStage[] = [
   TS("tec", "published", "tec", "Technology Report", "60.00"),
   TS("sttr", "published", "sttr", "Trend Report", "60.00"),
   TS("wp", "published", "wp", "White Paper", "60.00"),
+  // The fourth title-bearing deliverable (pubid#830): "IEC Technology
+  // and Market Outlook Paper MSWtE:2023" — IEC's own URN token is `tmop`.
+  TS("tmop", "published", "tmop", "Technology and Market Outlook Paper", "60.00"),
   // The draft ladders below mirror the gem's per-deliverable
   // TYPED_STAGES rows (lib/pubid/iec/identifiers/*.rb, at 2.0.35 —
   // pubid#733): one row per (deliverable, stage), `abbr` the canonical
@@ -250,11 +253,13 @@ const TYPE_NAMES: Record<IecTypeCode, string | undefined> = {
   trf: "test-report-form",
   amd: "amendment",
   cor: "corrigendum",
-  // The three standalone deliverable types (gem TechnologyReport /
-  // SocietalTechnologyTrendReport / WhitePaper, pubid-ts#195).
+  // The standalone deliverable types (gem TechnologyReport /
+  // SocietalTechnologyTrendReport / WhitePaper, pubid-ts#195, and the
+  // Technology and Market Outlook Paper of pubid#830).
   tec: "technology-report",
   wp: "white-paper",
   sttr: "societal-technology-trend-report",
+  tmop: "technology-and-market-outlook-paper",
 };
 
 // The shared single-document attribute table (SingleIdentifier seam).
@@ -1074,7 +1079,7 @@ function iecFragmentClass(): IdentifierStatic {
 // "IEC Trend Report 63090 DB").
 const SINGLE_KINDS: IecTypeCode[] = [
   "is", "tr", "ts", "pas", "srd", "od", "guide", "cs", "ca",
-  "tec", "sttr", "wp",
+  "tec", "sttr", "wp", "tmop",
 ];
 
 // The working-document class (the PNW/PWI work-programme forms and the

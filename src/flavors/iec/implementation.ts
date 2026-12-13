@@ -297,6 +297,12 @@ class IecBuilder {
 
   private commonAttrs(tree: TreeObject, attrs: Record<string, unknown>): void {
     Object.assign(attrs, numberComponents(tree["number_with_part"]));
+    // A title-bearing publication (pubid#830): the title IS the
+    // designation's number slot — the index key, the shape the gem's
+    // "IEC White Paper AI:2018" already takes.
+    if (tree["number_with_part"] === undefined && tree["title"] !== undefined) {
+      attrs["number"] = String(tree["title"]);
+    }
     // Letters-prefixed numbers (IECEE "CAB", "AD") only take digit-first
     // parts — "CAB-G01" rejects (Ruby parity; digit numbers like 61158-X
     // keep letter parts). "DIR" is the exception: the Directives number
@@ -628,7 +634,7 @@ class IecBuilder {
 }
 /** --- URN: the positional-slot machine (lib/pubid/iec/urn_generator.rb) --- */
 
-const TYPE_SLOT_CODES = new Set(["tr", "ts", "pas", "srd", "guide", "tec", "wp"]);
+const TYPE_SLOT_CODES = new Set(["tr", "ts", "pas", "srd", "guide", "tec", "wp", "tmop"]);
 const DELIVERABLES = new Set(["cmv", "csv", "exv", "prv", "rlv", "ser"]);
 const ADJUNCT_TOKENS: Record<string, string> = {
   amendment: "amd",
