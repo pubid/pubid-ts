@@ -162,6 +162,10 @@ export abstract class IdfIdentifier extends BaseIdentifier {
     number: { type: "string" },
     part: { type: "string" },
     subpart: { type: "string" },
+    // The stage iteration rides the wire as its flat scalar (pubid#827);
+    // Ruby holds the same flat scalar on a Components::Iteration
+    // attribute.
+    stage_iteration: { type: "string" },
     date: { type: PubidDate },
     languages: { type: Language, collection: true },
     all_parts: { type: "boolean", default: false },
@@ -171,6 +175,7 @@ export abstract class IdfIdentifier extends BaseIdentifier {
     { wire: "number", to: "number" },
     { wire: "part", to: "part" },
     { wire: "subpart", to: "subpart" },
+    { wire: "stage_iteration", to: "stage_iteration" },
     {
       wire: "date",
       to: "date",
@@ -215,7 +220,7 @@ function languagePortion(id: IdfIdentifier): string {
 
 function numberPortion(id: IdfIdentifier): string {
   const self = id as unknown as Record<string, unknown>;
-  const iter = self["stageIteration"];
+  const iter = self["stage_iteration"];
   return [
     id.number !== undefined ? ` ${id.number}` : "",
     id.part !== undefined ? `-${id.part}` : "",
@@ -238,6 +243,11 @@ class IdfUrnGenerator extends BaseUrnGenerator<IdfIdentifier> {
   generate(): string {
     const id = this.identifier;
     const self = id as unknown as Record<string, unknown>;
+    // A supplement's URN is its base document's URN plus the layer, root
+    // first ("urn:idf:146:2003:amd:1:2023") — built from the supplement's
+    // own ordinal and year it lost the base, and supplements of different
+    // documents shared one URN (pubid#827).
+    if (self["base"] !== undefined) return this.supplementUrn();
     const stage = self["typedStage"] as IdfTypedStageComponent | undefined;
     const typeAbbr = stage === undefined ? "" : stage.abbrFirst;
     const parts = ["urn", "idf"];
@@ -246,17 +256,38 @@ class IdfUrnGenerator extends BaseUrnGenerator<IdfIdentifier> {
     if (id.part !== undefined) parts.push(`-${id.part}`);
     if (id.subpart !== undefined) parts.push(`-${id.subpart}`);
     if (id.date?.year !== undefined) parts.push(id.date.year);
-    // urn_type: the type abbreviation lowercased, "" when absent (the
-    // published IS keeps an empty trailing segment).
-    parts.push(typeAbbr.toLowerCase());
+    const iter = self["stage_iteration"];
+    if (iter !== undefined) parts.push(`iter-${iter}`);
+    // urn_type: the type abbreviation lowercased and SPACE-FREE ("awi rm"
+    // -> "awirm"), "" when absent (the published IS keeps an empty
+    // trailing segment).
+    parts.push(typeAbbr.toLowerCase().replaceAll(" ", ""));
     if (id.languages !== undefined && id.languages.length > 0) {
       parts.push(id.languages.map((l) => l.code).join(","));
     }
-    if (self["base"] !== undefined) {
-      if (stage !== undefined) parts.push(stage.record.type_code);
-      if (id.number !== undefined) parts.push(id.number);
-    }
     return parts.join(":");
+  }
+
+  // The base's URN (its trailing empty fields dropped), then the
+  // supplement's type, ordinal, iteration, year, then the languages.
+  private supplementUrn(): string {
+    const id = this.identifier;
+    const self = id as unknown as Record<string, unknown>;
+    const base = self["base"] as IdfIdentifier;
+    const baseUrn = new IdfUrnGenerator(base).generate().replace(/:+$/, "");
+    const stage = self["typedStage"] as IdfTypedStageComponent | undefined;
+    const iter = self["stage_iteration"];
+    const parts = [
+      baseUrn,
+      stage?.record.type_code,
+      id.number,
+      iter !== undefined ? `iter-${iter}` : undefined,
+      id.date?.year,
+      id.languages !== undefined && id.languages.length > 0
+        ? id.languages.map((l) => l.code).join(",")
+        : undefined,
+    ];
+    return parts.filter((p) => p !== undefined && p !== "").join(":");
   }
 }
 
@@ -383,13 +414,18 @@ function supplementClass(spec: DocSpec, stage: IdfTypedStage): IdentifierStatic 
     }
 
     render(): string {
+      // The grammar accepts the iteration and the languages on a
+      // supplement, so both render (pubid#827).
+      const iter = (this as unknown as Record<string, unknown>)["stage_iteration"];
       return [
         this.base?.toHuman() ?? "",
         "/",
         this.typedStage!.abbreviation(),
         " ",
         this.number ?? "",
+        iter !== undefined ? `.${iter}` : "",
         this.date?.present() ? `:${this.date.render()}` : "",
+        languagePortion(this),
       ].join("");
     }
 
@@ -414,5 +450,50 @@ export const IDF_TYPE_CLASSES: Record<string, IdentifierStatic> = {
   amd: AmendmentClass,
   cor: CorrigendumClass,
 };
+
+// The document a member names: without its part, subpart and date (the
+// attributes an all-parts reference ignores); the languages and the
+// stage iteration stay.
+function idfDocumentOf(member: IdfIdentifier): IdfIdentifier {
+  const r = member as unknown as Record<string, unknown>;
+  const ctor = member.constructor as unknown as new (attrs?: Record<string, unknown>) => IdfIdentifier;
+  return new ctor({
+    publisherBody: r["publisherBody"],
+    number: r["number"],
+    stage_iteration: r["stage_iteration"],
+    typedStage: r["typedStage"],
+    languages: r["languages"],
+    base: r["base"],
+  });
+}
+
+// "IDF ... (all parts)" names every part of one document: the wrapper
+// holds the member identifiers (the mark is a class, not a flag — the
+// gem's AllPartsWrap), renders the document plus the suffix, and URNs
+// as the document.
+export class IdfAllPartsIdentifier extends BaseIdentifier {
+  static polymorphicName = "pubid:idf:all-parts";
+  static get attributes() {
+    return extendAttributes(BaseIdentifier, {
+      identifiers: { type: IdfIdentifier as unknown as IdentifierStatic, collection: true },
+    });
+  }
+  static get mappings() {
+    return [{ wire: "identifiers", to: "identifiers" } as never];
+  }
+
+  declare readonly identifiers: IdfIdentifier[];
+
+  render(): string {
+    const first = this.identifiers[0];
+    return `${first === undefined ? "" : idfDocumentOf(first).render()} (all parts)`;
+  }
+
+  toUrn(): string {
+    const first = this.identifiers[0];
+    return idfDocumentOf(first!).toUrn();
+  }
+}
+registerType(IdfAllPartsIdentifier as unknown as IdentifierStatic);
 
 export const IDF_ATTRIBUTES: AttributeTable = IdfIdentifier.attributes;

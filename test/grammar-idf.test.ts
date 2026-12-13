@@ -46,8 +46,15 @@ test("idf parses open-ended beyond the corpus", () => {
   assert.equal(impl.parse("IDF/RM 233-1:2017").toUrn(), "urn:idf:233:-1:2017:rm");
   assert.equal(
     impl.parse("IDF 140-1:2007/AMD 1:2012").toUrn(),
-    "urn:idf:1:2012:amd:amd:1",
+    "urn:idf:140:-1:2007:amd:1:2012",
   );
+  // Stage iterations, space-free stage tokens, and all-parts wrappers (pubid#827).
+  assert.equal(impl.parse("IDF 146:2003 / AMD1.2:2023").toHuman(), "IDF 146:2003/AMD 1.2:2023");
+  assert.equal(impl.parse("IDF 146:2003 / AMD1.2:2023").toUrn(), "urn:idf:146:2003:amd:1:iter-2:2023");
+  assert.equal(impl.parse("IDF/AWI RM 253:2022").toUrn(), "urn:idf:253:2022:awirm");
+  // The all-parts wrapper drops the member's date (the fixture's row).
+  assert.equal(impl.parse("IDF 146:2003 (all parts)").toHuman(), "IDF 146 (all parts)");
+  assert.equal(impl.parse("IDF 146:2003 (all parts)").toUrn(), "urn:idf:146:");
 });
 
 test("idf rejects non-identifiers", () => {

@@ -15,6 +15,8 @@ export const idfSchema = define("idf", (s) => {
   s.atom("type.name", "typename");
   s.atom("type.type_code", "typetypecode");
   s.atom("part", "part");
+  s.atom("subpart", "subpart");
+  s.atom("languages.*.code", "lang");
   s.atom("year", "year");
   s.atom("stage.abbr", "stageabbr");
   s.atom("stage.name", "stagename");
@@ -28,6 +30,8 @@ export const idfSchema = define("idf", (s) => {
   s.atom("typed_stage.stage_code", "typedstagestagecode");
   s.atom("typed_stage.type_code", "typedstagetypecode");
   s.atom("typed_stage.harmonized_stages", "typedstageharmonizedstages", "list");
+  s.atom("stage_iteration", "iter");
+  s.atom("identifiers", "ids", "ids");
 
   s.type("pubid:idf:all-parts", "all");
   s.type("pubid:idf:amendment", "amd");
