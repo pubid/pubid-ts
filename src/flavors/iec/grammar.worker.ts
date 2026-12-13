@@ -218,6 +218,34 @@ function buildRules(): Record<string, P> {
     stageAlt().as("supp2_type_with_stage").or(str("FRAGC").as("supp2_type_with_stage")).or(str("FRAG").as("supp2_type_with_stage")),
   );
 
+  // --- title-bearing publications (pubid#830): "IEC White Paper AI:2018",
+  // "IEC Trend Report Smart Standards:2023" carry a free-text title where
+  // every other form carries a number. The title runs to the ":year" that
+  // ends the designation, and a colon inside the title ("IoT:WSN:2014")
+  // survives because a colon is only consumed when it is NOT followed by
+  // the year that anchors the end.
+  const yearBody = (): P => str("19").or(str("20")).then(digit.repeat(2, 2), digit.absent());
+  const titleChar = (): P =>
+    match("[A-Za-z0-9]")
+      .or(space)
+      .or(dash)
+      .or(dot)
+      .or(str(","))
+      .or(str("&"))
+      .or(str("'"))
+      .or(str("("))
+      .or(str(")"));
+  rule("title_bearing_type", () =>
+    literal(["Technology and Market Outlook Paper", "Technology Report", "Trend Report", "White Paper"]).as("type_with_stage"),
+  );
+  rule("title_bearing_identifier", () =>
+    ref(rules, "prefix_sole_publisher")
+      .then(space, ref(rules, "title_bearing_type"), space)
+      .then(titleChar().or(colon.then(yearBody().absent())).repeat(1, Infinity).as("title"))
+      .then(colon, yearBody().as("date"))
+      .then(ref(rules, "third_part")),
+  );
+
   // --- the assembled identifier shapes ---
   rule("guide_prefix", () => str("Guide").or(str("GUIDE")));
   rule("identifier_copublishers_no_third", () =>
@@ -318,6 +346,7 @@ function buildRules(): Record<string, P> {
       .or(ref(rules, "sheet_identifier"))
       .or(ref(rules, "supplement_supplement_identifier"))
       .or(ref(rules, "standalone_supplement"))
+      .or(ref(rules, "title_bearing_identifier"))
       .or(ref(rules, "supplement_identifier"))
       .or(ref(rules, "identifier_copublishers")),
   );
