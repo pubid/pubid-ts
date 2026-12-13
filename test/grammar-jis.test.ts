@@ -48,6 +48,30 @@ test("jis rejects non-identifiers", () => {
   assert.throws(() => impl.parse("JIS A"));
   assert.throws(() => impl.parse("JIS a 123:1999"));
 });
+
+test("jis rejects an integer capture the number model cannot hold", () => {
+  const impl = grammarImplementation("jis")!;
+  // The grammar takes any digit run after the colon. The 28-digit year
+  // the Rust nightly fuzz caught (pubid-rs#36) used to read back as the
+  // lossy 2e+27 and render `WES 3003(E):2e+27`, which does not re-parse.
+  assert.throws(
+    () => impl.parse("WES 3003(E):1999999999999999999999995025"),
+    /year is not a safe integer/,
+  );
+  assert.throws(
+    () => impl.parse("JIS A 0001:1999/AMD 1:99999999999999999999"),
+    /year is not a safe integer/,
+  );
+  assert.throws(
+    () => impl.parse("JIS A 0001:1999/AMD 99999999999999999999:2000"),
+    /number is not a safe integer/,
+  );
+  // The boundary: the last exactly representable integer parses.
+  assert.equal(
+    impl.parse(`JIS A 0001:${Number.MAX_SAFE_INTEGER}`).toHash()["year"],
+    Number.MAX_SAFE_INTEGER,
+  );
+});
 // The WES forms relaton-jis#18 raised on (14 ids out of 104, ported by
 // pubid#716): the (E)/(J) language face before the year, the WES TR and
 // WES TS type tokens, and the AMENDMENT spelling that renders AMD.

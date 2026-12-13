@@ -13,4 +13,4 @@ testsuite_ref: a8410e56fbc2c4554f05e1cb57495256f2b5b8b7
 # CEN spine reads the HD sheet ("HD 120 S1:2003") and the dotted
 # harmonization part ("HD 384.7.711"). The ancestry carries grammar #175's
 # letter-coded IEC fragments, which the same corpus round attests.
-grammar_ref: e8be48f80538f592cc54799a26473060b720f39e
+grammar_ref: 1b4b7b3349f33c9d20a7774a3c55134cebefe250
