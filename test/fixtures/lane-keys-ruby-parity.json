@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "29634283125d67659422dcc46b9f0a36598f73bb",
+  "pubid_ref": "79688b7c31367db6bb38316e2cc5c124105135af",
   "rows_per_flavor": 20
  },
  "rows": [
@@ -79,14 +79,14 @@
    "flavor": "amca",
    "input": "AMCA Publication 1011-03 (R2010)",
    "dated": "AMCAPUBLICATION1011-03(R2010)",
-   "undated": "AMCAPUBLICATION1011(R2010)",
+   "undated": "AMCAPUBLICATION1011",
    "all_parts": "AMCAPUBLICATION1011"
   },
   {
    "flavor": "amca",
    "input": "AMCA Publication 203-90 (R2011)",
    "dated": "AMCAPUBLICATION203-90(R2011)",
-   "undated": "AMCAPUBLICATION203(R2011)",
+   "undated": "AMCAPUBLICATION203",
    "all_parts": "AMCAPUBLICATION203"
   },
   {
@@ -135,7 +135,7 @@
    "flavor": "amca",
    "input": "AMCA Standard 803-02 (R2008)",
    "dated": "AMCASTANDARD803-02(R2008)",
-   "undated": "AMCASTANDARD803(R2008)",
+   "undated": "AMCASTANDARD803",
    "all_parts": "AMCASTANDARD803"
   },
   {
@@ -969,14 +969,14 @@
    "input": "Action JCRB/10-1 (2003)",
    "dated": "ACTIONJCRB/10-1(2003)",
    "undated": "ACTIONJCRB/10-1",
-   "all_parts": "ACTIONDUJCRB"
+   "all_parts": "ACTIONJCRB/10-1"
   },
   {
    "flavor": "bipm",
    "input": "CCTF REC 2",
    "dated": "CCTFREC2",
    "undated": "CCTFREC2",
-   "all_parts": "CCTFREC"
+   "all_parts": "CCTFREC2"
   },
   {
    "flavor": "bipm",
@@ -997,63 +997,63 @@
    "input": "CIPM DECN 101-1 (2012)",
    "dated": "CIPMDECN101-1(2012)",
    "undated": "CIPMDECN101-1",
-   "all_parts": "CIPMDECN"
+   "all_parts": "CIPMDECN101-1"
   },
   {
    "flavor": "bipm",
    "input": "CIPM DECN 111-10-2 (2022, F)",
    "dated": "CIPMDECN111-10-2(2022,F)",
    "undated": "CIPMDECN111-10-2",
-   "all_parts": "CIPMDECN"
+   "all_parts": "CIPMDECN111-10-2"
   },
   {
    "flavor": "bipm",
    "input": "JCRB ACT 10-1 (2003, E)",
    "dated": "JCRBACT10-1(2003,E)",
    "undated": "JCRBACT10-1",
-   "all_parts": "JCRBACT"
+   "all_parts": "JCRBACT10-1"
   },
   {
    "flavor": "bipm",
    "input": "Résolution CGPM/1 (1927)",
    "dated": "RÉSOLUTIONCGPM/1(1927)",
    "undated": "RÉSOLUTIONCGPM/1",
-   "all_parts": "RÉSOLUTIONDELACGPM"
+   "all_parts": "RÉSOLUTIONCGPM/1"
   },
   {
    "flavor": "bipm",
    "input": "BIPM CCM-GD-RSI-1 Appendix 2 Part 3.1",
    "dated": "BIPMCCM-GD-RSI-1APPENDIX2PART3.1",
    "undated": "BIPMCCM-GD-RSI-1APPENDIX2PART3.1",
-   "all_parts": "CCM-GD-RSI-"
+   "all_parts": "CCM-GD-RSI-1"
   },
   {
    "flavor": "bipm",
    "input": "CCL-GD-MeP-3",
    "dated": "CCL-GD-MEP-3",
    "undated": "CCL-GD-MEP-3",
-   "all_parts": "CCL-GD-MEP-"
+   "all_parts": "CCL-GD-MEP-3"
   },
   {
    "flavor": "bipm",
    "input": "CCAUV 10th Meeting (2015)",
    "dated": "CCAUV10THMEETING(2015)",
    "undated": "CCAUV10THMEETING",
-   "all_parts": "CCAUVTHMEETING"
+   "all_parts": "CCAUV10THMEETING"
   },
   {
    "flavor": "bipm",
    "input": "CCAUV 1st Meeting",
    "dated": "CCAUV1STMEETING",
    "undated": "CCAUV1STMEETING",
-   "all_parts": "CCAUVTHMEETING"
+   "all_parts": "CCAUV1STMEETING"
   },
   {
    "flavor": "bipm",
    "input": "CGPM 1st Meeting (1889)",
    "dated": "CGPM1STMEETING(1889)",
    "undated": "CGPM1STMEETING",
-   "all_parts": "CGPMTHMEETING"
+   "all_parts": "CGPM1STMEETING"
   },
   {
    "flavor": "bipm",
@@ -1095,14 +1095,14 @@
    "input": "Metrologia 1 2",
    "dated": "METROLOGIA12",
    "undated": "METROLOGIA12",
-   "all_parts": "METROLOGIA2"
+   "all_parts": "METROLOGIA12"
   },
   {
    "flavor": "bipm",
    "input": "Metrologia 9 4 155",
    "dated": "METROLOGIA94155",
    "undated": "METROLOGIA94155",
-   "all_parts": "METROLOGIA4155"
+   "all_parts": "METROLOGIA94155"
   },
   {
    "flavor": "bsi",
@@ -1689,8 +1689,8 @@
    "flavor": "cie",
    "input": "CIE S 011/E:2003 (ISO 15469:2004(E))",
    "dated": "CIES011/E:2003(ISO15469:2004(E))",
-   "undated": "CIES011/E:(ISO15469:2004(E))",
-   "all_parts": "CIES011/E:(ISO15469:2004(E))"
+   "undated": "CIES011/E(ISO15469:2004(E))",
+   "all_parts": "CIES011/E(ISO15469:2004(E))"
   },
   {
    "flavor": "cie",
@@ -1808,8 +1808,8 @@
    "flavor": "csa",
    "input": "CAN/CSA-C22.2-60601-1-6:11 + A1:15 + A2:21 (R2021)",
    "dated": "CAN/CSA-C22.2-60601-1-6:11+A1:15+A2:21(R2021)",
-   "undated": "CAN/CSA-C22.2-60601-1-6+A1+A2(R2021)",
-   "all_parts": "CAN/CSA-C22.2-60601-1-6+A1+A2(R2021)"
+   "undated": "CAN/CSA-C22.2-60601-1-6+A1+A2",
+   "all_parts": "CAN/CSA-C22.2-60601-1-6+A1+A2"
   },
   {
    "flavor": "csa",
@@ -1822,78 +1822,78 @@
    "flavor": "csa",
    "input": "CAN/CSA-C22.2 NO. 60079-15:18 (R2023)",
    "dated": "CAN/CSA-C22.2NO.60079-15:18(R2023)",
-   "undated": "CAN/CSA-C22.2NO.60079-15(R2023)",
-   "all_parts": "CAN/CSA-C22.2NO.60079-15(R2023)"
+   "undated": "CAN/CSA-C22.2NO.60079-15",
+   "all_parts": "CAN/CSA-C22.2NO.60079-15"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-C22.2 NO. 60950-1-07 (R2021)",
    "dated": "CAN/CSA-C22.2NO.60950-1-07(R2021)",
-   "undated": "CAN/CSA-C22.2NO.60950-1-07(R2021)",
-   "all_parts": "CAN/CSA-C22.2NO.60950-1-07(R2021)"
+   "undated": "CAN/CSA-C22.2NO.60950-1-07",
+   "all_parts": "CAN/CSA-C22.2NO.60950-1-07"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-C388-15 (R2020)",
    "dated": "CAN/CSA-C388-15(R2020)",
-   "undated": "CAN/CSA-C388(R2020)",
-   "all_parts": "CAN/CSA-C388(R2020)"
+   "undated": "CAN/CSA-C388",
+   "all_parts": "CAN/CSA-C388"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-E384-1-95 (R1999)",
    "dated": "CAN/CSA-E384-1-95(R1999)",
-   "undated": "CAN/CSA-E384-1(R1999)",
-   "all_parts": "CAN/CSA-E384-1(R1999)"
+   "undated": "CAN/CSA-E384-1",
+   "all_parts": "CAN/CSA-E384-1"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-IEC 300-3-9-97 (R2006)",
    "dated": "CAN/CSA-IEC300-3-9-97(R2006)",
-   "undated": "CAN/CSA-IEC300-3-9-97(R2006)",
-   "all_parts": "CAN/CSA-IEC300(R2006)"
+   "undated": "CAN/CSA-IEC300-3-9-97",
+   "all_parts": "CAN/CSA-IEC300"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-ISO 11140-5:18 (R2023)",
    "dated": "CAN/CSA-ISO11140-5:18(R2023)",
-   "undated": "CAN/CSA-ISO11140-5(R2023)",
-   "all_parts": "CAN/CSA-ISO11140(R2023)"
+   "undated": "CAN/CSA-ISO11140-5",
+   "all_parts": "CAN/CSA-ISO11140"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-ISO 8638:12 (R2017)",
    "dated": "CAN/CSA-ISO8638:12(R2017)",
-   "undated": "CAN/CSA-ISO8638(R2017)",
-   "all_parts": "CAN/CSA-ISO8638(R2017)"
+   "undated": "CAN/CSA-ISO8638",
+   "all_parts": "CAN/CSA-ISO8638"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-ISO/IEC 10164-16A-01 (R2014)",
    "dated": "CAN/CSA-ISO/IEC10164-16A-01(R2014)",
-   "undated": "CAN/CSA-ISO/IEC10164-16A-01(R2014)",
-   "all_parts": "CAN/CSA-ISO/IEC10164(R2014)"
+   "undated": "CAN/CSA-ISO/IEC10164-16A-01",
+   "all_parts": "CAN/CSA-ISO/IEC10164"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-ISO/IEC 10607-1-98 (R2002)",
    "dated": "CAN/CSA-ISO/IEC10607-1-98(R2002)",
-   "undated": "CAN/CSA-ISO/IEC10607-1-98(R2002)",
-   "all_parts": "CAN/CSA-ISO/IEC10607(R2002)"
+   "undated": "CAN/CSA-ISO/IEC10607-1-98",
+   "all_parts": "CAN/CSA-ISO/IEC10607"
   },
   {
    "flavor": "csa",
    "input": "CAN/CSA-ISO/IEC 11582:04 (R2022)",
    "dated": "CAN/CSA-ISO/IEC11582:04(R2022)",
-   "undated": "CAN/CSA-ISO/IEC11582(R2022)",
-   "all_parts": "CAN/CSA-ISO/IEC11582(R2022)"
+   "undated": "CAN/CSA-ISO/IEC11582",
+   "all_parts": "CAN/CSA-ISO/IEC11582"
   },
   {
    "flavor": "csa",
    "input": "CSA C22.2 NO. 174-18 (R2022)",
    "dated": "CSAC22.2NO.174-18(R2022)",
-   "undated": "CSAC22.2NO.174(R2022)",
-   "all_parts": "CSAC22.2NO.174(R2022)"
+   "undated": "CSAC22.2NO.174",
+   "all_parts": "CSAC22.2NO.174"
   },
   {
    "flavor": "csa",
@@ -1906,15 +1906,15 @@
    "flavor": "csa",
    "input": "CSA ISO/IEC 9995-1:10 (R2020)",
    "dated": "CSAISO/IEC9995-1:10(R2020)",
-   "undated": "CSAISO/IEC9995-1(R2020)",
-   "all_parts": "CSAISO/IEC9995(R2020)"
+   "undated": "CSAISO/IEC9995-1",
+   "all_parts": "CSAISO/IEC9995"
   },
   {
    "flavor": "csa",
    "input": "CSA ISO/IEC TR 20000-5:15 (R2019)",
    "dated": "CSAISO/IECTR20000-5:15(R2019)",
-   "undated": "CSAISO/IECTR20000-5(R2019)",
-   "all_parts": "CSAISO/IECTR20000(R2019)"
+   "undated": "CSAISO/IECTR20000-5",
+   "all_parts": "CSAISO/IECTR20000"
   },
   {
    "flavor": "csa",
@@ -1934,8 +1934,8 @@
    "flavor": "csa",
    "input": "CSA Z243.41:80 (R2023)",
    "dated": "CSAZ243.41:80(R2023)",
-   "undated": "CSAZ243.41(R2023)",
-   "all_parts": "CSAZ243.41(R2023)"
+   "undated": "CSAZ243.41",
+   "all_parts": "CSAZ243.41"
   },
   {
    "flavor": "csa",
@@ -2389,105 +2389,105 @@
    "flavor": "eu",
    "input": "EU Decision 1082/2013",
    "dated": "EUDECISION1082/2013",
-   "undated": "EUDECISION1082",
+   "undated": "EUDECISION1082/2013",
    "all_parts": "EUDECISION1082/2013"
   },
   {
    "flavor": "eu",
    "input": "EU Decision 2010/87",
    "dated": "EUDECISION2010/87",
-   "undated": "EUDECISION87",
+   "undated": "EUDECISION2010/87",
    "all_parts": "EUDECISION2010/87"
   },
   {
    "flavor": "eu",
    "input": "EU Decision 2026/732",
    "dated": "EUDECISION2026/732",
-   "undated": "EUDECISION732",
+   "undated": "EUDECISION2026/732",
    "all_parts": "EUDECISION2026/732"
   },
   {
    "flavor": "eu",
    "input": "EU Directive 2010/75",
    "dated": "EUDIRECTIVE2010/75",
-   "undated": "EUDIRECTIVE75",
+   "undated": "EUDIRECTIVE2010/75",
    "all_parts": "EUDIRECTIVE2010/75"
   },
   {
    "flavor": "eu",
    "input": "EU Directive 2014/24",
    "dated": "EUDIRECTIVE2014/24",
-   "undated": "EUDIRECTIVE24",
+   "undated": "EUDIRECTIVE2014/24",
    "all_parts": "EUDIRECTIVE2014/24"
   },
   {
    "flavor": "eu",
    "input": "EU Directive 2014/69",
    "dated": "EUDIRECTIVE2014/69",
-   "undated": "EUDIRECTIVE69",
+   "undated": "EUDIRECTIVE2014/69",
    "all_parts": "EUDIRECTIVE2014/69"
   },
   {
    "flavor": "eu",
    "input": "EU Directive 2016/680",
    "dated": "EUDIRECTIVE2016/680",
-   "undated": "EUDIRECTIVE680",
+   "undated": "EUDIRECTIVE2016/680",
    "all_parts": "EUDIRECTIVE2016/680"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 1227/2011",
    "dated": "EUREGULATION1227/2011",
-   "undated": "EUREGULATION1227",
+   "undated": "EUREGULATION1227/2011",
    "all_parts": "EUREGULATION1227/2011"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 1907/2006",
    "dated": "EUREGULATION1907/2006",
-   "undated": "EUREGULATION1907",
+   "undated": "EUREGULATION1907/2006",
    "all_parts": "EUREGULATION1907/2006"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 2003/2003",
    "dated": "EUREGULATION2003/2003",
-   "undated": "EUREGULATION2003",
+   "undated": "EUREGULATION2003/2003",
    "all_parts": "EUREGULATION2003/2003"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 2015/2014",
    "dated": "EUREGULATION2015/2014",
-   "undated": "EUREGULATION2014",
+   "undated": "EUREGULATION2015/2014",
    "all_parts": "EUREGULATION2015/2014"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 2016/1356",
    "dated": "EUREGULATION2016/1356",
-   "undated": "EUREGULATION1356",
+   "undated": "EUREGULATION2016/1356",
    "all_parts": "EUREGULATION2016/1356"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 2016/679",
    "dated": "EUREGULATION2016/679",
-   "undated": "EUREGULATION679",
+   "undated": "EUREGULATION2016/679",
    "all_parts": "EUREGULATION2016/679"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation 2025/934",
    "dated": "EUREGULATION2025/934",
-   "undated": "EUREGULATION934",
+   "undated": "EUREGULATION2025/934",
    "all_parts": "EUREGULATION2025/934"
   },
   {
    "flavor": "eu",
    "input": "EU Regulation No 2015/2014",
    "dated": "EUREGULATIONNO2015/2014",
-   "undated": "EUREGULATION2015",
+   "undated": "EUREGULATIONNO2015/2014",
    "all_parts": "EUREGULATIONNO2015/2014"
   },
   {
@@ -4825,15 +4825,15 @@
    "flavor": "oiml",
    "input": "Amendment (2004) to OIML D 2 (E)",
    "dated": "AMENDMENT(2004)TOOIMLD2(E)",
-   "undated": "AMENDMENT()TOOIMLD2(E)",
-   "all_parts": "AMENDMENT()TOOIMLD2(E)"
+   "undated": "AMENDMENTTOOIMLD2(E)",
+   "all_parts": "AMENDMENTTOOIMLD2(E)"
   },
   {
    "flavor": "oiml",
    "input": "Amendment (2009) to OIML R 138:2007 (E)",
    "dated": "AMENDMENT(2009)TOOIMLR138:2007(E)",
-   "undated": "AMENDMENT()TOOIMLR138(E)",
-   "all_parts": "AMENDMENT()TOOIMLR138(E)"
+   "undated": "AMENDMENTTOOIMLR138(E)",
+   "all_parts": "AMENDMENTTOOIMLR138(E)"
   },
   {
    "flavor": "oiml",
@@ -4854,14 +4854,14 @@
    "input": "OIML-CS OD-01 Edition 4",
    "dated": "OIML-CSOD-01EDITION4",
    "undated": "OIML-CSOD-01EDITION4",
-   "all_parts": "OIML-CSOD-01EDITION"
+   "all_parts": "OIML-CSOD-01"
   },
   {
    "flavor": "oiml",
    "input": "OIML-CS PD-05 Edition 6 (Amendment 1)",
    "dated": "OIML-CSPD-05EDITION6(AMENDMENT1)",
    "undated": "OIML-CSPD-05EDITION6(AMENDMENT1)",
-   "all_parts": "OIML-CSPD-05EDITION(AMENDMENT1)"
+   "all_parts": "OIML-CSPD-05(AMENDMENT1)"
   },
   {
    "flavor": "oiml",
