@@ -15,10 +15,12 @@
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";
 import { ParseFailed } from "../../grammar/engine.js";
-import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";import {
+import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
+import {
   AmendmentClass,
   CorrigendumClass,
   IDF_TYPE_CLASSES,
+  IdfAllPartsIdentifier,
   IdfIdentifier,
   IdfTypedStageComponent,
   InternationalStandardClass,
@@ -53,7 +55,14 @@ function baseView(d: TreeObject): TreeObject {
 
 function buildIdentifier(tree: Tree): Identifier {
   const d = Array.isArray(tree) ? (Object.assign({}, ...tree) as TreeObject) : (tree as TreeObject);
-  return buildFrom(d) as unknown as Identifier;
+  const allParts = d["all_parts"] !== undefined;
+  const identifier = buildFrom(d) as unknown as IdfIdentifier;
+  // "(all parts)" names every part of the document, so it wraps the built
+  // identifier — the Ruby AllPartsWrap seam (pubid#827).
+  if (allParts) {
+    return new IdfAllPartsIdentifier({ identifiers: [identifier] }) as unknown as Identifier;
+  }
+  return identifier;
 }
 
 function buildFrom(d: TreeObject): IdfIdentifier {
@@ -64,8 +73,14 @@ function buildFrom(d: TreeObject): IdfIdentifier {
     const isCor = typedStage?.type_code === "cor";
     const klass = (isCor ? CorrigendumClass : AmendmentClass) as unknown as IdfCtor;
     // The supplement's wire "year" is its DATE flattened by the shared
-    // scalar flattener; nothing else changes.
-    return new klass({ ...attrs, base, typedStage: typedStage === undefined ? undefined : new IdfTypedStageComponent(typedStage) });
+    // scalar flattener; the stage iteration rides as its own capture.
+    const stageIteration = str(d["stage_iteration"]);
+    return new klass({
+      ...attrs,
+      ...(stageIteration !== undefined ? { stage_iteration: stageIteration } : {}),
+      base,
+      typedStage: typedStage === undefined ? undefined : new IdfTypedStageComponent(typedStage),
+    });
   }
 
   const rawStage = str(d["type_with_stage"]);
@@ -87,7 +102,7 @@ function buildFrom(d: TreeObject): IdfIdentifier {
   const attrs = assignAttributes(d);
   return new klass({
     ...attrs,
-    ...(iteration !== undefined ? { stageIteration: iteration } : {}),
+    ...(iteration !== undefined ? { stage_iteration: iteration } : {}),
     ...(typedStage !== undefined ? { typedStage: new IdfTypedStageComponent(typedStage) } : {}),
   });
 }
@@ -125,10 +140,6 @@ function assignAttributes(d: TreeObject): Record<string, unknown> {
       .map((lang) => lang.trim())
       .filter((lang) => lang !== "")
       .map((lang) => new Language({ code: LANG_CHAR_MAP[lang] ?? lang }));
-  }
-
-  if (d["all_parts"] !== undefined) {
-    attrs["all_parts"] = true;
   }
 
   return attrs;
