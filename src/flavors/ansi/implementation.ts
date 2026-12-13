@@ -85,6 +85,8 @@ function buildAnsi(data: Record<string, unknown>): AnsiIdentifier {
         break;
       case "number_separator":
       case "revision":
+      case "affirmation_kind":
+      case "affirmation_year":
         attrs[key] = String(value);
         break;
       case "date":

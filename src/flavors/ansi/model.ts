@@ -18,6 +18,11 @@ import { BaseUrnGenerator } from "../../model/urn-generator.js";
  * revision letter ("ANSI/TIA-568.2-D") is identity. Both separators are
  * spelling-only facets: they serialize but `==` skips them
  * (equality_ignored).
+ *
+ * The affirmation round (pubid/pubid-grammar#183, relaton#45): a
+ * trailing " (R2010)" reaffirmation or " (S2014)" supersession mark is
+ * identity — "ANSI/NISO Z39.88-2004" and its "(R2010)" reaffirmation are
+ * two editions of the record.
  */
 
 /**
@@ -63,6 +68,8 @@ export class AnsiIdentifier extends BaseIdentifier {
     date_separator: { type: "string", equalityIgnored: true },
     number_separator: { type: "string", equalityIgnored: true },
     revision: { type: "string" },
+    affirmation_kind: { type: "string" },
+    affirmation_year: { type: "string" },
   });
   // The gem declares no key_value block: every attribute serializes
   // under its own name (the date component's degenerate year flattens).
@@ -74,6 +81,8 @@ export class AnsiIdentifier extends BaseIdentifier {
   declare readonly date_separator: string | undefined;
   declare readonly number_separator: string | undefined;
   declare readonly revision: string | undefined;
+  declare readonly affirmation_kind: string | undefined;
+  declare readonly affirmation_year: string | undefined;
   declare readonly publisher: { body: string } | undefined;
   declare readonly copublishers: { body: string }[] | undefined;
   declare readonly languages: { code: string }[] | undefined;
@@ -98,6 +107,11 @@ export class AnsiIdentifier extends BaseIdentifier {
       : `${publisherPortion} ${numberPortion}`;
     if (this.languages !== undefined && this.languages.length > 0) {
       result += `(${this.languages.map((l) => l.code).join(",")})`;
+    }
+    // The reaffirmation/supersession mark renders after the languages:
+    // "ANSI/NISO Z39.88-2004 (R2010)" (pubid/pubid-grammar#183).
+    if (this.affirmation_kind !== undefined && this.affirmation_year !== undefined) {
+      result += ` (${this.affirmation_kind}${this.affirmation_year})`;
     }
     return result;
   }
