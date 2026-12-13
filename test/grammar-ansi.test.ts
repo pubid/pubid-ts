@@ -4,6 +4,8 @@ import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { AnsiStandard } from "../src/flavors/ansi/model.js";
+import { Publisher, PubidDate } from "../src/model/component.js";
 import type { Identifier } from "../src/conformance/implementation.js";
 
 // ansi — the relaton#45 round: 196 corpus rows across the number shapes
@@ -146,4 +148,29 @@ test("ansi rejects non-identifiers", () => {
   assert.throws(() => impl.parse("ANSI/TIA-568.2-DE"));
   // The dash year cannot double as a second date.
   assert.throws(() => impl.parse("ANSI X9.8-1-2007:2009"));
+});
+
+test("ansi renders reaffirmation and supersession marks (pubid-grammar#183)", () => {
+  const reaffirmed = new AnsiStandard({
+    publisher: new Publisher({ body: "ANSI" }),
+    copublishers: [new Publisher({ body: "NISO" })],
+    number: "Z39.88",
+    date: new PubidDate({ year: "2004" }),
+    date_separator: "-",
+    affirmation_kind: "R",
+    affirmation_year: "2010",
+  });
+  assert.equal(reaffirmed.render(), "ANSI/NISO Z39.88-2004 (R2010)");
+
+  const superseded = new AnsiStandard({
+    publisher: new Publisher({ body: "ANSI" }),
+    copublishers: [new Publisher({ body: "NISO" })],
+    number: "Z39.89",
+    date: new PubidDate({ year: "2003" }),
+    date_separator: "-",
+    affirmation_kind: "S",
+    affirmation_year: "2014",
+  });
+  assert.equal(superseded.render(), "ANSI/NISO Z39.89-2003 (S2014)");
+  assert.equal(reaffirmed.equals(superseded), false);
 });
