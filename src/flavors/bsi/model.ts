@@ -640,8 +640,8 @@ export const CommitteeDocumentClass = bsiClassWith(
   { kind: "committee-document", typeCode: "committee_document" },
   {},
   (id: BsiIdentifier) => {
-    const yearStr = id.date?.present() ? id.date.render()!.slice(-2) : "00";
-    return `${yearStr}/${id.number} DC`;
+    if (!id.date?.present()) return `${id.number} DC`;
+    return `${id.date.render()!.slice(-2)}/${id.number} DC`;
   },
 );
 

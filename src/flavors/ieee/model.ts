@@ -1403,6 +1403,28 @@ export const MultiNumberedClass = ieeeClass(
   },
 );
 
+function hasPlainIeeeDraft(isoStage: string | undefined, ieeeDraft: string | undefined): boolean {
+  return isoStage !== undefined && ieeeDraft !== undefined && ieeeDraft !== "" && !ieeeDraft.startsWith("D=");
+}
+
+interface EditionFaceSource {
+  readonly edition?: string | undefined;
+  readonly edition_month?: string | undefined;
+  readonly month?: string | undefined;
+  readonly ieee_draft?: string | undefined;
+}
+
+function hasEditionFace(id: EditionFaceSource): boolean {
+  return /^\d+(?:\.0)?$/.test(id.edition ?? "") && id.month === undefined &&
+    (id.ieee_draft === undefined || id.ieee_draft === "");
+}
+
+function editionSuffix(id: EditionFaceSource, dateYear: string | undefined): string {
+  const suffix = `/E-${(id.edition ?? "").replace(/\.0$/, "")}`;
+  if (dateYear === undefined) return suffix;
+  return id.edition_month !== undefined ? `${suffix}-${dateYear}-${id.edition_month}` : `${suffix}-${dateYear}`;
+}
+
 export const JointDevelopmentClass = ieeeClass(
   { kind: "joint-development" },
   {
@@ -1466,6 +1488,7 @@ export const JointDevelopmentClass = ieeeClass(
         // ISO face ("ISO/IEEE DIS P15500.1"), whatever separator the
         // parse captured ("IEC/IEEE FDIS P60214-2-2018(E)" aliases in).
         if (codeStr.startsWith("P")) codeStr = codeStr.replaceAll("-", ".");
+        if (hasPlainIeeeDraft(isoStage, ieeeDraft)) codeStr += `/${ieeeDraft}`;
         if (codeStr !== "") parts.push(codeStr);
         // The ISO-face date, in the spelling that parses back to the
         // same year and month: the colon year (":2018"); a numeric
@@ -1473,9 +1496,11 @@ export const JointDevelopmentClass = ieeeClass(
         // ", February 2015".
         let result = parts.join(" ");
         const dateYear = id.year ?? draftYear;
-        if (dateYear !== undefined) {
+        if (hasEditionFace(id)) {
+          result += editionSuffix(id, dateYear);
+        } else if (dateYear !== undefined) {
           if (id.month === undefined) {
-            result += `:${dateYear}`;
+            result += hasPlainIeeeDraft(isoStage, ieeeDraft) ? `, ${dateYear}` : `:${dateYear}`;
           } else if (/^\d+$/.test(id.month)) {
             result += `-${dateYear}-${id.month.padStart(2, "0")}`;
           } else {
@@ -1527,7 +1552,9 @@ export const JointDevelopmentClass = ieeeClass(
       }
       if (codeStr !== "") parts.push(codeStr);
       let result = parts.join(" ");
-      if (id.year !== undefined && !designatorCarriesYear &&
+      if (hasEditionFace(id)) {
+        result += editionSuffix(id, id.year);
+      } else if (id.year !== undefined && !designatorCarriesYear &&
           !(ieeeDraft ?? "").endsWith(`-${id.year}`)) {
         // The month face follows the standing month rule (the reference's
         // to_ieee_format): a numeric month is the glued short form

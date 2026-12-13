@@ -8,7 +8,7 @@ import { PubidDate } from "../../model/component.js";
 import { Relation, CONSOLIDATES } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { grammarImplementation } from "../index.js";
-import { mrFromHash } from "../cen_cenelec/model.js";
+import { implicitIecReference, mrFromHash } from "../cen_cenelec/model.js";
 
 /**
  * The PFS-compiled cen flavor (pubid/pubid#706; the cen_pfs full
@@ -705,7 +705,7 @@ function implicitAdoption(flat: Record<string, unknown>): CenPfsIdentifier | und
   const impl = grammarImplementation("iec");
   if (impl === undefined) return undefined;
   return new CenPfsAdoptedEuropeanNorm({
-    adopted: impl.parse(`IEC ${number}`) as unknown as BaseIdentifier,
+    adopted: impl.parse(implicitIecReference(number, strOf(unwrap(flat["year"])))) as unknown as BaseIdentifier,
   });
 }
 

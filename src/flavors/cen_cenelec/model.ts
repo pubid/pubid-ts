@@ -263,6 +263,14 @@ const ISO_TYPE_SEGMENT: Record<string, string> = {
   guide: "guide",
 };
 
+/** The IEC reference that an implicit adoption (an EN with a bare number
+ * in the IEC range) adopts: `IEC <number>:<year>`, so the year stays on
+ * the adopted IEC record, as in the explicit `EN IEC 62115:2020`. */
+export function implicitIecReference(number: string, year: string | undefined): string {
+  const trimmed = year?.trim() ?? "";
+  return trimmed === "" ? `IEC ${number}` : `IEC ${number}:${trimmed}`;
+}
+
 /** MR string of a nested iso/iec document read from its wire hash.
  * Exported for the cen_pfs port: the compiled flavor's fused-URN segment
  * is the adopted document's MR string, the same computation the coded

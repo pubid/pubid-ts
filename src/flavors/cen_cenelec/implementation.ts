@@ -28,6 +28,7 @@ import {
   DEFAULT_TYPED_STAGE,
   EuropeanPrestandardClass,
   FragmentClass,
+  implicitIecReference,
   PUBLISHER_TYPES,
   locateStage,
   locateTypeClass,
@@ -296,7 +297,7 @@ class CenBuilder {
     if (impl === undefined) return undefined;
     return new AdoptedEuropeanNormClass({
       publisher: "EN",
-      adopted: impl.parse(`IEC ${numStr}`),
+      adopted: impl.parse(implicitIecReference(numStr, str(d["year"]))),
     } as unknown as Record<string, unknown>) as unknown as CenIdentifier;
   }
 

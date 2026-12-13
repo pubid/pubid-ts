@@ -31,23 +31,6 @@ test("every ieee corpus case passes through the grammar", () => {
   // D= convergence joins the corpus and the port composes the tail
   // word-stage onto the D= designator.
   assert.ok(report.cases > 8500);
-  // The wave ledger: the reference residual plus the render surface
-  // this port has not reproduced yet (the glued stage-month draft
-  // tails, the parenthetical-content narratives, the same-human
-  // dual-identity pair) - re-derived against tests/ieee/_status.yaml
-  // (known mismatches 33) at TESTSUITE_REF 79eb209. 128 wave-satisfied
-  // marks unmarked this round; the triage round unmarked 64 more (the
-  // draft-stage ordinal ladder strips the embedded date before the
-  // registry lookup, mirroring the reference's date-embedded rule).
-  // Track 01 wave 2e: the ledger is empty — the Draft-word rows take the
-  // stage-ladder rules and the Cor adoptions walk their recorded
-  // multi-round aliases. Six render-unreparseable rows are quarantined.
-  // The ansi dash-form wave pended the 35 adopted_standard rows whose
-  // nested ANSI id carries a trailing dash year, waiting on the testsuite
-  // ieee round's re-freeze. The re-freeze landed (#121, corpus 9dcf0eb):
-  // the rows re-encode the tail as year + date_separator and pass through
-  // the port, so the 35 marks are unmarked (the pending-satisfied alarm
-  // verified all of them before the unmark).
   assert.equal(report.pending, 0);
   // A pending case that passes must be unmarked.
   assert.equal(report.pendingSatisfied.length, 0, report.pendingSatisfied.join("; "));

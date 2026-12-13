@@ -183,7 +183,8 @@ class OimlCertificationSystem extends OimlSingle {
   render(): string {
     let result =
       `${this.publisher}-CS ${this.family}` +
-      `${this.space_separator ? " " : "-"}${this.number} Edition ${this.edition}`;
+      `${this.space_separator ? " " : "-"}${this.number}`;
+    if (this.edition) result += ` Edition ${this.edition}`;
     if (this.amendment) result += ` (Amendment ${this.amendment})`;
     return result;
   }
@@ -296,7 +297,8 @@ abstract class OimlSupplement extends OimlBase {
           : "short";
     const baseStr = stripLanguage(this.base.render(baseFormat));
 
-    let result = `${this.supplementType()} (${this.supp_year}) to ${baseStr}`;
+    const yearText = this.supp_year ? ` (${this.supp_year})` : "";
+    let result = `${this.supplementType()}${yearText} to ${baseStr}`;
     if (this.language) result += ` (${this.language})`;
     return result;
   }

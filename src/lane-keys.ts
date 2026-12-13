@@ -79,6 +79,7 @@ const EDITION_KEYS_BY_FLAVOR: Readonly<Record<string, readonly string[]>> = {
 const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
   ansi: ["date_separator"],
   csa: ["year_format", "year_prefix", "original_year_4digit", "french"],
+  ieee: ["edition_month"],
 };
 
 const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
