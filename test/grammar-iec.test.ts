@@ -1409,3 +1409,29 @@ test("iec #788: the peel round-trips the resolved base through hash and URN", ()
   const back = resolved.fromHash(resolved.toHash());
   assert.ok(back.equals!(resolved));
 });
+
+// Title-bearing publications (pubid#830): "IEC White Paper AI:2018",
+// "IEC Trend Report Smart Standards:2023" carry a free-text title where
+// every other form carries a number. The title IS the designation's
+// number slot (the index key). The hand mirror reads the face ahead of
+// the vendored artifact: the grammar repo's codegen differential locks
+// the two engines against pubid-ts main, so the mirror lands first and
+// the artifact follows with the pins round.
+test("iec title-bearing publications: the title is the number slot (pubid#830)", () => {
+  const impl = iecWorkerGrammarImplementation();
+  const cases: [string, string, string][] = [
+    ["IEC White Paper AI:2018", "pubid:iec:white-paper", "AI"],
+    ["IEC White Paper IoT:WSN:2014", "pubid:iec:white-paper", "IoT:WSN"],
+    ["IEC Trend Report Smart Standards:2023", "pubid:iec:societal-technology-trend-report", "Smart Standards"],
+    ["IEC Technology Report LVDC:2017", "pubid:iec:technology-report", "LVDC"],
+    ["IEC Technology and Market Outlook Paper MSWtE:2023", "pubid:iec:technology-and-market-outlook-paper", "MSWtE"],
+  ];
+  for (const [input, type, number] of cases) {
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), input);
+    assert.deepEqual(id.toHash(), { _type: type, number, year: input.slice(-4) });
+  }
+  // A bare type token is not a designation.
+  assert.throws(() => impl.parse("IEC White Paper"));
+  assert.throws(() => impl.parse("IEC Trend Report"));
+});

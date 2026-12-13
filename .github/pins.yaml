@@ -1,16 +1,13 @@
-# pubid-testsuite main (a8410e5, pubid-testsuite#152): the ieee joint
-# plain-draft round. The ISO face of a JointDevelopment prints a plain
-# ieee_draft when an iso_stage is present (pubid#838, pubid#844). The 17
-# draft-less joint_development cases become 18 dated-draft cases; later
-# ieee ids move up by 1. The ancestry carries #151: the implicit IEC
-# adoption keeps its year ("BS EN 60477:1999" normalizes to
-# "BS EN IEC 60477:1999"). The bundled corpus regenerates against this ref.
-testsuite_ref: a8410e56fbc2c4554f05e1cb57495256f2b5b8b7
-# pubid-grammar main (e8be48f, grammar #176): the EVS grammar syncs to the
-# supplement-run model (pubid#826) — the EVS-level supplements are one
-# ordered run ("na", "plus:amd", "cor", …) whose national annex interleaves
-# among amendments, and "/" is a plain separator on every branch — and the
-# CEN spine reads the HD sheet ("HD 120 S1:2003") and the dotted
-# harmonization part ("HD 384.7.711"). The ancestry carries grammar #175's
-# letter-coded IEC fragments, which the same corpus round attests.
-grammar_ref: 1b4b7b3349f33c9d20a7774a3c55134cebefe250
+# pubid-testsuite main (dce9eb5, pubid-testsuite#153): the idf round
+# (pubid#827) — the stage iteration ("IDF 146:2003 / AMD1.2:2023"), the
+# supplement URN (base document + :amd:1:iter-2:2023), the all-parts
+# wrapper, and 9 negative rows. The bundled corpus regenerates against
+# this ref.
+testsuite_ref: dce9eb5366e193bed944eededfb3277a8a704405
+# pubid-grammar main (715a9c5, grammar #184): the IEC title-bearing
+# publications face (pubid#830) — "IEC:White Paper:AI:2018" et al. parse
+# with the title as the number slot (title, date, third_part captures;
+# internal colons survive the year lookahead) and "Technology and Market
+# Outlook Paper" joins the typed stages (tmop, 60.00). The ancestry
+# carries #176's EVS supplement-run model and the CEN HD sheet spine.
+grammar_ref: 715a9c581f50d3244dab74ba050dbcf839185ff0
