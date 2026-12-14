@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadCorpus } from "../src/corpus/loader.js";
+import { loadCorpus, type FlavorPayloads } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
 import { iecWorkerGrammarImplementation } from "../src/flavors/iec/worker.js";
 import { laneKeysOf } from "../src/lane-keys.js";
+import type { FlavorImplementation } from "../src/conformance/implementation.js";
 import { BaseIdentifier } from "../src/model/identifier.js";
 import type { IecIdentifier } from "../src/flavors/iec/model.js";
 import { parse as parsePubidUrn } from "../src/pubid-urn/index.js";
@@ -16,9 +17,14 @@ import { parse as parsePubidUrn } from "../src/pubid-urn/index.js";
 const TESTSUITE_DIR =
   process.env["TESTSUITE_DIR"] ?? "../pubid-testsuite/tests";
 
+let iecPayloads: FlavorPayloads | undefined;
+function iecCorpus(): FlavorPayloads {
+  iecPayloads ??= loadCorpus(TESTSUITE_DIR).flavors.get("iec")!;
+  return iecPayloads;
+}
+
 test("every iec corpus case passes through the grammar", () => {
-  const corpus = loadCorpus(TESTSUITE_DIR);
-  const payloads = corpus.flavors.get("iec")!;
+  const payloads = iecCorpus();
   const impl = grammarImplementation("iec")!;
   assert.ok(impl, "iec is grammar-backed");
   const report = runFlavor("iec", payloads, impl, new PendingRegistry());
@@ -62,6 +68,48 @@ test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edit
     }
     assert.throws(() => impl.parse("IEC 60079-11/COR1/FRAGC1 ED7"), engine);
   }
+});
+
+const letterCodedFragments: [string, string, string][] = [
+  ["IEC 60079-11/COR1/FRAGF ED7", "IEC 60079-11/COR1/FRAGCF ED7", "IEC60079-11/COR1/FRAGCFED7"],
+  ["IEC 62459/COR1/FRAGF ED1", "IEC 62459/COR1/FRAGCF ED1", "IEC62459/COR1/FRAGCFED1"],
+  ["IEC 60079-11/COR1/FRAGCF ED7", "IEC 60079-11/COR1/FRAGCCF ED7", "IEC60079-11/COR1/FRAGCCFED7"],
+  ["IEC 60079-11/FRAGF ED7", "IEC 60079-11/FRAGF ED7", "IEC60079-11/FRAGFED7"],
+  ["IEC 60598-1/FRAGI10 ED5", "IEC 60598-1/FRAGI10 ED5", "IEC60598-1/FRAGI10ED5"],
+  ["IEC 60079-1/FRAGF/ISH1 ED7", "IEC 60079-1/FRAGF/ISH1 ED7", "IEC60079-1/FRAGF/ISH1ED7"],
+];
+
+for (const [input, human, dated] of letterCodedFragments) {
+  test(`iec node and worker entries parse the letter-coded fragment alike: ${input}`, () => {
+    const node = grammarImplementation("iec")!.parse(input);
+    const worker = iecWorkerGrammarImplementation().parse(input);
+    assert.equal(node.toHuman(), human);
+    assert.equal(laneKeysOf(node).dated, dated);
+    assert.deepEqual(worker.toHash(), node.toHash());
+    assert.equal(worker.toHuman(), human);
+    assert.deepEqual(laneKeysOf(worker), laneKeysOf(node));
+  });
+}
+
+function parseOutcome(implementation: FlavorImplementation, input: string): string {
+  try {
+    return JSON.stringify(implementation.parse(input).toHash());
+  } catch (error) {
+    return `rejected ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+test("the iec worker entry agrees with the node entry on every corpus row", () => {
+  const payloads = iecCorpus();
+  const node = grammarImplementation("iec")!;
+  const worker = iecWorkerGrammarImplementation();
+  const drifts: string[] = [];
+  for (const testCase of [...payloads.cases, ...payloads.negatives, ...payloads.debt]) {
+    const input = testCase.input ?? testCase.representations?.human;
+    if (input === undefined) continue;
+    if (parseOutcome(worker, input) !== parseOutcome(node, input)) drifts.push(input);
+  }
+  assert.equal(drifts.length, 0, `iec worker/node drifts: ${drifts.slice(0, 12).join("; ")}`);
 });
 
 // The dotted sub-number of an IEC draft supplement (pubid#725; the TS
