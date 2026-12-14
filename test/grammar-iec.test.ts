@@ -51,10 +51,9 @@ test("iec rejects non-identifiers and guarded forms", () => {
   const impl = grammarImplementation("iec")!;
   assert.throws(() => impl.parse("IEC"));
   assert.throws(() => impl.parse("IECEE CAB-G01:2025-02"));
-  assert.throws(() => impl.parse("IEC 60050-802/COR1/FRAGC1 ED1"));
 });
 
-test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edition, as the gem does", async () => {
+test("iec renders a corrigendum fragment as FRAGC, with or without its edition (the widened grammar)", async () => {
   const engines = {
     node: grammarImplementation("iec")!,
     worker: await iecWorkerGrammarImplementation(WASM),
@@ -66,7 +65,12 @@ test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edit
     for (const input of ["IEC 60050-191/COR1/FRAG1", "IEC 60050-191/COR1/FRAGC1"]) {
       assert.equal(impl.parse(input).toHuman(), "IEC 60050-191/COR1/FRAGC1", `${engine}: ${input}`);
     }
-    assert.throws(() => impl.parse("IEC 60079-11/COR1/FRAGC1 ED7"), engine);
+    // The widening (grammar feat/index-gap-wave) admits the FRAGC face
+    // with its edition — "IEC 60050-802/COR1/FRAGC1 ED1" is a grammar
+    // accept row now — and it prints back as itself.
+    for (const input of ["IEC 60079-11/COR1/FRAGC1 ED7", "IEC 60050-802/COR1/FRAGC1 ED1"]) {
+      assert.equal(impl.parse(input).toHuman(), input, `${engine}: ${input}`);
+    }
   }
 });
 
