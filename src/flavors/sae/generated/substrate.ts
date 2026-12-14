@@ -1,7 +1,7 @@
 //! GENERATED FILE — do not edit. Emitted by pubid-grammar
 //! `scripts/codegen` (pubid/pubid-grammar#158) from
 //! artifacts/sae.json (checksum
-//! sha256:c95d86491dfe2414e3f1883359984b4aeaec44656b98ed7fe7fbbe31b2e3dd8a, source_hash 204b7183faedf1026e76016e92d3e9904d81930ed04d7a9d54849ac78f1ad6e7,
+//! sha256:2dc62f8200b495dc44c8d5a470f36ccd5c790881eae29ce6c9d4949ad3cf8517, source_hash 84db64d008cb2a3ada6fa9eb7736a7c5101c8adc4ce26767c063cffa8d7e0418,
 //! compiler_version 1.5.1.0).
 //!
 //! The parse lane runs the baked artifact through the
@@ -16,8 +16,8 @@ export const GRAMMAR = "PubidSae";
 export const ENTRY = "identifier";
 export const SHAPE = "parsanol-tree/v2";
 export const EDITION = 2;
-export const ARTIFACT_CHECKSUM = "sha256:c95d86491dfe2414e3f1883359984b4aeaec44656b98ed7fe7fbbe31b2e3dd8a";
-export const SOURCE_HASH = "204b7183faedf1026e76016e92d3e9904d81930ed04d7a9d54849ac78f1ad6e7";
+export const ARTIFACT_CHECKSUM = "sha256:2dc62f8200b495dc44c8d5a470f36ccd5c790881eae29ce6c9d4949ad3cf8517";
+export const SOURCE_HASH = "84db64d008cb2a3ada6fa9eb7736a7c5101c8adc4ce26767c063cffa8d7e0418";
 export const COMPILER_VERSION = "1.5.1.0";
 
 /** The artifact's entries; ENTRY is the substrate's parse lane. */
@@ -33,13 +33,13 @@ export interface BindingRow {
 }
 
 /** M2 — the declared binding table, in artifact declaration order. */
-export const BINDINGS: readonly BindingRow[] = [{"capture":"publisher","path":"publisher","type":"string","card":null,"preprocess":null},{"capture":"type","path":"type","type":"string","card":null,"preprocess":null},{"capture":"number","path":"number","type":"string","card":null,"preprocess":null},{"capture":"dash","path":"dash","type":"string","card":null,"preprocess":null},{"capture":"tail","path":"tail","type":"string","card":null,"preprocess":null},{"capture":"part","path":"part","type":"string","card":null,"preprocess":null},{"capture":"part_tail","path":"part_tail","type":"string","card":null,"preprocess":null},{"capture":"amendment","path":"amendment","type":"string","card":null,"preprocess":null},{"capture":"year","path":"year","type":"string","card":null,"preprocess":null},{"capture":"month","path":"month","type":"string","card":null,"preprocess":null}];
+export const BINDINGS: readonly BindingRow[] = [{"capture":"publisher","path":"publisher","type":"string","card":null,"preprocess":null},{"capture":"type","path":"type","type":"string","card":null,"preprocess":null},{"capture":"number","path":"number","type":"string","card":null,"preprocess":null},{"capture":"project_code","path":"project_code","type":"string","card":null,"preprocess":null},{"capture":"dash","path":"dash","type":"string","card":null,"preprocess":null},{"capture":"tail","path":"tail","type":"string","card":null,"preprocess":null},{"capture":"part","path":"part","type":"string","card":null,"preprocess":null},{"capture":"part_tail","path":"part_tail","type":"string","card":null,"preprocess":null},{"capture":"supplement","path":"supplement","type":"string","card":null,"preprocess":null},{"capture":"supplement_revision","path":"supplement_revision","type":"string","card":null,"preprocess":null},{"capture":"material_number","path":"material_number","type":"string","card":null,"preprocess":null},{"capture":"material_part","path":"material_part","type":"string","card":null,"preprocess":null},{"capture":"material_part_revision","path":"material_part_revision","type":"string","card":null,"preprocess":null},{"capture":"appendix","path":"appendix","type":"string","card":null,"preprocess":null},{"capture":"appendix_revision","path":"appendix_revision","type":"string","card":null,"preprocess":null},{"capture":"section","path":"section","type":"string","card":null,"preprocess":null},{"capture":"mark","path":"mark","type":"string","card":null,"preprocess":null},{"capture":"amendment","path":"amendment","type":"string","card":null,"preprocess":null},{"capture":"year","path":"year","type":"string","card":null,"preprocess":null},{"capture":"month","path":"month","type":"string","card":null,"preprocess":null}];
 
 /** M2 — the wire keys (the declared paths), declaration order. */
-export const WIRE_KEYS = ["publisher","type","number","dash","tail","part","part_tail","amendment","year","month"] as const;
+export const WIRE_KEYS = ["publisher","type","number","project_code","dash","tail","part","part_tail","supplement","supplement_revision","material_number","material_part","material_part_revision","appendix","appendix_revision","section","mark","amendment","year","month"] as const;
 
 /** M3 — the render-face order. No render spec is declared; this is the capture declaration order and the joins stay hand-side. */
-export const RENDER_FACES = ["publisher","type","number","dash","tail","part","part_tail","amendment","year","month"] as const;
+export const RENDER_FACES = ["publisher","type","number","project_code","dash","tail","part","part_tail","supplement","supplement_revision","material_number","material_part","material_part_revision","appendix","appendix_revision","section","mark","amendment","year","month"] as const;
 /** The declared render spec variants, executable via renderBound(). */
 export const RENDER_FACES_DECLARED = [] as const;
 /** M4 — the declared derive (URN) template, or null when the
@@ -48,7 +48,9 @@ export const URN_TEMPLATE: string | null = null;
 /** The declared derive spec names, executable via deriveBound(). */
 export const DERIVE_DECLARED = [] as const;
 
-
+/** The artifact's ordered-choice advisories (lint), verbatim —
+ * ordering is semantic in an ordered-choice grammar. */
+export const ORDER_WARNINGS = ["rule identifier: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)"] as const;
 
 /** The engine surface the substrate drives (structurally the
  * parsanol runtime; declared here so the substrate carries no

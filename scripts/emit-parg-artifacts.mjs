@@ -19,7 +19,7 @@ const WORKER_ARTIFACT_GRAMMARS = [
   "nist", "ieee",
   // The substrate flavors' artifact worker entries (relaton-api-js#188).
   "api", "ashrae", "asme", "astm", "calconnect", "ccsds", "cie", "easc", "ecma",
-  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "itu", "jcgm",
+  "etsi", "gb", "iala", "iana", "idf", "iec", "ietf", "iho", "itu", "jcgm",
   "oasis", "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
   // The hand-grammar replacements: every flavor parses through the baked
   // artifact on both lanes, so the pure-TS transcriptions go.
