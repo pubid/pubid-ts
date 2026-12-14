@@ -190,6 +190,16 @@ export class BsiIdentifier extends BaseIdentifier {
     iteration: { type: "string" },
     part: { type: "string" },
     subpart: { type: "string" },
+    // The word forms of a division inside a standard (grammar
+    // feat/index-gap-wave, relaton/relaton#45): ":Group 09"
+    // ("BS 4727-1:Group 09:1991") and ":Part 1" ("BS 5415:Part 1:1976")
+    // spell a division in words — the id keeps its leading zeros and
+    // binds under its own name so the renderer can tell ":Part 1"
+    // from the "-1" part suffix.
+    group_id: { type: "string" },
+    part_id: { type: "string" },
+    section_id: { type: "string" },
+    space_separated_section: { type: "boolean", default: false },
     second_number: { type: BsiCode },
     date: { type: PubidDate },
     edition: { type: "string" },
@@ -220,6 +230,10 @@ export class BsiIdentifier extends BaseIdentifier {
     { wire: "iteration", to: "iteration" },
     { wire: "part", to: "part" },
     { wire: "subpart", to: "subpart" },
+    { wire: "group_id", to: "group_id" },
+    { wire: "part_id", to: "part_id" },
+    { wire: "section_id", to: "section_id" },
+    { wire: "space_separated_section", to: "space_separated_section" },
     { wire: "second_number", to: "second_number" },
     { wire: "date", to: "date" },
     { wire: "edition", to: "edition" },
@@ -262,6 +276,10 @@ export class BsiIdentifier extends BaseIdentifier {
   declare readonly iteration: string | undefined;
   declare readonly part: string | undefined;
   declare readonly subpart: string | undefined;
+  declare readonly group_id: string | undefined;
+  declare readonly part_id: string | undefined;
+  declare readonly section_id: string | undefined;
+  declare readonly space_separated_section: boolean | undefined;
   declare readonly second_number: BsiCode | undefined;
   declare readonly date: PubidDate | undefined;
   declare readonly edition: string | undefined;
@@ -312,6 +330,19 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
     }
     if (id.iteration !== undefined && id.iteration !== "") {
       numberStr += `[${id.iteration}]`;
+    }
+    // The word forms of a division (grammar feat/index-gap-wave): the
+    // ":Part 1" / ":Section 1.4" / ":Group 09" tails print after the
+    // number, in the order BSI prints them ("BS 142:Part 1:Section
+    // 1.4:1983"); the space spelling belongs to the Section word alone.
+    if (id.part_id !== undefined) {
+      numberStr += `:Part ${id.part_id}`;
+    }
+    if (id.section_id !== undefined) {
+      numberStr += `${id.space_separated_section ? " " : ":"}Section ${id.section_id}`;
+    }
+    if (id.group_id !== undefined) {
+      numberStr += `:Group ${id.group_id}`;
     }
     parts.push(numberStr);
   }

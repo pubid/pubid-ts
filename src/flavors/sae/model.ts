@@ -34,6 +34,11 @@ export class SaeType extends Component {
     "AMS-A": "-", "AMS-B": "-", "AMS-C": "-", "AMS-D": "-", "AMS-F": "-",
     "AMS-G": "-", "AMS-H": "-", "AMS-I": "-", "AMS-L": "-", "AMS-M": "-",
     "AMS-P": "-", "AMS-R": "-", "AMS-S": "-", "AMS-T": "-", "AMS-W": "-",
+    // The legacy lettered families and the transferred ANSI splines
+    // (grammar 0.3.0, relaton-data-sae#5): not in the historical table,
+    // carried with the separator their rows print (AE4L-78, B-92.1/96
+    // keep the hyphen; ANSIB92.2M, ARIC758-2 print glued).
+    AE4L: "-", ANSIB: "", AMSHHG: "", AMSLP: "", ARIC: "", B: "-",
   };
 
   /** Hyphen-free spelling => printed form. */
@@ -150,6 +155,21 @@ export class SaeIdentifier extends BaseIdentifier {
     revision: { type: "string" },
     amendment: { type: "string" },
     date: { type: SaeDate },
+    // The 0.3.0 wire keys (grammar 0.3.0, relaton-data-sae#5): the
+    // certified-power project code, the keyed supplement, the AMS
+    // material part, the appendix of the parent, the part's section and
+    // the non-date underscore mark. Each prints back in the grammar's
+    // own segment order through designation().
+    project_code: { type: "string" },
+    supplement: { type: "string" },
+    supplement_revision: { type: "string" },
+    material_number: { type: "string" },
+    material_part: { type: "string" },
+    material_part_revision: { type: "string" },
+    appendix: { type: "string" },
+    appendix_revision: { type: "string" },
+    section: { type: "string" },
+    mark: { type: "string" },
   });
   static urnGenerator = SaeUrnGenerator;
 
@@ -160,6 +180,16 @@ export class SaeIdentifier extends BaseIdentifier {
   declare readonly revision: string | undefined;
   declare readonly amendment: string | undefined;
   declare readonly date: SaeDate | undefined;
+  declare readonly project_code: string | undefined;
+  declare readonly supplement: string | undefined;
+  declare readonly supplement_revision: string | undefined;
+  declare readonly material_number: string | undefined;
+  declare readonly material_part: string | undefined;
+  declare readonly material_part_revision: string | undefined;
+  declare readonly appendix: string | undefined;
+  declare readonly appendix_revision: string | undefined;
+  declare readonly section: string | undefined;
+  declare readonly mark: string | undefined;
 
   /** lutaml initializes attribute defaults on every instance (the Ruby
    * `default: -> { "SAE" }`); serialization still drops the default
@@ -171,16 +201,34 @@ export class SaeIdentifier extends BaseIdentifier {
   }
 
   /** The code after the type and its separator, without the date:
-   * "4121J", "22520/45A", "5259/7A_A1", "2-6" (USCAR-2 Revision 6).
-   * The renderer prints it after the type; the URN carries it as one
+   * "4121J", "22520/45A", "5259/7A_A1", "2-6" (USCAR-2 Revision 6),
+   * "1946SUP1A", "03_28PT1A", "9000-APPNDX1A", "1_13MYVIPER",
+   * "4102/5SECT1", "4102/7_APXA". The segments print in the grammar's
+   * designation order (number, material part, appendix, dash revision,
+   * keyed supplement, revision letter, part, amendment, mark); the
+   * renderer prints it after the type; the URN carries it as one
    * segment (Identifier#designation). */
   designation(): string {
     const dash = this.dashRevision();
     let code = this.number ?? "";
+    if (this.project_code !== undefined) code += `_${this.project_code}`;
     if (this.revision !== undefined && dash) code += `-${this.revision}`;
-    if (this.part !== undefined) code += `/${this.part}`;
+    if (this.material_number !== undefined) {
+      code += `_${this.material_number}PT${this.material_part ?? ""}${this.material_part_revision ?? ""}`;
+    }
+    if (this.appendix !== undefined) {
+      code += `-APPNDX${this.appendix}${this.appendix_revision ?? ""}`;
+    }
+    if (this.supplement !== undefined) {
+      code += `SUP${this.supplement}${this.supplement_revision ?? ""}`;
+    }
+    if (this.part !== undefined) {
+      code += `/${this.part}`;
+      if (this.section !== undefined) code += `SECT${this.section}`;
+    }
     if (this.revision !== undefined && !dash) code += this.revision;
     if (this.amendment !== undefined) code += `_A${this.amendment}`;
+    if (this.mark !== undefined) code += `_${this.mark}`;
     return code;
   }
 

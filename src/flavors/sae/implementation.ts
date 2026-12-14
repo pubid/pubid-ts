@@ -37,13 +37,25 @@ function revisionLetter(abbr: string, tail: string): boolean {
 }
 
 /** attributes_for: type/number, then dash, tail, part, amendment, date —
- * each decision depends on the family. */
+ * each decision depends on the family. The 0.3.0 wire keys (grammar
+ * 0.3.0, relaton-data-sae#5) ride beside them: the certified-power
+ * project code, the keyed supplement, the AMS material part, the
+ * appendix of the parent, the part's section and the non-date
+ * underscore mark — every segment prints through designation() in the
+ * grammar's order. */
 function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
-  const abbr = SaeType.canonical(String(data["type"]));
+  const typeSpelling = String(data["type"] ?? "");
+  // The type table canonicalizes its own families; a legacy lettered
+  // family or a certified-power manufacturer code (AE4L, CPGM, …) has
+  // no canonical spelling — the captured form IS the printed one.
+  const abbr = SaeType.canonical(typeSpelling) ?? typeSpelling;
   const attrs: Record<string, unknown> = {
     type: new SaeType({ abbr }),
     number: String(data["number"] ?? ""),
   };
+
+  const projectCode = s(data["project_code"]);
+  if (projectCode !== undefined) attrs["project_code"] = projectCode;
 
   // A dash is a USCAR revision (USCAR2-6); in every other family it is
   // part of the number (J1939-71, EIA649-2) (Builder#apply_dash).
@@ -51,6 +63,33 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   if (dash !== undefined) {
     if (SaeType.DASH_REVISION.has(abbr ?? "")) attrs["revision"] = dash;
     else attrs["number"] = `${attrs["number"]}-${dash}`;
+  }
+
+  // An AMS material part written with an underscore and no date
+  // (AMS03_28PT1, AMS03_28PT1A) — the segment prints as _<nn>PT<k>[<rev>].
+  const materialNumber = s(data["material_number"]);
+  if (materialNumber !== undefined) {
+    attrs["material_number"] = materialNumber;
+    attrs["material_part"] = s(data["material_part"]);
+    const materialRevision = s(data["material_part_revision"]);
+    if (materialRevision !== undefined) attrs["material_part_revision"] = materialRevision;
+  }
+
+  // An appendix of the parent document (AS9000-APPNDX1A).
+  const appendix = s(data["appendix"]);
+  if (appendix !== undefined) {
+    attrs["appendix"] = appendix;
+    const appendixRevision = s(data["appendix_revision"]);
+    if (appendixRevision !== undefined) attrs["appendix_revision"] = appendixRevision;
+  }
+
+  // A supplement keyed on its parent (AS1339SUP1A); a bare SUP with no
+  // number stays a tail, as before.
+  const supplement = s(data["supplement"]);
+  if (supplement !== undefined) {
+    attrs["supplement"] = supplement;
+    const supplementRevision = s(data["supplement_revision"]);
+    if (supplementRevision !== undefined) attrs["supplement_revision"] = supplementRevision;
   }
 
   // A longer tail names another document (J1939DA, J2735SET) and stays
@@ -77,10 +116,18 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
       if (partTail.length === 1) attrs["revision"] = partTail;
       else attrs["part"] = `${part}${partTail}`;
     }
+    // A section of a slash part (ARP4102/5SECT1) — an alternative of
+    // the part's letter tail: when it binds, part_tail is absent.
+    const section = s(data["section"]);
+    if (section !== undefined) attrs["section"] = section;
   }
 
   const amendment = s(data["amendment"]);
   if (amendment !== undefined) attrs["amendment"] = amendment;
+
+  // A non-date underscore mark (AS5684_ASCII, ARP4754A_PL_009).
+  const mark = s(data["mark"]);
+  if (mark !== undefined) attrs["mark"] = mark;
 
   const year = s(data["year"]);
   if (year !== undefined) {

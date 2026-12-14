@@ -266,8 +266,11 @@ class ItuBuilder {
     const base = tree["base"] !== undefined ? this.build(tree["base"] as Tree) : undefined;
 
     const token = (s(tree["supplement_type"]) ?? "").replace(".", "");
+    // "Corrigendum" is ITU's own page spelling of the corrigendum word
+    // (grammar 0.4.x: the word binds under supplement_type beside
+    // "Cor."/"Cor"); the kind-map carries it beside the abbreviations.
     const kind: ItuKind | undefined = (
-      { Amd: "amendment", Add: "addendum", Cor: "corrigendum", Err: "errata", Suppl: "supplement" } as Record<string, ItuKind>
+      { Amd: "amendment", Add: "addendum", Cor: "corrigendum", Corrigendum: "corrigendum", Err: "errata", Suppl: "supplement" } as Record<string, ItuKind>
     )[token];
     if (kind === undefined) throw new ParseFailed(`ITU: unknown supplement type ${token}`, 0);
 

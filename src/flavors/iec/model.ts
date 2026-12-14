@@ -55,6 +55,13 @@ export const TYPED_STAGES: TypedStage[] = [
   TS("ish", "published", "ish", "ISH"),
   TS("frag", "published", "frag", "FRAG"),
   TS("trf", "published", "trf", "TRF"),
+  // The ACEE report series and the WT series (grammar feat/index-gap-wave,
+  // relaton/relaton#45): numbered like a typed stage, but not rows of
+  // the artifact's iec_typed_stages table — the model carries them as
+  // their own published-stage tokens so "IEC ACEE 01:2018" prints its
+  // series and the deltas treat them as a published standard.
+  TS("acee", "published", "is", "ACEE"),
+  TS("wt", "published", "is", "WT"),
   TS("amd", "published", "amd", "AMD"),
   TS("cor", "published", "cor", "COR"),
   // IEC CS (Component Specifications) and IEC CA (Conformity Assessment):
@@ -898,11 +905,13 @@ function iecSheetClass(): IdentifierStatic {
       base: { type: IecIdentifier as unknown as IdentifierStatic },
       sheet_number: { type: "string" },
       sheet_year: { type: "string" },
+      edition: { type: "string" },
     });
     static mappings = keyValue(
       { wire: "base", to: "base" },
       { wire: "sheet_number", to: "sheet_number" },
       { wire: "sheet_year", to: "sheet_year" },
+      { wire: "edition", to: "edition" },
     );
 
     declare readonly sheet_number: string | undefined;
@@ -912,6 +921,9 @@ function iecSheetClass(): IdentifierStatic {
       let result = this.base?.render() ?? "";
       result += `/${this.sheet_number}`;
       if (this.sheet_year !== undefined && this.sheet_year !== "") result += `:${this.sheet_year}`;
+      // The sheet notation's own tail carries the edition after the
+      // sheet ("IEC 60695-2-1/0:1994 ED1"); the base renders without it.
+      if (this.edition !== undefined) result += ` ED${this.edition}`;
       return result;
     }
   }
@@ -1060,7 +1072,14 @@ function iecFragmentClass(): IdentifierStatic {
     render(): string {
       const base = this.base;
       let result = base?.render() ?? "";
-      const isCorr = base?.constructor.polymorphicName === "pubid:iec:corrigendum";
+      // The corrigendum fragment prints the C token — but only for the
+      // digit-numbered faces the ordered choice reads back as FRAGC: a
+      // letter-coded number would glue onto the token ("FRAGCF" reads
+      // as FRAG + "CF" — the third supplement layer's spelling), so a
+      // letter number prints the bare FRAG and the face re-parses to
+      // itself.
+      const isCorr = base?.constructor.polymorphicName === "pubid:iec:corrigendum"
+        && /^\d/.test(this.fragment_number ?? "");
       result += isCorr ? `/FRAGC${this.fragment_number}` : `/FRAG${this.fragment_number}`;
       if (this.edition !== undefined) result += ` ED${this.edition}`;
       return result;

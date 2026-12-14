@@ -243,6 +243,101 @@ describe("worker lane keys (relaton-api-js#188)", () => {
   }
 });
 
+// The index-gap wave (pubid-grammar PR #187): the five widened artifacts
+// parse their real dataset spellings through the worker entries, and the
+// new wire keys reach the models on the worker lane exactly as on the
+// node lane (test/index-gap-wave.test.ts is the node-side twin).
+describe("worker parse, the widened index-gap artifacts", () => {
+  it("parses the itu spaced Report revision and the spelled Corrigendum", async () => {
+    const itu = await ituWorkerGrammarImplementation(parsanolWasm);
+    // The /pub/R-REP page spelling: the space before the dash is not
+    // captured, so both faces are the same identifier.
+    const spaced = itu.parse("Report ITU-R F.2060 -0");
+    expect(spaced.toHuman()).toBe("Report ITU-R F.2060-0");
+    expect(spaced.toHash()).toEqual(itu.parse("Report ITU-R F.2060-0").toHash());
+    // The word binds under supplement_type beside "Cor."/"Cor".
+    const corrigendum = itu.parse("ITU-R SM.1448 Corrigendum 1");
+    expect(corrigendum.toHash()["_type"]).toBe("pubid:itu:corrigendum");
+    expect(corrigendum.toHash()["number"]).toBe("1");
+    expect(corrigendum.toHuman()).toBe("ITU-R SM.1448 Cor. 1");
+  });
+
+  it("peels the iec third supplement layer into the fragment chain", async () => {
+    const iec = await iecWorkerGrammarImplementation(parsanolWasm);
+    const id = iec.parse("IEC 60335-2-27/AMD2/COR1/FRAGF ED5");
+    const hash = id.toHash() as Record<string, any>;
+    expect(hash["_type"]).toBe("pubid:iec:fragment-identifier");
+    expect(hash["fragment_number"]).toBe("F");
+    expect(hash["edition"]).toBe("5");
+    expect(hash["base"]["_type"]).toBe("pubid:iec:corrigendum");
+    expect(hash["base"]["base"]["_type"]).toBe("pubid:iec:amendment");
+    expect(id.toHuman()).toBe("IEC 60335-2-27/AMD2/COR1/FRAGF ED5");
+  });
+
+  it("carries the sae 0.3.0 wire keys into the model", async () => {
+    const sae = await saeWorkerGrammarImplementation(parsanolWasm);
+    const rows: [string, Record<string, unknown>][] = [
+      ["SAE AS1946SUP1A", { supplement: "1", supplement_revision: "A" }],
+      ["SAE AS9000-APPNDX1A", { appendix: "1", appendix_revision: "A" }],
+      [
+        "SAE AMS03_28PT1A",
+        { material_number: "28", material_part: "1", material_part_revision: "A" },
+      ],
+      ["SAE CPCG1_13MYVIPER", { project_code: "13MYVIPER" }],
+      ["SAE ARP4102/5SECT1", { part: "5", section: "1" }],
+      ["SAE ARP4102/7_APXA", { part: "7", mark: "APXA" }],
+      ["SAE B-92.1/96", { number: "92.1", part: "96" }],
+    ];
+    for (const [input, fields] of rows) {
+      const hash = sae.parse(input).toHash() as Record<string, unknown>;
+      expect(hash, input).toMatchObject(fields);
+      expect(sae.parse(input).toHuman(), input).toBe(input);
+    }
+  });
+
+  it("parses the evs ETS, ISP and IS faces with their fields", async () => {
+    const resolve = await workerForeignResolver(parsanolWasm);
+    const evs = resolve("evs")!;
+    const ets = evs.parse("EVS-ETS 300 049-1 ed.1:1994");
+    expect(ets.toHash()["_type"]).toBe("pubid:evs:ets-adoption");
+    expect(ets.toHash()).toMatchObject({ number: "300 049", part: "1", edition: "1", year: "1994" });
+    expect(ets.toHuman()).toBe("EVS-ETS 300 049-1 ed.1:1994");
+    const isp = evs.parse("EVS-EN ISP 10607-1:1999");
+    expect(isp.toHash()).toMatchObject({ intl_org: "EN ISP", number: "10607", part: "1", year: "1999" });
+    const plain = evs.parse("EVS 1991-4:2003");
+    expect(plain.toHash()).toMatchObject({ number: "1991", part: "4", year: "2003" });
+    const is = evs.parse("EVS-EN 50131-1:2006/IS1:2009");
+    expect((is.toHash() as Record<string, any>)["supplements"][0]).toEqual({
+      kind: "IS",
+      separator: "/",
+      number: "1",
+      year: "2009",
+    });
+    expect(is.toHuman()).toBe("EVS-EN 50131-1:2006/IS1:2009");
+  });
+
+  it("carries the bsi word-form divisions into the model", async () => {
+    const resolve = await workerForeignResolver(parsanolWasm);
+    const bsi = resolve("bsi")!;
+    const group = bsi.parse("BS 4727-1:Group 09:1991");
+    expect(group.toHash()).toMatchObject({ group_id: "09", part: "1" });
+    expect(group.toHuman()).toBe("BS 4727-1:Group 09:1991");
+    expect(bsi.parse("BS 5415:Part 1:1976").toHash()).toMatchObject({ part_id: "1" });
+    expect(bsi.parse("BS 5415:Part 1:1976").toHuman()).toBe("BS 5415:Part 1:1976");
+    expect(bsi.parse("BS 142:Part 1:Section 1.4:1983").toHash()).toMatchObject({
+      part_id: "1",
+      section_id: "1.4",
+    });
+    expect(bsi.parse("BS 1000[633/635]:1985").toHash()).toMatchObject({
+      iteration: "633/635",
+    });
+    expect(bsi.parse("BS 3951-2-2.3:1983").toHash()).toMatchObject({
+      part: "2",
+      subpart: "2.3",
+    });
+  });
+});
+
 // relaton-api-js#188: from 0.1.71 the node entry of each substrate
 // flavor loads parg/runtime.js (node:fs). Each flavor below parses in
 // workerd through its own worker entry: the bundled artifact over

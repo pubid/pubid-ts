@@ -97,17 +97,28 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
         throw new Error(`expected adopted CEN URN, got ${JSON.stringify(adoptedUrn)}`);
       }
       segments.push(...adoptedUrn.slice(CEN_NAMESPACE.length).split(":"));
+    } else if (id instanceof EtsAdoption) {
+      // The ETSI adoption keys under its own org token, the part chain
+      // joined onto the number as every adoption prints it. URN
+      // segments carry no spaces: the ETSI space-separated number
+      // dash-joins ("300-049-1"), like the joint org below.
+      segments.push("ets");
+      segments.push(
+        (id.part !== undefined ? `${id.number}-${id.part}` : (id.number ?? "")).replaceAll(" ", "-"),
+      );
+      if (id.year !== undefined) segments.push(id.year);
     } else if (id instanceof InternationalAdoption) {
       // The joint org takes the CEN copublisher spelling ("iso-iec",
       // cen_cenelec/model.ts), so the direct adoption of an ISO/IEC text
       // keys where the EN adoption of the same text does (pubid#823).
-      segments.push((id.intl_org ?? "").toLowerCase().replaceAll("/", "-"));
+      // Multi-word org faces ("EN ISP") dash-join the same way.
+      segments.push((id.intl_org ?? "").toLowerCase().replaceAll("/", "-").replaceAll(" ", "-"));
       segments.push(id.part !== undefined ? `${id.number}-${id.part}` : (id.number ?? ""));
       if (id.year !== undefined) segments.push(id.year);
     } else {
       const est = id as EstonianStandard; // instanceof narrowing via the else branch
       if (est.evs_type !== undefined) segments.push(est.evs_type.toLowerCase());
-      segments.push(est.number ?? "");
+      segments.push(est.part !== undefined ? `${est.number}-${est.part}` : (est.number ?? ""));
       if (est.year !== undefined) segments.push(est.year);
     }
 
@@ -116,7 +127,11 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
         segments.push("na");
       } else {
         if (supplement.separator === "+") segments.push("plus");
-        segments.push(supplement.corrigendum ? "cor" : "amd");
+        // The IS face ("EVS-EN 50131-1:2006/IS1:2009") is neither an
+        // amendment nor a corrigendum — its kind is its own token.
+        segments.push(
+          supplement.corrigendum ? "cor" : supplement.amendment ? "amd" : supplement.kind.toLowerCase(),
+        );
         if (supplement.number !== undefined) segments.push(supplement.number);
       }
       if (supplement.year !== undefined) segments.push(supplement.year);
@@ -254,14 +269,66 @@ export class InternationalAdoption extends EvsIdentifier {
   }
 }
 
+/** The EVS adoption of an ETSI European Telecommunications Standard
+ * ("EVS-ETS 300 049-1 ed.1:1994"; grammar 0.6.0, relaton-data-evs#5).
+ * The ETS designation is its own printed face — the space-separated
+ * number, the part chain, an amendment BEFORE the edition (it belongs
+ * to the ETS document, not to the EVS chain) and the ETSI edition
+ * ordinal — so it takes a class of its own beside the
+ * InternationalAdoption, whose surface has no slot for the edition or
+ * the designation-internal amendment. */
+export class EtsAdoption extends EvsIdentifier {
+  declare readonly number: string | undefined;
+  declare readonly part: string | undefined;
+  declare readonly edition: string | undefined;
+  declare readonly amendment: EvsSupplement | undefined;
+  declare readonly year: string | undefined;
+  static polymorphicName = "pubid:evs:ets-adoption";
+  static urnGenerator = EvsUrnGenerator;
+  static attributes = extendAttributes(EvsIdentifier, {
+    number: { type: "string" },
+    part: { type: "string" },
+    edition: { type: "string" },
+    amendment: { type: EvsSupplement },
+    year: { type: "string" },
+    language: { type: "string" as const },
+    draft_prefix: { type: "boolean" as const, default: false },
+    supplements: { type: EvsSupplement, collection: true },
+  });
+  static mappings: FieldMapping[] = keyValue(
+    { wire: "number", to: "number" },
+    { wire: "part", to: "part" },
+    { wire: "edition", to: "edition" },
+    { wire: "amendment", to: "amendment" },
+    { wire: "year", to: "year" },
+    { wire: "draft_prefix", to: "draft_prefix" },
+    { wire: "language", to: "language" },
+    { wire: "supplements", to: "supplements" },
+  );
+
+  protected body(): string {
+    let body = `ETS ${this.number ?? ""}`;
+    if (this.part !== undefined) body += `-${this.part}`;
+    if (this.amendment !== undefined) body += this.amendment.render();
+    if (this.edition !== undefined) body += ` ed.${this.edition}`;
+    if (this.year !== undefined) body += `:${this.year}`;
+    return body;
+  }
+}
+
 export class EstonianStandard extends EvsIdentifier {
   declare readonly number: string | undefined;
+  declare readonly part: string | undefined;
   declare readonly year: string | undefined;
   declare readonly evs_type: string | undefined;
   static polymorphicName = "pubid:evs:estonian-standard";
   static urnGenerator = EvsUrnGenerator;
   static attributes = extendAttributes(EvsIdentifier, {
     number: { type: "string" },
+    // The home-grown series published in parts ("EVS 1991-4:2003",
+    // "EVS 1992-1-1:2003" — grammar 0.6.0, relaton-data-evs#5); the
+    // part chain is the CEN spine's spelling, one capture.
+    part: { type: "string" },
     separator: { type: "string", default: "-" },
     language: { type: "string" as const },
     year: { type: "string" },
@@ -271,6 +338,7 @@ export class EstonianStandard extends EvsIdentifier {
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
+    { wire: "part", to: "part" },
     { wire: "separator", to: "separator" },
     { wire: "language", to: "language" },
     { wire: "year", to: "year" },
@@ -281,6 +349,7 @@ export class EstonianStandard extends EvsIdentifier {
   protected body(): string {
     let plain = this.evs_type !== undefined ? `${this.evs_type} ` : "";
     plain += this.number ?? "";
+    if (this.part !== undefined) plain += `-${this.part}`;
     if (this.year !== undefined) plain += `:${this.year}`;
     return plain;
   }
@@ -288,4 +357,5 @@ export class EstonianStandard extends EvsIdentifier {
 
 registerType(NationalAdoption as unknown as IdentifierStatic);
 registerType(InternationalAdoption as unknown as IdentifierStatic);
+registerType(EtsAdoption as unknown as IdentifierStatic);
 registerType(EstonianStandard as unknown as IdentifierStatic);

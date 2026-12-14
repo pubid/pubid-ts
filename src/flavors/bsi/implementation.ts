@@ -245,6 +245,21 @@ function assignAttributes(data: TreeObject): Record<string, unknown> {
   const partsAttr = partsToAttrs(data["parts"]);
   if (partsAttr.part !== undefined) attrs["part"] = partsAttr.part;
   if (partsAttr.subpart !== undefined) attrs["subpart"] = partsAttr.subpart;
+  // The word forms of a division (grammar feat/index-gap-wave,
+  // relaton/relaton#45): the ":Group 09" and ":Part 1" tails bind their
+  // ids under their own names, so the model can tell ":Part 1" from
+  // the "-1" part suffix. A section riding the word-form part keeps the
+  // section_suffix subtree's own separator spelling (the space form of
+  // "Section 1.4" is attested beside the colon one).
+  if (data["group_id"] !== undefined) attrs["group_id"] = strv(data["group_id"]);
+  if (data["part_id"] !== undefined) attrs["part_id"] = strv(data["part_id"]);
+  if (data["section_id"] !== undefined) {
+    attrs["section_id"] = strv(data["section_id"]);
+    const sectionSuffix = isObj(data["section_suffix"]) ? (data["section_suffix"] as TreeObject) : undefined;
+    if (sectionSuffix !== undefined && sectionSuffix["colon_sep"] === undefined) {
+      attrs["space_separated_section"] = true;
+    }
+  }
   if (data["year"] !== undefined) {
     attrs["date"] = new PubidDate({ year: String(Number(strv(data["year"]))) });
   }
