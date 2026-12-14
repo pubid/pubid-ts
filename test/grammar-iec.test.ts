@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
@@ -7,6 +8,11 @@ import { grammarImplementation } from "../src/flavors/index.js";
 import { iecWorkerGrammarImplementation } from "../src/flavors/iec/worker.js";
 import { laneKeysOf } from "../src/lane-keys.js";
 import { BaseIdentifier } from "../src/model/identifier.js";
+
+// The worker entry runs the browser engine; on node it takes the wasm bytes.
+const WASM = readFileSync(
+  new URL("../../node_modules/parsanol/vendor/parsanol-web/parsanol_bg.wasm", import.meta.url),
+);
 import type { IecIdentifier } from "../src/flavors/iec/model.js";
 import { parse as parsePubidUrn } from "../src/pubid-urn/index.js";
 
@@ -48,10 +54,10 @@ test("iec rejects non-identifiers and guarded forms", () => {
   assert.throws(() => impl.parse("IEC 60050-802/COR1/FRAGC1 ED1"));
 });
 
-test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edition, as the gem does", () => {
+test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edition, as the gem does", async () => {
   const engines = {
     node: grammarImplementation("iec")!,
-    worker: iecWorkerGrammarImplementation(),
+    worker: await iecWorkerGrammarImplementation(WASM),
   };
   for (const [engine, impl] of Object.entries(engines)) {
     const withEdition = impl.parse("IEC 60079-11/COR1/FRAG1 ED7");
@@ -1429,8 +1435,8 @@ test("iec #788: the peel round-trips the resolved base through hash and URN", ()
 // the vendored artifact: the grammar repo's codegen differential locks
 // the two engines against pubid-ts main, so the mirror lands first and
 // the artifact follows with the pins round.
-test("iec title-bearing publications: the title is the number slot (pubid#830)", () => {
-  const impl = iecWorkerGrammarImplementation();
+test("iec title-bearing publications: the title is the number slot (pubid#830)", async () => {
+  const impl = await iecWorkerGrammarImplementation(WASM);
   const cases: [string, string, string][] = [
     ["IEC White Paper AI:2018", "pubid:iec:white-paper", "AI"],
     ["IEC White Paper IoT:WSN:2014", "pubid:iec:white-paper", "IoT:WSN"],

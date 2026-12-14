@@ -25,10 +25,3 @@ export function parseBoundWith(
   return bound;
 }
 
-/** A runtime that the load builds on the first parse, not before. */
-export function lazyRuntime(load: () => BindingRuntime): BindingRuntime {
-  let runtime: BindingRuntime | undefined;
-  return {
-    parseAndBind: (input) => (runtime ??= load()).parseAndBind(input),
-  };
-}

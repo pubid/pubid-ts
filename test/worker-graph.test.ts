@@ -48,47 +48,30 @@ function distTestSrc(path: string): URL {
   return new URL(`../src/${path}`, import.meta.url);
 }
 
-const SUBSTRATE_WORKER_FLAVORS = [
-  "api", "ashrae", "asme", "astm", "calconnect", "ccsds", "cie", "easc", "ecma",
-  "etsi", "gb", "iala", "iana", "idf", "ietf", "iho", "itu", "jcgm",
-  "oasis", "ogc", "omg", "plateau", "sae", "tgpp", "w3c", "xsf",
+// Every flavor parses through its bundled PARG artifact (the PARG SSOT
+// wave deleted the last hand-written grammar); nist and ieee ride
+// parg/worker.ts's named registry, the rest their own artifact module.
+const ARTIFACT_FLAVORS = [
+  "amca", "api", "ashrae", "asme", "astm", "bipm", "bsi", "calconnect",
+  "ccsds", "cen_cenelec", "cie", "csa", "doi", "easc", "ecma", "etsi",
+  "evs", "gb", "gost", "iala", "iana", "idf", "iec", "ietf", "iho",
+  "isbn", "iso", "itu", "jcgm", "jis", "oasis", "ogc", "oiml", "omg",
+  "plateau", "sae", "tgpp", "un", "w3c", "xsf",
 ];
+
 
 const WORKER_ENTRIES = [
   "flavors/nist/worker.js",
   "flavors/ieee/worker.js",
-  "flavors/oiml/worker.js",
-  "flavors/iso/worker.js",
-  // The shared-builder family (pubid-ts#236): pure-TS parslet ports
-  // over the worker-safe foreign resolver — no engine at all.
-  "flavors/bsi/worker.js",
-  "flavors/cen_cenelec/worker.js",
-  "flavors/csa/worker.js",
-  "flavors/gost/worker.js",
-  "flavors/evs/worker.js",
-  // The worker-safe export of the shared-builder graph itself (the
-  // issue's second wiring option): a consumer may import the registry
-  // alone and resolve every worker-available flavor from it, so its
-  // graph — including the iso worker entry and the corpus barrels it
-  // composes (doi, un, isbn, amca) — is pinned with the entries.
+  // The composer: a consumer may import the registry alone and resolve
+  // every worker-available flavor from it.
   "flavors/worker-registry.js",
-  // The substrate flavors whose node entry loads parg/runtime.js: their
-  // worker entries run the same bundled artifact over parsanol/browser
-  // (relaton-api-js#188).
-  ...SUBSTRATE_WORKER_FLAVORS.map((flavor) => `flavors/${flavor}/worker.js`),
+  ...ARTIFACT_FLAVORS.map((flavor) => `flavors/${flavor}/worker.js`),
 ];
 
-// The entries that need no wasm engine: the pure-TS parslet ports
-// (oiml, iso and the shared-builder family) and the registry that
-// composes them. Their graph is relative-only.
-const PURE_ENTRIES = WORKER_ENTRIES.filter((entry) =>
-  /^(flavors\/((oiml|iso|bsi|cen_cenelec|csa|gost|evs)\/worker\.js|worker-registry\.js))$/.test(
-    entry,
-  ),
-);
 
 test("each artifact worker entry bundles its own artifact and no other", () => {
-  for (const flavor of SUBSTRATE_WORKER_FLAVORS) {
+  for (const flavor of ARTIFACT_FLAVORS) {
     const { modules } = walk(distTestSrc(`flavors/${flavor}/worker.js`));
     const artifacts = modules
       .map((url) => /\/parg\/artifacts\/([a-z0-9_]+)\.js$/.exec(url.pathname)?.[1])
@@ -97,15 +80,32 @@ test("each artifact worker entry bundles its own artifact and no other", () => {
   }
 });
 
-test("every flavor with a pure-TS worker engine ships a worker entry", () => {
+test("no hand-written grammar remains anywhere in src (PARG SSOT)", () => {
   const flavorsDir = distTestSrc("flavors/");
+  const offenders: string[] = [];
+  for (const dirent of readdirSync(flavorsDir, { withFileTypes: true })) {
+    if (!dirent.isDirectory()) continue;
+    const dirUrl = new URL(`${dirent.name}/`, flavorsDir);
+    for (const file of readdirSync(dirUrl)) {
+      if (!file.endsWith(".ts")) continue;
+      const source = readFileSync(new URL(file, dirUrl), "utf8");
+      if (file.endsWith(".worker.ts")) {
+        offenders.push(`flavors/${dirent.name}/${file}: hand worker grammars are deleted`);
+      } else if (source.includes(".as(") && source.includes("rule(")) {
+        offenders.push(`flavors/${dirent.name}/${file}: grammar rule() calls are hand-written parsing`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], "every grammar lives in pubid-grammar's .parg; pubid-ts ships only the artifact, the substrate and the semantic delta");
+  // Every flavor that has a generated substrate ships a worker entry.
   const missing = readdirSync(flavorsDir, { withFileTypes: true })
     .filter((dirent) => dirent.isDirectory())
-    .map((dirent) => dirent.name)
-    .filter((flavor) => existsSync(new URL(`${flavor}/grammar.worker.js`, flavorsDir)))
-    .filter((flavor) => !existsSync(new URL(`${flavor}/worker.js`, flavorsDir)));
-  assert.deepEqual(missing, [], "each grammar.worker.js needs a worker.js entry beside it");
+    .filter((dirent) => existsSync(new URL(`${dirent.name}/generated/substrate.ts`, flavorsDir)))
+    .filter((dirent) => !existsSync(new URL(`${dirent.name}/worker.ts`, flavorsDir)))
+    .map((dirent) => dirent.name);
+  assert.deepEqual(missing, [], "each substrate needs a worker entry beside it");
 });
+
 
 test("the worker entries' import graphs carry no node module", () => {
   for (const entry of WORKER_ENTRIES) {
@@ -116,10 +116,8 @@ test("the worker entries' import graphs carry no node module", () => {
       [],
       `${entry} must not reach any node:* module`,
     );
-    // The only allowed bare specifier is parsanol's browser engine (the
-    // parg entries ride it; the pure-TS parslet ports need no engine at
-    // all).
-    const allowed = PURE_ENTRIES.includes(entry) ? [] : ["parsanol/browser"];
+    // The only allowed bare specifier is parsanol's browser engine.
+    const allowed = ["parsanol/browser"];
     assert.deepEqual(
       [...externals].sort(),
       allowed,
@@ -167,7 +165,7 @@ test("the bundled artifact modules match the vendored payloads", () => {
     .map((name) => name.replace(/\.js$/, ""));
   assert.deepEqual(
     [...bundledGrammars].sort(),
-    ["ieee", "nist", ...SUBSTRATE_WORKER_FLAVORS].sort(),
+    ["ieee", "nist", ...ARTIFACT_FLAVORS].sort(),
     "src/parg/artifacts must bundle exactly the artifacts the worker entries import",
   );
   for (const grammar of bundledGrammars) {

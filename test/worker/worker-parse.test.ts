@@ -63,14 +63,14 @@ describe("worker parse (pubid-ts#232)", () => {
     expect(id.toHuman()).toBe("IEEE Std 802.3-2022");
   });
 
-  it("parses OIML R 49-1:2024 through the oiml worker entry (no wasm)", () => {
-    const oiml = oimlWorkerGrammarImplementation();
+  it("parses OIML R 49-1:2024 through the oiml worker entry (artifact lane)", async () => {
+    const oiml = (await workerForeignResolver(parsanolWasm))("oiml")!;
     const id = oiml.parse("OIML R 49-1:2024");
     expect(id.toHuman()).toBe("OIML R 49-1:2024");
   });
 
-  it("routes the co-published ISO side through the parg-free iso entry", () => {
-    const oiml = oimlWorkerGrammarImplementation();
+  it("routes the co-published ISO side through the parg-free iso entry", async () => {
+    const oiml = (await workerForeignResolver(parsanolWasm))("oiml")!;
     const id = oiml.parse("ISO 4064-1:2024|OIML R 49-1:2024");
     expect(id.toHuman()).toContain("OIML");
     expect(id.toHuman()).toContain("ISO");
@@ -85,8 +85,8 @@ describe("worker parse (pubid-ts#232)", () => {
 // route FOREIGN (bsi→iso, cen→iso, csa→iso/iec, gost→iso, evs→cen→iso);
 // the examples are attested in pubid-testsuite origin/main 4d185d8.
 describe("worker parse, shared builders (pubid-ts#236)", () => {
-  it("parses bsi plain and adopted identifiers (no wasm)", () => {
-    const bsi = bsiWorkerGrammarImplementation();
+  it("parses bsi plain and adopted identifiers (artifact lane)", async () => {
+    const bsi = (await workerForeignResolver(parsanolWasm))("bsi")!;
     expect(bsi.parse("BS 10005:1995").toHuman()).toBe("BS 10005:1995");
     // The adopted form routes through tryForeign → the worker iso entry.
     expect(bsi.parse("BS EN ISO 105-B06:2020").toHuman())
@@ -97,8 +97,8 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
       .toBe("BS HD 629.1 S3:2019");
   });
 
-  it("parses cen_cenelec plain and adopted identifiers (no wasm)", () => {
-    const cen = cenCenelecWorkerGrammarImplementation();
+  it("parses cen_cenelec plain and adopted identifiers (artifact lane)", async () => {
+    const cen = (await workerForeignResolver(parsanolWasm))("cen_cenelec")!;
     expect(cen.parse("EN 10160:1999").toHuman()).toBe("EN 10160:1999");
     expect(cen.parse("EN ISO 11140-3:2009").toHuman())
       .toBe("EN ISO 11140-3:2009");
@@ -108,15 +108,15 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
       .toBe("HD 384.7.711 S1:2003");
   });
 
-  it("parses csa plain and adopted identifiers (no wasm)", () => {
-    const csa = csaWorkerGrammarImplementation();
+  it("parses csa plain and adopted identifiers (artifact lane)", async () => {
+    const csa = (await workerForeignResolver(parsanolWasm))("csa")!;
     expect(csa.parse("CSA B149.1:20").toHuman()).toBe("CSA B149.1:20");
     expect(csa.parse("CSA ISO/IEC 8824-1:22").toHuman())
       .toBe("CSA ISO/IEC 8824-1:22");
   });
 
-  it("parses gost plain and foreign-adoption identifiers (no wasm)", () => {
-    const gost = gostWorkerGrammarImplementation();
+  it("parses gost plain and foreign-adoption identifiers (artifact lane)", async () => {
+    const gost = (await workerForeignResolver(parsanolWasm))("gost")!;
     expect(gost.parse("GOST 14946-82").toHuman()).toBe("GOST 14946-82");
     expect(gost.parse("GOST 31425.2-2025/ISO 9902-2:2001").toHuman())
       .toBe("GOST 31425.2-2025/ISO 9902-2:2001");
@@ -129,8 +129,8 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
       .toBe("GOST R ISO 9001-2015");
   });
 
-  it("parses evs national adoption and plain identifiers (no wasm)", () => {
-    const evs = evsWorkerGrammarImplementation();
+  it("parses evs national adoption and plain identifiers (artifact lane)", async () => {
+    const evs = (await workerForeignResolver(parsanolWasm))("evs")!;
     expect(evs.parse("EVS-EN ISO 14001:2026").toHuman())
       .toBe("EVS-EN ISO 14001:2026");
     expect(evs.parse("EVS 811:2018 et-en").toHuman()).toBe("EVS 811:2018 et-en");
@@ -139,8 +139,8 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
   // The evs residual faces (pubid#826 / grammar#176): the EVS-level
   // supplements are one ordered run — the national annex interleaves
   // among the amendments — and the CEN spine reads the HD sheet.
-  it("parses the evs supplement run and the HD sheet (no wasm)", () => {
-    const evs = evsWorkerGrammarImplementation();
+  it("parses the evs supplement run and the HD sheet (artifact lane)", async () => {
+    const evs = (await workerForeignResolver(parsanolWasm))("evs")!;
     expect(evs.parse("EVS-EN 1993-1-4:2006+A1+NA+A2:2021").toHuman())
       .toBe("EVS-EN 1993-1-4:2006+A1+NA+A2:2021");
     expect(evs.parse("EVS-EN 1993-1-4:2006+A1+NA+A2:2021").toUrn())
@@ -154,8 +154,8 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
   // engine carries the three rule changes, so the worker entry parses the
   // joint ISO/IEC org and the supplement faces a direct adoption carries
   // itself — the same accept/reject the baked artifact makes.
-  it("parses the evs direct-adoption supplement faces (no wasm)", () => {
-    const evs = evsWorkerGrammarImplementation();
+  it("parses the evs direct-adoption supplement faces (artifact lane)", async () => {
+    const evs = (await workerForeignResolver(parsanolWasm))("evs")!;
     expect(evs.parse("EVS-ISO/IEC 20000-1:2013").toHuman())
       .toBe("EVS-ISO/IEC 20000-1:2013");
     expect(evs.parse("EVS-ISO 28000:2022+A1:2024").toUrn())
@@ -176,8 +176,8 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
 // the shared-builder family through it. A no_grammar for these
 // flavors is impossible on either wiring path after this.
 describe("worker parse through the shared registry (#236 remainder)", () => {
-  it("resolves and parses the shared-builder family from one import", () => {
-    const resolve = workerForeignResolver();
+  it("resolves and parses the shared-builder family from one import", async () => {
+    const resolve = await workerForeignResolver(parsanolWasm);
     const rows: [string, string][] = [
       ["bsi", "BS EN ISO 105-B06:2020"],
       ["cen_cenelec", "EN ISO 11140-3:2009"],
@@ -198,8 +198,8 @@ describe("worker parse through the shared registry (#236 remainder)", () => {
 // relaton-api-js#188: the lane keys derive inside a worker from the
 // import-free lane-keys module, over a worker-entry identifier.
 describe("worker lane keys (relaton-api-js#188)", () => {
-  it("derives the dated, undated and all_parts keys", () => {
-    const iec = iecWorkerGrammarImplementation();
+  it("derives the dated, undated and all_parts keys", async () => {
+    const iec = await iecWorkerGrammarImplementation(parsanolWasm);
     const id = iec.parse("IEC 60601-1-10:2013/AMD1:2016");
     expect(laneKeysOf(id)).toEqual({
       dated: "IEC60601-1-10:2013/AMD1:2016",
@@ -220,9 +220,9 @@ describe("worker lane keys (relaton-api-js#188)", () => {
   });
 
   const rubyRuleRows: [string, () => Promise<FlavorImplementation>, string, string, string][] = [
-    ["gost", async () => gostWorkerGrammarImplementation(), "GOST 5724-75", "GOST5724", "GOST5724"],
+    ["gost", async () => (await workerForeignResolver(parsanolWasm))("gost")!, "GOST 5724-75", "GOST5724", "GOST5724"],
     ["easc", () => eascWorkerGrammarImplementation(parsanolWasm), "ПМГ 02-93", "ПМГ02", "ПМГ02"],
-    ["jis", async () => jisWorkerGrammarImplementation(), "JIS A 1016-1:2026", "JISA1016-1", "JISA1016"],
+    ["jis", () => jisWorkerGrammarImplementation(parsanolWasm), "JIS A 1016-1:2026", "JISA1016-1", "JISA1016"],
     ["w3c", () => w3cWorkerGrammarImplementation(parsanolWasm), "W3C CR-2dcontext-20121217", "W3CCR-2DCONTEXT", "W3CCR-2DCONTEXT"],
     ["nist", () => nistWorkerGrammarImplementation(parsanolWasm), "FIPS PUB 100-1e1991", "FIPSPUB100-1E1991", "FIPSPUB100-1"],
     [

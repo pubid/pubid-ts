@@ -18,9 +18,9 @@ const WASM = readFileSync(
 
 test("the worker entries leave the node entries' runtimes alone", async () => {
   await ituWorkerGrammarImplementation(WASM);
-  isoWorkerGrammarImplementation().parse("ISO 8601-1:2019");
-  iecWorkerGrammarImplementation().parse("IEC 60601-1:2005");
-  const resolve = workerForeignResolver();
+  (await isoWorkerGrammarImplementation(WASM)).parse("ISO 8601-1:2019");
+  (await iecWorkerGrammarImplementation(WASM)).parse("IEC 60601-1:2005");
+  const resolve = await workerForeignResolver(WASM);
   resolve("iso")?.parse("ISO 9001:2015");
   resolve("itu")?.parse("ITU-T OB.101 (2016)");
 

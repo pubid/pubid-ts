@@ -1,20 +1,14 @@
-//! The worker entry for the bipm flavor: the same implementation the
-//! node entry runs — over the pure-TS worker engine
-//! (grammar.worker.ts). Synchronous, no `node:*` module, no wasm.
-//!
-//!     import { bipmWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/bipm/worker.js";
-//!     const bipm = bipmWorkerGrammarImplementation();
-//!     bipm.parse("CGPM 26th Meeting (2018)");
-
 import type { TreeObject } from "../../grammar/engine.js";
 import type { FlavorImplementation } from "../../conformance/implementation.js";
+import artifact from "../../parg/artifacts/bipm.js";
+import { parseBoundWith, workerArtifactRuntime, type WorkerWasmInput } from "../../parg/worker-engine.js";
 import * as substrate from "./generated/substrate.js";
-import { bipmWorkerRuntime } from "./grammar.worker.js";
 import { makeBipmGrammarImplementation } from "./implementation.js";
-import { lazyRuntime, parseBoundWith } from "../../parg/bound.js";
 
-export function bipmWorkerGrammarImplementation(): FlavorImplementation {
-  const runtime = lazyRuntime(bipmWorkerRuntime);
+export async function bipmWorkerGrammarImplementation(
+  wasm?: WorkerWasmInput,
+): Promise<FlavorImplementation> {
+  const runtime = await workerArtifactRuntime(artifact, wasm, substrate.ENTRY);
   return makeBipmGrammarImplementation(
     (body) =>
       substrate.boundToWire(parseBoundWith(runtime, substrate.FLAVOR, body)) as TreeObject,
