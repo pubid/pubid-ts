@@ -217,6 +217,22 @@ test("bsi: the word-form divisions carry their ids into the model", () => {
   assert.equal(dotted.hash["part"], "2");
   assert.equal(dotted.hash["subpart"], "2.3");
 
+  // The numbered series token keeps its route only when its own number
+  // follows (grammar 8d6e308's &(space) guard): the withdrawn
+  // catalogue's letter-edition numbers keep their whole-number
+  // reading, and the series rows read as series.
+  const letterEdition = roundTrip("bsi", "BS 1000A:1961");
+  assert.equal(letterEdition.hash["number"], "1000A");
+  assert.equal(letterEdition.hash["part"], undefined);
+  assert.equal(letterEdition.hash["prefix"], undefined);
+  roundTrip("bsi", "BS 1000C:1963");
+  roundTrip("bsi", "BS 1135A:1993");
+  roundTrip("bsi", "BS 2742C:1957");
+  roundTrip("bsi", "BS 381C:1996");
+  const series = roundTrip("bsi", "BS 3A 212:1993");
+  assert.equal(series.hash["prefix"], "3A");
+  assert.equal(series.hash["number"], "212");
+
   // The bracket iteration carries slashed and dotted spans.
   const iteration = roundTrip("bsi", "BS 1000[633/635]:1985");
   assert.equal(iteration.hash["iteration"], "633/635");
@@ -225,6 +241,5 @@ test("bsi: the word-form divisions carry their ids into the model", () => {
   roundTrip("bsi", "BS 9300 C440:1971");
   roundTrip("bsi", "BS CEN/TS 1793-5:2003");
   // The section letter series written with a space.
-  roundTrip("bsi", "BS 3A 212:1993");
   roundTrip("bsi", "BS HR 251:1974");
 });
