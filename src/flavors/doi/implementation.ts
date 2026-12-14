@@ -62,7 +62,16 @@ export function makeDoiGrammarImplementation(
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      return buildDoi(parseWire(input)) as Identifier;
+      let wire: unknown;
+      try {
+        wire = parseWire(input);
+      } catch (error) {
+        // The substrate lane rejects a non-doi input with its own error;
+        // the flavor's rejection contract is ParseFailed (the doi_pfs
+        // parity fixture pins it).
+        throw new ParseFailed(`DOI: ${(error as Error).message}`, 0);
+      }
+      return buildDoi(wire) as Identifier;
     },
   };
 }
