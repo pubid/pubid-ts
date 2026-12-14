@@ -101,7 +101,7 @@ function buildRules(): Record<string, P> {
     );
   rule("number_with_part", () => numberBody().then(partTail().maybe()).as("number_with_part"));
   rule("trf_org_number", () => str("CISPR").then(space).as("trf_org").then(ref(rules, "number_with_part")));
-  rule("stage_iteration", () => dot.then(digits).as("stage_iteration"));
+  rule("stage_iteration", () => dot.then(digits.as("stage_iteration")));
   rule("full_date", () =>
     str("19").or(str("20")).then(digit.repeat(2, 2), digit.absent())
       .then(dash.then(digit.repeat(2, 2)).maybe())
@@ -147,7 +147,7 @@ function buildRules(): Record<string, P> {
   const supplementSecondPart = (numberKey: string, iterationKey: string, dateKey: string, undatedKey: string): P =>
     ref(rules, "trf_org_number")
       .or(numberBody().then(partTail().maybe()).as(numberKey))
-      .then(dot.then(digits).as(iterationKey).maybe())
+      .then(dot.then(digits.as(iterationKey)).maybe())
       .then(
         spaceQ.then(
           colon.or(dash).then(
@@ -308,7 +308,7 @@ function buildRules(): Record<string, P> {
         digits.as("legacy_base_number").then(slash, digits.as("legacy_base_part"))
           .or(numberBody().then(partTail().maybe()).as("legacy_base_number_with_part")),
       )
-      .then(dot.then(digits).as("stage_iteration").maybe())
+      .then(dot.then(digits.as("stage_iteration")).maybe())
       .then(
         spaceQ.then(
           colon.or(dash).then(
@@ -337,6 +337,31 @@ function buildRules(): Record<string, P> {
       .then(ref(rules, "supplement_third_part2")),
   );
 
+  rule("fragment_designation", () =>
+    str("C").then(digits).absent().then(letter.repeat(1, Infinity), digits.maybe()),
+  );
+  rule("supplement_fragment_no_third", () =>
+    ref(rules, "identifier_copublishers_no_third")
+      .then(ref(rules, "language").maybe())
+      .then(slash, str("FRAG").as("supp_type_with_stage"))
+      .then(ref(rules, "fragment_designation").as("supp_number_with_part")),
+  );
+  rule("supplement_fragment_identifier", () =>
+    ref(rules, "supplement_fragment_no_third").then(ref(rules, "supplement_third_part")),
+  );
+  rule("supplement_supplement_fragment_identifier", () =>
+    ref(rules, "supplement_fragment_no_third")
+      .then(slash, ref(rules, "supp2_type_with_stage"))
+      .then(space.maybe(), ref(rules, "supplement_second_part2"))
+      .then(ref(rules, "supplement_third_part2")),
+  );
+  rule("supplement_supplement_fragment_code_identifier", () =>
+    ref(rules, "supplement_identifier_no_third")
+      .then(slash, str("FRAG").as("supp2_type_with_stage"))
+      .then(ref(rules, "fragment_designation").as("supp2_number_with_part"))
+      .then(ref(rules, "supplement_third_part2")),
+  );
+
   rule("identifier", () =>
     ref(rules, "working_programme")
       .or(ref(rules, "technical_group"))
@@ -344,9 +369,12 @@ function buildRules(): Record<string, P> {
       .or(ref(rules, "legacy_supplement"))
       .or(ref(rules, "sheet_supplement_identifier"))
       .or(ref(rules, "sheet_identifier"))
+      .or(ref(rules, "supplement_supplement_fragment_identifier"))
+      .or(ref(rules, "supplement_supplement_fragment_code_identifier"))
       .or(ref(rules, "supplement_supplement_identifier"))
       .or(ref(rules, "standalone_supplement"))
       .or(ref(rules, "title_bearing_identifier"))
+      .or(ref(rules, "supplement_fragment_identifier"))
       .or(ref(rules, "supplement_identifier"))
       .or(ref(rules, "identifier_copublishers")),
   );
