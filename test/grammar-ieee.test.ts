@@ -192,6 +192,32 @@ test("ieee joint stage-draft notation (docs/IEEE-DRAFT-STAGES.md)", () => {
   );
 });
 
+test("ieee joint draft external stage round-trip (pubid#846)", () => {
+  const impl = grammarImplementation("ieee")!;
+  const isoFace = "IEC/IEEE CDV P61111/D4:2026";
+  const ieeeFace = "IEC/IEEE P61111/D4,D=CDV-2026";
+  const iso = impl.parse(isoFace);
+  const ieee = impl.parse(ieeeFace);
+  // Both faces parse to the same identifier: iso_stage + ieee_draft + year.
+  assert.deepEqual(iso.toHash(), ieee.toHash());
+  assert.equal(iso.toHuman(), isoFace);
+  assert.equal(ieee.toHuman(), isoFace);
+  assert.equal(iso.toHash().iso_stage, "CDV");
+  assert.equal(iso.toHash().ieee_draft, "D4");
+  assert.equal(iso.toHash().year, "2026");
+  assert.equal(iso.toHash().lead_party, "ISO");
+  // The year-only ISO-face date after a plain draft takes the colon year.
+  assert.equal(
+    impl.parse("ISO/IEC/IEEE FDIS P15289/D4, 2017").toHuman(),
+    "ISO/IEC/IEEE FDIS P15289/D4:2017",
+  );
+  // A text month keeps the comma date.
+  assert.equal(
+    impl.parse("IEC/IEEE CDV P62704.2/D4, July 2016").toHuman(),
+    "IEC/IEEE CDV P62704.2/D4, July 2016",
+  );
+});
+
 test("ieee double-label and stage-draft rulings (gem #439/#440)", () => {
   const impl = grammarImplementation("ieee")!;
   // The glued-WD drafts are stage drafts: the 201x placeholder year is
