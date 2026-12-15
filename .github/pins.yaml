@@ -1,17 +1,15 @@
-# pubid-testsuite corpus/index-gap-wave (9c5b4bf, the round riding
-# pubid-grammar#187): the five flavors widened by the #187 grammars —
-# bsi grows the handbook, practice-guide and bundle ledgers the widened
-# parser can now read; bsi_pfs reclassifies PD IEC WT 01:2001 (the
-# widened IEC grammar admits it through the adopted-string delegation);
-# iec/evs/sae/itu regenerate over their widened faces. The bundled
-# corpus regenerates against this ref.
-testsuite_ref: 90bb615dbf7eb77c3727ab18317b9438c8d7a528
-# pubid-grammar feat/index-gap-wave (cec9ee8 (the #189 merge), PR #187): the index-gap
-# wave — bsi reads the withdrawn catalogue's legacy designations (with
-# the numbered-series space guard), iec reads the working-programme
-# codes, the third supplement layer, the empty date slot and the DB
-# marker, sae reads the supplemental/appendix/programme faces, evs the
-# ETS/ISP/IS faces, itu the revision space and the corrigendum word —
-# merged with main's flywheel committee-publisher tokens. The vendored
-# grammar artifacts re-vendor this ref.
+# pubid-testsuite main a220c652 (the IEEE external-stage round, pubid#846,
+# riding the EVS/CEN wave-2 round 90bb615): the ieee joint draft's
+# external ISO stage — the new case `IEC/IEEE CDV P61111/D4:2026` (alias
+# `IEC/IEEE P61111/D4,D=CDV-2026`) and the colon-year canonicals
+# (`…P15288/D3:2007`, `…P15289/D3:2017`, `…P15289/D4:2017`; the old
+# comma spellings stay aliases). The bundled corpus regenerates against
+# this ref.
+testsuite_ref: a220c652fb3846912d02675ae1b82c01d23c78f2
+# pubid-grammar main 835c8a1a (pubid-grammar#191): the ieee joint
+# draft's external stage — the ISO face's draft date tail accepts the
+# colon year ("IEC/IEEE CDV P61111/D4:2026") and the IEEE face's draft
+# clause takes the comma `D=<STAGE>[-year]` designator
+# ("IEC/IEEE P61111/D4,D=CDV-2026"). The vendored grammar artifacts
+# re-vendor this ref.
 grammar_ref: 835c8a1ab2b2205e2fb47c479fa0846a2f672c7d

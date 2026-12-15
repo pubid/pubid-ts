@@ -1431,6 +1431,14 @@ function hasPlainIeeeDraft(isoStage: string | undefined, ieeeDraft: string | und
   return isoStage !== undefined && ieeeDraft !== undefined && ieeeDraft !== "" && !ieeeDraft.startsWith("D=");
 }
 
+// The stage designator's stage word: an iteration glued onto the
+// printed word ("CD2") renders in the doctrine's ".iter" slot
+// ("D=CD.2" — docs/IEEE-DRAFT-STAGES.md §1.3).
+function stageDesignator(stage: string): string {
+  const glued = /^([A-Z]+?)(\d+)$/.exec(stage);
+  return glued !== null ? `D=${glued[1]}.${glued[2]}` : `D=${stage}`;
+}
+
 interface EditionFaceSource {
   readonly edition?: string | undefined;
   readonly edition_month?: string | undefined;
@@ -1524,7 +1532,7 @@ export const JointDevelopmentClass = ieeeClass(
           result += editionSuffix(id, dateYear);
         } else if (dateYear !== undefined) {
           if (id.month === undefined) {
-            result += hasPlainIeeeDraft(isoStage, ieeeDraft) ? `, ${dateYear}` : `:${dateYear}`;
+            result += `:${dateYear}`;
           } else if (/^\d+$/.test(id.month)) {
             result += `-${dateYear}-${id.month.padStart(2, "0")}`;
           } else {
@@ -1564,12 +1572,16 @@ export const JointDevelopmentClass = ieeeClass(
         designatorCarriesYear = true;
       } else if (ieeeDraft !== undefined) {
         codeStr += `/${ieeeDraft}`;
+        // An ISO stage the IEEE draft carries prints as the stage
+        // designator after the draft ordinal (#846) — both faces then
+        // carry both systems' stages and round-trip:
+        // "IEC/IEEE P61111/D4,D=CDV-2026".
+        if (isoStage !== undefined) codeStr += `,${stageDesignator(isoStage)}`;
       } else if (isoStage !== undefined) {
         // The ordinal-less stage draft: an iteration glued onto the
         // printed word ("CD2") renders in the doctrine's ".iter" slot
         // ("D=CD.2" — docs/IEEE-DRAFT-STAGES.md §1.3).
-        const glued = /([A-Z]+?)(\d+)/.exec(isoStage);
-        codeStr += glued !== null ? `/D=${glued[1]}.${glued[2]}` : `/D=${isoStage}`;
+        codeStr += `/${stageDesignator(isoStage)}`;
       } else if (id.typed_stage?.ieeeDraftEquivalent !== undefined &&
                  !codeStr.startsWith(id.typed_stage.ieeeDraftEquivalent)) {
         codeStr += `/${id.typed_stage.ieeeDraftEquivalent}`;
