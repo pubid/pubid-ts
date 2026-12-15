@@ -209,9 +209,9 @@ describe("worker lane keys (relaton-api-js#188)", () => {
   });
 
   it.each([
-    ["IEC 60079-11/COR1/FRAGF ED7", "IEC 60079-11/COR1/FRAGCF ED7", "IEC60079-11/COR1/FRAGCFED7"],
-    ["IEC 62459/COR1/FRAGF ED1", "IEC 62459/COR1/FRAGCF ED1", "IEC62459/COR1/FRAGCFED1"],
-    ["IEC 60079-11/COR1/FRAGCF ED7", "IEC 60079-11/COR1/FRAGCCF ED7", "IEC60079-11/COR1/FRAGCCFED7"],
+    ["IEC 60079-11/COR1/FRAGF ED7", "IEC 60079-11/COR1/FRAGF ED7", "IEC60079-11/COR1/FRAGFED7"],
+    ["IEC 62459/COR1/FRAGF ED1", "IEC 62459/COR1/FRAGF ED1", "IEC62459/COR1/FRAGFED1"],
+    ["IEC 60079-11/COR1/FRAGCF ED7", "IEC 60079-11/COR1/FRAGCF ED7", "IEC60079-11/COR1/FRAGCFED7"],
   ])("parses the letter-coded corrigendum fragment %s as the node entry does", async (input, human, dated) => {
     const id = (await iecWorkerGrammarImplementation()).parse(input);
     expect(id.toHuman()).toBe(human);

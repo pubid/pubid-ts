@@ -13,7 +13,9 @@ import { grammarImplementation } from "../src/flavors/index.js";
 const TESTSUITE_DIR =
   process.env["TESTSUITE_DIR"] ?? "../pubid-testsuite/tests";
 
-const BSI_ADDENDA_WITH_THE_OLD_RENDER = 22;
+// The single-space render landed (round 9c5b4bf) and the marker is
+// unmarked: nothing rides the old double-space freeze any more.
+const BSI_ADDENDA_WITH_THE_OLD_RENDER = 0;
 
 test("every bsi corpus case passes through the grammar", () => {
   const corpus = loadCorpus(TESTSUITE_DIR);
