@@ -815,9 +815,12 @@ export const AddendumDocumentClass = bsiClassWith(
         ? " "
         : id.separator ?? ":";
     const no = id.addendum_type === "" ? "" : ` ${id.addendum_type}`;
-    // The renderer prints two spaces before the addendum number (the
-    // gem joins " " + " "); the printed form is the recorded canonical.
-    return `${baseStr}${sep}Addendum${no}  ${id.addendum_number}:${id.addendum_year ?? ""}`;
+    // The gem's render_addendum_document joins single spaces: base,
+    // separator, "Addendum", the " No." type word, one space, the
+    // number, and the ":year" tail only when the year exists.
+    return `${baseStr}${sep}Addendum${no} ${id.addendum_number}${
+      id.addendum_year !== undefined ? `:${id.addendum_year}` : ""
+    }`;
   },
 );
 

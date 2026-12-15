@@ -801,11 +801,22 @@ function buildBundledIdentifier(data: TreeObject, resolveForeign: ForeignResolve
   const yearElem = listArray.map((e) => flatten(e as Tree)).find((e) => e["year"] !== undefined);
   const yearVal = yearElem !== undefined ? strv(yearElem["year"]) : undefined;
 
-  return new (ctor(BundledIdentifierClass))({
+  const bundledId = new (ctor(BundledIdentifierClass))({
     identifiers: items,
     separators,
     common_year: yearVal !== undefined ? new PubidDate({ year: String(Number(yearVal)) }) : undefined,
-  }) as unknown as Identifier;
+  }) as unknown as BsiIdentifier;
+
+  // The bundled list's trailing supplements (grammar feat/index-gap-wave:
+  // "BS SP 139 and SP 140:1969+A2:2012", "BS 2SP 68 to BS 2SP 71:1973+
+  // A3:2015") ride the year element; they consolidate the bundle the way
+  // an adopted row's supplements do.
+  const bundledSupplements = extractSupplements(data);
+  if (bundledSupplements.length > 0) {
+    return wrapWithConsolidated(bundledId, bundledSupplements) as unknown as Identifier;
+  }
+
+  return bundledId as unknown as Identifier;
 }
 
 function buildSetData(
