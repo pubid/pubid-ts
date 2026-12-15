@@ -20,7 +20,6 @@
 import type { Tree, TreeObject } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
-import { normalizeCsa, csaPublisherPrefix } from "./grammar.worker.js";
 import {
   BundledClass,
   CanadianAdoptedClass,
@@ -702,4 +701,27 @@ export function makeCsaGrammarImplementation(
       return parseCsa(input, resolveForeign);
     },
   };
+}
+
+/** Parser#parse normalization (parser.rb): CONSOLIDATED, (R spacing,
+ * CEI→IEC, CAN/CSA prefix folding. Runs in the injected lane
+ * (implementation.ts) on both engines. */
+export function normalizeCsa(input: string): string {
+  let normalized = input.replaceAll(/\s*\(\s*CONSOLIDATED\s*\)\s*/g, " ");
+  normalized = normalized.replaceAll(/\s*\bCONSOLIDATED\b\s*/g, " ");
+  normalized = normalized.replaceAll(/(\S)\(R(\d{2,4})\)/g, "$1 (R$2)");
+  normalized = normalized.replaceAll("CEI/IEC", "IEC");
+  normalized = normalized.replaceAll(/\bCEI\b/g, "IEC");
+  normalized = normalized.replaceAll("CAN/CSA-", "CSA ");
+  normalized = normalized.replaceAll("CAN3-", "CSA ");
+  normalized = normalized.replaceAll(/\s+/g, " ").trim();
+  return normalized;
+}
+
+/** The original publisher prefix the normalized input printed. */
+export function csaPublisherPrefix(normalized: string): string | undefined {
+  if (normalized.startsWith("CAN/CSA-")) return "CAN/CSA-";
+  if (normalized.startsWith("CAN3-")) return "CAN3-";
+  if (normalized.startsWith("CSA ")) return "CSA";
+  return undefined;
 }

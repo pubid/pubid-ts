@@ -151,6 +151,13 @@ export abstract class BaseIdentifier {
         (this as Record<string, unknown>)[name] = coerce(value, spec, name);
       } else if (spec.initializeEmpty && spec.collection) {
         (this as Record<string, unknown>)[name] = [];
+      } else if (spec.default !== undefined) {
+        // Ruby initialize_defaults: a declared default restores on every
+        // construction, from_hash included — the canonical hash drops it
+        // again (a value equal to the default is not serialized), but the
+        // renderers read it (the CEN publisher's "EN", the SAE "SAE").
+        (this as Record<string, unknown>)[name] =
+          typeof spec.default === "function" ? (spec.default as () => unknown)() : spec.default;
       }
     }
     // The document graph (pubid#806): fill `relations` once, from the

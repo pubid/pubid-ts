@@ -78,12 +78,10 @@ const EDITION_KEYS_BY_FLAVOR: Readonly<Record<string, readonly string[]>> = {
 
 const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
   ansi: ["date_separator"],
-  csa: ["year_format", "year_prefix", "original_year_4digit", "french"],
+  // The gem's clear_year also nils the year-derived metadata, and
+  // clear_reaffirmation drops the (Ryyyy) spell on :year.
+  csa: ["year_format", "year_prefix", "original_year_4digit", "french", "reaffirmation", "original_reaffirmation_4digit"],
   ieee: ["edition_month"],
-};
-
-const YEAR_OWNING_MEMBER_KEYS: Readonly<Record<string, readonly string[]>> = {
-  csa: ["bundled_with"],
 };
 
 const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
@@ -112,21 +110,44 @@ function companionKeys(flavor: string | undefined, record: Record<string, unknow
 function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
   const flavor = flavorOf(record);
   const excluded = new Set([...keys, ...companionKeys(flavor, record, keys)]);
-  const yearOwningMembers = (flavor !== undefined ? YEAR_OWNING_MEMBER_KEYS[flavor] : undefined) ?? [];
-  const memberKeys = keys.filter((key) => !YEAR_KEYS.includes(key));
   const result: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     if (excluded.has(name)) continue;
-    result[name] = withoutKeysNested(value, yearOwningMembers.includes(name) ? memberKeys : keys);
+    // CSA's clear_year stops at the wrapper: the bundled members keep
+    // their years, so their recursion drops the year keys entirely;
+    // every other nested record (the base chain included) strips on.
+    result[name] = flavor === "csa" && name === "bundled_with"
+      ? withoutKeysNested(value, keys.filter((key) => key !== "year" && key !== "date"))
+      : withoutKeysNested(value, keys);
   }
   return result;
 }
 
 function withoutKeysNested(value: unknown, keys: readonly string[]): unknown {
   if (Array.isArray(value)) return value.map((item) => withoutKeysNested(item, keys));
-  if (isRecord(value) && typeof value["_type"] === "string") return withoutKeys(value, keys);
+  if (isRecord(value)) {
+    if (typeof value["_type"] === "string") {
+      // A nested amendment or corrigendum keeps its own year (Ruby
+      // supplement_date_attributes: the exclusion names :date, whose
+      // protection keeps the year the TS stores flat), so a consolidated
+      // or annexed chain prints its supplement faces with their years.
+      const keepYear =
+        keys.includes("year") && SUPPLEMENT_YEAR_RECORD.test(String(value["_type"]));
+      const nestedKeys = keepYear ? keys.filter((key) => key !== "year") : keys;
+      return withoutKeys(value, nestedKeys);
+    }
+    // A relation edge ({type, targets}) carries no _type: descend into
+    // its targets so the strip reaches the relation-stated members too.
+    if (Array.isArray(value["targets"])) {
+      return { ...value, targets: withoutKeysNested(value["targets"], keys) };
+    }
+  }
   return value;
 }
+
+/** The nested member records whose own year survives the exclusion set
+ *  (the classes the gem declares supplement_date_attributes on). */
+const SUPPLEMENT_YEAR_RECORD = /(?:amendment|corrigendum)$/;
 
 function undatedKeys(components: Record<string, unknown>): readonly string[] {
   const flavor = flavorOf(components);

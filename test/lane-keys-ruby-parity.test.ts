@@ -20,20 +20,14 @@ const PARSED_ALL_PARTS = "a parsed (all parts) keeps its marker in the TS lane";
 const RUBY_DROPS_VOLUME = "Ruby plateau drops the volume";
 
 const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
-  "astm:ASTM C1028-07e1": NOT_REBUILT,
-  "astm:ASTM D5250-19": NOT_REBUILT,
-  "astm:ASTM E2613-14": NOT_REBUILT,
-  "astm:ASTM F2299/F2299M-03(2017)": NOT_REBUILT,
-  "astm:ASTM MNL41-3RD-EB": NOT_REBUILT,
-  "bsi:BS EN 55016-1-5:2004+A1:2012": NOT_REBUILT,
-  "cen_cenelec:EN 196-3:2005+A1:2008": NOT_REBUILT,
+  // The index-gap wave closed most of the ledger: the declared-default
+  // restoration on from_hash rebuilds the astm/gost/cen/bsi/evs component
+  // records faithfully (NOT_REBUILT gone), and the lane-key mirror of the
+  // wave's exclude algebra (supplement_date_attributes, the csa
+  // clear_year boundary, the relation-edge recursion) healed their rows.
   "cen_cenelec:EN 61375-2-3:2015/AC:2016-11": NOT_REBUILT,
-  "cen_cenelec:EN ISO 13408-2:2018": NOT_REBUILT,
-  "evs:EVS-EN 301 406-1 V3.2.1:2026": NOT_REBUILT,
   "gb:GB/T 5606 (all parts)": PARSED_ALL_PARTS,
   "idf:IDF 146 (all parts)": PARSED_ALL_PARTS,
-  "gost:GOST 1437-2024 (ASTM D129-18)": NOT_REBUILT,
-  "gost:GOST 35307.1-2025 (EN 50332-1:2013)": NOT_REBUILT,
   "oasis:OASIS OSLC-AM-2.1-CS01-Pt1": NOT_REBUILT,
   "oasis:OASIS OSLC-CoreShapes-3.0-PS01-Pt8": NOT_REBUILT,
   "oasis:OASIS OSLC-PROMCODE-v1.0-Shapes-CS02-Pt3": NOT_REBUILT,

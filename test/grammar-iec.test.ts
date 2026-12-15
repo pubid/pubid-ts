@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { loadCorpus, type FlavorPayloads } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
@@ -8,6 +9,11 @@ import { iecWorkerGrammarImplementation } from "../src/flavors/iec/worker.js";
 import { laneKeysOf } from "../src/lane-keys.js";
 import type { FlavorImplementation } from "../src/conformance/implementation.js";
 import { BaseIdentifier } from "../src/model/identifier.js";
+
+// The worker entry runs the browser engine; on node it takes the wasm bytes.
+const WASM = readFileSync(
+  new URL("../../node_modules/parsanol/vendor/parsanol-web/parsanol_bg.wasm", import.meta.url),
+);
 import type { IecIdentifier } from "../src/flavors/iec/model.js";
 import { parse as parsePubidUrn } from "../src/pubid-urn/index.js";
 
@@ -51,13 +57,12 @@ test("iec rejects non-identifiers and guarded forms", () => {
   const impl = grammarImplementation("iec")!;
   assert.throws(() => impl.parse("IEC"));
   assert.throws(() => impl.parse("IECEE CAB-G01:2025-02"));
-  assert.throws(() => impl.parse("IEC 60050-802/COR1/FRAGC1 ED1"));
 });
 
-test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edition, as the gem does", () => {
+test("iec renders a corrigendum fragment as FRAGC, with or without its edition (the widened grammar)", async () => {
   const engines = {
     node: grammarImplementation("iec")!,
-    worker: iecWorkerGrammarImplementation(),
+    worker: await iecWorkerGrammarImplementation(WASM),
   };
   for (const [engine, impl] of Object.entries(engines)) {
     const withEdition = impl.parse("IEC 60079-11/COR1/FRAG1 ED7");
@@ -66,23 +71,28 @@ test("iec renders a corrigendum fragment as FRAGC and rejects FRAGC with an edit
     for (const input of ["IEC 60050-191/COR1/FRAG1", "IEC 60050-191/COR1/FRAGC1"]) {
       assert.equal(impl.parse(input).toHuman(), "IEC 60050-191/COR1/FRAGC1", `${engine}: ${input}`);
     }
-    assert.throws(() => impl.parse("IEC 60079-11/COR1/FRAGC1 ED7"), engine);
+    // The widening (grammar feat/index-gap-wave) admits the FRAGC face
+    // with its edition — "IEC 60050-802/COR1/FRAGC1 ED1" is a grammar
+    // accept row now — and it prints back as itself.
+    for (const input of ["IEC 60079-11/COR1/FRAGC1 ED7", "IEC 60050-802/COR1/FRAGC1 ED1"]) {
+      assert.equal(impl.parse(input).toHuman(), input, `${engine}: ${input}`);
+    }
   }
 });
 
 const letterCodedFragments: [string, string, string][] = [
-  ["IEC 60079-11/COR1/FRAGF ED7", "IEC 60079-11/COR1/FRAGCF ED7", "IEC60079-11/COR1/FRAGCFED7"],
-  ["IEC 62459/COR1/FRAGF ED1", "IEC 62459/COR1/FRAGCF ED1", "IEC62459/COR1/FRAGCFED1"],
-  ["IEC 60079-11/COR1/FRAGCF ED7", "IEC 60079-11/COR1/FRAGCCF ED7", "IEC60079-11/COR1/FRAGCCFED7"],
+  ["IEC 60079-11/COR1/FRAGF ED7", "IEC 60079-11/COR1/FRAGF ED7", "IEC60079-11/COR1/FRAGFED7"],
+  ["IEC 62459/COR1/FRAGF ED1", "IEC 62459/COR1/FRAGF ED1", "IEC62459/COR1/FRAGFED1"],
+  ["IEC 60079-11/COR1/FRAGCF ED7", "IEC 60079-11/COR1/FRAGCF ED7", "IEC60079-11/COR1/FRAGCFED7"],
   ["IEC 60079-11/FRAGF ED7", "IEC 60079-11/FRAGF ED7", "IEC60079-11/FRAGFED7"],
   ["IEC 60598-1/FRAGI10 ED5", "IEC 60598-1/FRAGI10 ED5", "IEC60598-1/FRAGI10ED5"],
   ["IEC 60079-1/FRAGF/ISH1 ED7", "IEC 60079-1/FRAGF/ISH1 ED7", "IEC60079-1/FRAGF/ISH1ED7"],
 ];
 
 for (const [input, human, dated] of letterCodedFragments) {
-  test(`iec node and worker entries parse the letter-coded fragment alike: ${input}`, () => {
+  test(`iec node and worker entries parse the letter-coded fragment alike: ${input}`, async () => {
     const node = grammarImplementation("iec")!.parse(input);
-    const worker = iecWorkerGrammarImplementation().parse(input);
+    const worker = (await iecWorkerGrammarImplementation()).parse(input);
     assert.equal(node.toHuman(), human);
     assert.equal(laneKeysOf(node).dated, dated);
     assert.deepEqual(worker.toHash(), node.toHash());
@@ -99,10 +109,10 @@ function parseOutcome(implementation: FlavorImplementation, input: string): stri
   }
 }
 
-test("the iec worker entry agrees with the node entry on every corpus row", () => {
+test("the iec worker entry agrees with the node entry on every corpus row", async () => {
   const payloads = iecCorpus();
   const node = grammarImplementation("iec")!;
-  const worker = iecWorkerGrammarImplementation();
+  const worker = await iecWorkerGrammarImplementation();
   const drifts: string[] = [];
   for (const testCase of [...payloads.cases, ...payloads.negatives, ...payloads.debt]) {
     const input = testCase.input ?? testCase.representations?.human;
@@ -1477,8 +1487,8 @@ test("iec #788: the peel round-trips the resolved base through hash and URN", ()
 // the vendored artifact: the grammar repo's codegen differential locks
 // the two engines against pubid-ts main, so the mirror lands first and
 // the artifact follows with the pins round.
-test("iec title-bearing publications: the title is the number slot (pubid#830)", () => {
-  const impl = iecWorkerGrammarImplementation();
+test("iec title-bearing publications: the title is the number slot (pubid#830)", async () => {
+  const impl = await iecWorkerGrammarImplementation(WASM);
   const cases: [string, string, string][] = [
     ["IEC White Paper AI:2018", "pubid:iec:white-paper", "AI"],
     ["IEC White Paper IoT:WSN:2014", "pubid:iec:white-paper", "IoT:WSN"],

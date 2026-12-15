@@ -43,8 +43,10 @@ const keysCorpus: KeysRow[] = JSON.parse(
 
 // The engine-coverage gaps of the keys fixture: inputs the Ruby reference
 // parses but the TS grammar does not yet. Pinned exactly, so a grammar
-// round that closes one surfaces here and shrinks the list.
-const PARSE_GAPS: readonly string[] = ["iec:IEC 60285-/1:1989"];
+// round that closes one surfaces here and shrinks the list. The widening
+// (grammar feat/index-gap-wave) closed the last one, the iec "-" sheet
+// spelling ("IEC 60285-/1:1989"); the list is empty now.
+const PARSE_GAPS: readonly string[] = [];
 
 // The keys fixture's canonicals were generated at an earlier Ruby state;
 // the grammar rounds since then widened renders (the iho appendix/supplement

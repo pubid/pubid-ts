@@ -76,7 +76,10 @@ import "./bipm/model.js";
 // runtime registration.
 import "./ccsds/model.js";
 import "./calconnect/model.js";
-import "./doi/index.js";
+// doi / isbn (the PARG SSOT wave's substrate trios): the registration
+// rides <flavor>/implementation.js (parg-free); the index carries the
+// substrate's node-only runtime registration.
+import "./doi/implementation.js";
 // easc / ecma / gb / iana / ietf / ogc (pubid/pubid-grammar#158, wave 5
 // batch 3) and iho / plateau (wave 5 final): the same move — the
 // classes live on <flavor>/model.js now that the index carries the
@@ -88,7 +91,7 @@ import "./gb/model.js";
 import "./iana/model.js";
 import "./ietf/model.js";
 import "./iho/model.js";
-import "./isbn/index.js";
+import "./isbn/implementation.js";
 // eu / jcgm / oasis / sae / xsf (pubid/pubid-grammar#158, wave 5
 // batch 2): the same move — the classes live on <flavor>/model.js now
 // that the index carries the substrate's node-only runtime
@@ -108,6 +111,9 @@ import "./ogc/model.js";
 import "./plateau/model.js";
 import "./sae/model.js";
 import "./tgpp/model.js";
-import "./un/index.js";
+// un (the PARG SSOT wave, pubid/pubid-ts's substrate trios): the
+// registration rides un/implementation.js (parg-free); the index
+// carries the substrate's node-only runtime registration.
+import "./un/implementation.js";
 import "./w3c/model.js";
 import "./xsf/model.js";

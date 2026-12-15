@@ -1,9 +1,9 @@
 //! The iho node entry: the parse lane is the GENERATED substrate
 //! (pubid/pubid-grammar#158) driving the wasm artifact runtime — the
 //! baked iho.json is the only parsing input. The hand entry's
-//! combinator re-transcription retired from this lane (the pure-TS port
-//! rides the worker entry, grammar.worker.ts). The semantic delta lives
-//! in implementation.ts.
+//! combinator re-transcription retired from this lane (the worker entry
+//! bundles the same artifact). The semantic delta lives in
+//! implementation.ts.
 
 import type { TreeObject } from "../../grammar/engine.js";
 import { PubidRuntime } from "../../parg/runtime.js";

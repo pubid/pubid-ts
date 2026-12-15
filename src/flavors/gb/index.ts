@@ -2,7 +2,8 @@
 //! (pubid/pubid-grammar#158) driving the wasm artifact runtime — the
 //! baked gb.json is the only parsing input. The hand entry's
 //! combinator re-transcription retired from this lane (the pure-TS port
-//! rides the worker entry, grammar.worker.ts). The semantic delta lives
+//! rides the worker entry, which bundles the same baked artifact). The
+//! semantic delta lives
 //! in implementation.ts.
 
 import type { TreeObject } from "../../grammar/engine.js";

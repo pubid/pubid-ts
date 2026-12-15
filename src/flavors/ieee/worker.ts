@@ -44,9 +44,14 @@ export async function ieeeWorkerGrammarImplementation(options?: {
   for (const entry of NAMED_ENTRIES) {
     namedRuntimes.set(entry, await workerPargRuntime("ieee", options?.wasm, entry));
   }
+  // The default co-published side is iec; its entry is async (the artifact
+  // runtime), so it is constructed here, once, and read at parse time.
+  const iecSide =
+    options?.coPublished === undefined
+      ? await iecWorkerGrammarImplementation(options?.wasm)
+      : undefined;
   const coPublished =
-    options?.coPublished ??
-    ((flavor: string) => (flavor === "iec" ? iecWorkerGrammarImplementation() : undefined));
+    options?.coPublished ?? ((flavor: string) => (flavor === "iec" ? iecSide : undefined));
   return makeIeeeGrammarImplementation(
     makeIeeeParseEngine({
       parseAndBind(input: string): unknown {

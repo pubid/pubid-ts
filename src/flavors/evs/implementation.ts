@@ -14,7 +14,7 @@ import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
 import { buildCenIdentifier } from "../cen_cenelec/implementation.js";
-import { EstonianStandard, EvsSupplement, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
+import { EtsAdoption, EstonianStandard, EvsSupplement, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
 
 /**
  * Port of lib/pubid/evs/builder.rb — the :adopted subtree (from the
@@ -77,10 +77,52 @@ function buildIdentifier(
       year: intl["year"] !== undefined ? String(intl["year"]) : undefined,
       separator, draft_prefix: draft, supplements,
     }) as unknown as Identifier;
+  } else if (d["isp"] !== undefined) {
+    // "EVS-EN ISP 10607-1:1999" (grammar 0.6.0, relaton-data-evs#5):
+    // the EN adoption of an ISO/IEC International Standardized Profile.
+    // The printed body — org word(s), number, part, year — is exactly
+    // the InternationalAdoption surface, so the face keys there with
+    // the printed prefix as its org.
+    const isp = d["isp"] as TreeObject;
+    id = new InternationalAdoption({
+      intl_org: "EN ISP",
+      number: String(isp["number"] ?? ""),
+      part: isp["part"] !== undefined ? String(isp["part"]) : undefined,
+      year: isp["year"] !== undefined ? String(isp["year"]) : undefined,
+      separator, draft_prefix: draft, supplements,
+    }) as unknown as Identifier;
+  } else if (d["ets"] !== undefined) {
+    // "EVS-ETS 300 049-1 ed.1:1994" — the ETSI adoption. The ETS face's
+    // edition ordinal and its designation-internal amendment (printed
+    // before the edition) have no slot on the InternationalAdoption, so
+    // the face takes its own class.
+    const ets = d["ets"] as TreeObject;
+    const amdRaw = isObj(ets["evs_amd"]) ? (ets["evs_amd"] as TreeObject) : undefined;
+    const amendment = amdRaw !== undefined
+      ? new EvsSupplement({
+        separator: supplementSeparator(amdRaw),
+        kind: amdRaw["amd_kind"] !== undefined ? String(amdRaw["amd_kind"]) : "A",
+        number: amdRaw["amd_number"] !== undefined ? String(amdRaw["amd_number"]) : undefined,
+        // The amendment may carry the face's year itself
+        // ("EVS-ETS 300 288/A1:2001" — the year prints on the amendment).
+        year: amdRaw["amd_year"] !== undefined ? String(amdRaw["amd_year"]) : undefined,
+      })
+      : undefined;
+    id = new EtsAdoption({
+      number: String(ets["number"] ?? ""),
+      part: ets["part"] !== undefined ? String(ets["part"]) : undefined,
+      edition: ets["edition"] !== undefined ? String(ets["edition"]) : undefined,
+      amendment,
+      year: ets["year"] !== undefined ? String(ets["year"]) : undefined,
+      separator, draft_prefix: draft, supplements,
+    }) as unknown as Identifier;
   } else {
     const plain = (d["plain"] ?? {}) as TreeObject;
     id = new EstonianStandard({
       number: String(plain["number"] ?? ""),
+      // The home-grown series published in parts ("EVS 1991-4:2003";
+      // grammar 0.6.0) — the part chain is one capture.
+      part: plain["part"] !== undefined ? String(plain["part"]) : undefined,
       separator, language,
       year: plain["year"] !== undefined ? String(plain["year"]) : undefined,
       evs_type: plain["evs_type"] !== undefined ? String(plain["evs_type"]) : undefined,
@@ -139,6 +181,17 @@ function buildSupplements(d: TreeObject): EvsSupplement[] {
         separator: supplementSeparator(na),
         kind: NATIONAL_ANNEX_KIND,
         year: na["na_year"] !== undefined ? String(na["na_year"]) : undefined,
+      }));
+    } else if (item["is"] !== undefined) {
+      // The IS face ("EVS-EN 50131-1:2006/IS1:2009" — grammar 0.6.0):
+      // the shop presents it as a corrigendum, but the printed word is
+      // its own; it rides the shared supplement list with kind IS.
+      const is = item["is"] as TreeObject;
+      out.push(new EvsSupplement({
+        separator: supplementSeparator(is),
+        kind: "IS",
+        number: is["is_number"] !== undefined ? String(is["is_number"]) : undefined,
+        year: is["is_year"] !== undefined ? String(is["is_year"]) : undefined,
       }));
     }
   }

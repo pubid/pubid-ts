@@ -109,6 +109,11 @@ const SUPP2_KEYS = [
   "supp2_type_with_stage", "supp2_number_with_part", "supp2_stage_iteration",
   "supp2_date", "supp2_undated_marker", "supp2_edition",
 ] as const;
+// The third supplement layer (…/AMD2/COR1/FRAGF ED5): the letter-coded
+// fragment's own tail, peeled the same way one layer up.
+const SUPP3_KEYS = [
+  "supp3_type_with_stage", "supp3_number_with_part", "supp3_edition",
+] as const;
 
 /** A shallow copy without the listed keys (the reference's
  * parsed_hash.reject). */
@@ -171,6 +176,14 @@ class IecBuilder {
       return this.buildLegacySupplement(tree);
     }
 
+    // Third supplement layer (/AMD2/COR1/FRAGF ED5): the outer letter-coded
+    // fragment wraps the two-layer chain below it.
+    if (tree["supp3_type_with_stage"] !== undefined) {
+      const supp = this.supplementFields(tree, SUPP3_KEYS);
+      const inner = this.buildInner(rejectKeys(tree, SUPP3_KEYS));
+      return this.wrapSupplementLayer(inner, supp);
+    }
+
     // Second supplement layer (/AMD1:2018/COR1:2019): build the
     // first-supplement form, then wrap the second supplement around it.
     if (tree["supp2_type_with_stage"] !== undefined) {
@@ -180,11 +193,12 @@ class IecBuilder {
     }
 
     // Sheet + supplement (.../1:1994/COR1): the sheet wraps the base,
-    // the supplement wraps the sheet. build re-enters the sheet branch
-    // for the base.
+    // the supplement wraps the sheet. The flat edition is the base's
+    // (that path's base carries its own edition slot), so the sheet
+    // builds without claiming it.
     if (tree["sheet_number"] !== undefined && tree["supp_type_with_stage"] !== undefined) {
       const supp = this.supplementFields(tree, SUPP_KEYS);
-      const sheetId = this.buildInner(rejectKeys(tree, SUPP_KEYS));
+      const sheetId = this.buildSheet(rejectKeys(tree, SUPP_KEYS) as TreeObject, false);
       return this.wrapSupplementLayer(sheetId, supp);
     }
 
@@ -239,7 +253,7 @@ class IecBuilder {
   private supplementFields(tree: TreeObject, keys: readonly string[]): TreeObject {
     const out: TreeObject = {};
     for (const key of keys) {
-      if (tree[key] !== undefined) out[key.replace(/^supp2?_/, "")] = tree[key];
+      if (tree[key] !== undefined) out[key.replace(/^supp[23]?_/, "")] = tree[key];
     }
     return out;
   }
@@ -554,12 +568,19 @@ class IecBuilder {
     return this.wrapSupplementLayer(base, suppTree);
   }
 
-  private buildSheet(tree: TreeObject): BaseIdentifier {
+  /** The sheet notation. The grammar's sheet rule carries its own
+   *  third_part, so the plain sheet claims the flat edition onto the
+   *  wrapper ("IEC 60695-2-1/0:1994 ED1" — the ED prints after the
+   *  sheet); a sheet under a supplement keeps its edition on the base
+   *  (that path's base carries its own edition slot). */
+  private buildSheet(tree: TreeObject, moveEdition = true): BaseIdentifier {
     const sheetNumber = s(tree["sheet_number"]);
     const sheetYear = s(tree["sheet_year"]);
     const rest: TreeObject = { ...tree };
     delete rest["sheet_number"];
     delete rest["sheet_year"];
+    const edition = moveEdition ? s(tree["edition"]) : undefined;
+    if (moveEdition) delete rest["edition"];
     const base = this.buildInner(rest as Tree);
     return new (IEC_CLASSES.SHEET_CLASS as unknown as new (
       a?: Record<string, unknown>,
@@ -567,6 +588,7 @@ class IecBuilder {
       base,
       ...(sheetNumber !== undefined ? { sheet_number: sheetNumber } : {}),
       ...(sheetYear !== undefined ? { sheet_year: sheetYear } : {}),
+      ...(edition !== undefined ? { edition } : {}),
     });
   }
 
