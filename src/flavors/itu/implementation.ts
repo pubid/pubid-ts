@@ -267,7 +267,7 @@ class ItuBuilder {
 
     const token = (s(tree["supplement_type"]) ?? "").replace(".", "");
     const kind: ItuKind | undefined = (
-      { Amd: "amendment", Add: "addendum", Cor: "corrigendum", Err: "errata", Suppl: "supplement" } as Record<string, ItuKind>
+      { Amd: "amendment", Add: "addendum", Cor: "corrigendum", Err: "errata", Suppl: "supplement", Corrigendum: "corrigendum" } as Record<string, ItuKind>
     )[token];
     if (kind === undefined) throw new ParseFailed(`ITU: unknown supplement type ${token}`, 0);
 
