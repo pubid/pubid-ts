@@ -1,14 +1,17 @@
-# pubid-testsuite main (84b16c6, pubid-testsuite#155): the iec round for
-# the flywheel intake of #134 (round 2026-12-13) — the 436 PWI
-# working-programme faces and the 4 new 2026 title-bearing publications,
-# plus 5 multi-slash malformed negatives. The ancestry carries #154's
-# title-bearing round. The bundled corpus regenerates against this ref.
-testsuite_ref: 84b16c6f20f41f59331147e9dccfde11e60a90f7
-# pubid-grammar main (7ff15fa): the doi, isbn and un substrates join the
-# codegen manifest (the pubid-ts SSOT wave; their artifacts are
-# unchanged), and #526ef4 lets NISO RP-30 references go undated for
-# partial refs and all-parts (the niso artifact re-bakes; pubid-ts
-# vendors it without a flavor surface yet). The ancestry carries #184's
-# IEC title-bearing face. The vendored grammar artifacts re-vendor this
-# ref.
-grammar_ref: 7ff15fa599e3ea63b9f9ef03b41fd1e699aef9ce
+# pubid-testsuite corpus/index-gap-wave (ff6cc64, the round riding
+# pubid-grammar#187): the five flavors widened by the #187 grammars —
+# bsi grows the handbook, practice-guide and bundle ledgers the widened
+# parser can now read; bsi_pfs reclassifies PD IEC WT 01:2001 (the
+# widened IEC grammar admits it through the adopted-string delegation);
+# iec/evs/sae/itu regenerate over their widened faces. The bundled
+# corpus regenerates against this ref.
+testsuite_ref: ff6cc64ec39e841c8fdc0009ef54fe83ea4441aa
+# pubid-grammar feat/index-gap-wave (dec70b9, PR #187): the index-gap
+# wave — bsi reads the withdrawn catalogue's legacy designations (with
+# the numbered-series space guard), iec reads the working-programme
+# codes, the third supplement layer, the empty date slot and the DB
+# marker, sae reads the supplemental/appendix/programme faces, evs the
+# ETS/ISP/IS faces, itu the revision space and the corrigendum word —
+# merged with main's flywheel committee-publisher tokens. The vendored
+# grammar artifacts re-vendor this ref.
+grammar_ref: dec70b993b13b3d3f305c15853f98532c9890147
