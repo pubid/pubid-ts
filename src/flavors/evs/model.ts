@@ -355,6 +355,35 @@ export class EstonianStandard extends EvsIdentifier {
   }
 }
 
+/** The Estonian word-designated companion publication: "EVS 18001
+ * Rakendusjuhised" (Guidelines for Implementation of EVS 18001). */
+export class Guidelines extends EvsIdentifier {
+  declare readonly number: string | undefined;
+  declare readonly evs_word: string | undefined;
+  static polymorphicName = "pubid:evs:guidelines";
+  static urnGenerator = EvsUrnGenerator;
+  static attributes = extendAttributes(EvsIdentifier, {
+    number: { type: "string" },
+    evs_word: { type: "string" },
+    separator: { type: "string", default: "-" },
+    language: { type: "string" as const },
+    draft_prefix: { type: "boolean" as const, default: false },
+    supplements: { type: EvsSupplement, collection: true },
+  });
+  static mappings: FieldMapping[] = keyValue(
+    { wire: "number", to: "number" },
+    { wire: "evs_word", to: "evs_word" },
+    { wire: "separator", to: "separator" },
+    { wire: "language", to: "language" },
+    { wire: "supplements", to: "supplements" },
+  );
+
+  protected body(): string {
+    return `${this.number ?? ""} ${this.evs_word ?? ""}`;
+  }
+}
+
+registerType(Guidelines as unknown as IdentifierStatic);
 registerType(NationalAdoption as unknown as IdentifierStatic);
 registerType(InternationalAdoption as unknown as IdentifierStatic);
 registerType(EtsAdoption as unknown as IdentifierStatic);

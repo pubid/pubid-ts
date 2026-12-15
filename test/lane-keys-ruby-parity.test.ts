@@ -18,6 +18,7 @@ const fixture = JSON.parse(
 const NOT_REBUILT = "the TS component record does not render the canonical again, so the string rule gives the keys";
 const PARSED_ALL_PARTS = "a parsed (all parts) keeps its marker in the TS lane";
 const RUBY_DROPS_VOLUME = "Ruby plateau drops the volume";
+const RUBY_BUNDLE_REPEATS_BASE = "Ruby's to_all_parts on a bundled parts set renders each part-less member as the bare base";
 
 const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
   // The index-gap wave closed most of the ledger: the declared-default
@@ -25,6 +26,7 @@ const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
   // records faithfully (NOT_REBUILT gone), and the lane-key mirror of the
   // wave's exclude algebra (supplement_date_attributes, the csa
   // clear_year boundary, the relation-edge recursion) healed their rows.
+  "bsi:BS 2316:Parts 1 and 2:1968": RUBY_BUNDLE_REPEATS_BASE,
   "cen_cenelec:EN 61375-2-3:2015/AC:2016-11": NOT_REBUILT,
   "gb:GB/T 5606 (all parts)": PARSED_ALL_PARTS,
   "idf:IDF 146 (all parts)": PARSED_ALL_PARTS,

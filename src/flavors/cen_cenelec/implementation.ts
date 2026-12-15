@@ -21,6 +21,7 @@ import type { ForeignResolver } from "../foreign-resolver.js";
 import {
   AdoptedEuropeanNormClass,
   AmendmentClass,
+  BundledIdentifierClass,
   CEN_DOCUMENT_CLASSES,
   CenIdentifier,
   ConsolidatedIdentifierClass,
@@ -28,6 +29,8 @@ import {
   DEFAULT_TYPED_STAGE,
   EuropeanPrestandardClass,
   FragmentClass,
+  SheetIdentifierClass,
+  SheetRangeClass,
   implicitIecReference,
   PUBLISHER_TYPES,
   locateStage,
@@ -158,6 +161,12 @@ class CenBuilder {
   }
 
   private locateIdentifierKlass(d: TreeObject): unknown {
+    // The wave-2 faces own their classes (grammar #190).
+    if (d["range_end"] !== undefined) return SheetRangeClass;
+    if (d["sheet_number"] !== undefined) return SheetIdentifierClass;
+    if (Array.isArray(d["bundle_numbers"]) && (d["bundle_numbers"] as unknown[]).length > 0) {
+      return BundledIdentifierClass;
+    }
     if (d["adopted_string"] !== undefined) return AdoptedEuropeanNormClass;
 
     const publisherStr = str(d["publisher"]) ?? "";
@@ -228,6 +237,24 @@ class CenBuilder {
     if (baseData["sheet"] !== undefined) {
       attrs["sheet"] = str(baseData["sheet"]);
     }
+    if (baseData["range_sep"] !== undefined) {
+      attrs["range_sep"] = str(baseData["range_sep"]);
+    }
+    if (baseData["range_end"] !== undefined) {
+      attrs["range_end"] = str(baseData["range_end"]);
+    }
+    if (baseData["sheet_number"] !== undefined) {
+      attrs["sheet_number"] = str(baseData["sheet_number"]);
+    }
+    if (Array.isArray(baseData["bundle_numbers"])) {
+      const nums = (baseData["bundle_numbers"] as TreeObject[])
+        .map((b) => str(b["bundle_number"]))
+        .filter((b): b is string => b !== undefined);
+      if (nums.length > 0) attrs["bundle_numbers"] = nums;
+    }
+    if (baseData["edition"] !== undefined) {
+      attrs["edition"] = str(baseData["edition"]);
+    }
     const year = str(baseData["year"]);
     if (year !== undefined) {
       const month = str(baseData["month"]);
@@ -271,6 +298,15 @@ class CenBuilder {
     if (d["publisher"] !== undefined) {
       attrs["publisher"] = str(d["publisher"]);
     }
+    // The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017");
+    // the date rides beside the version only (a bare `year` belongs to
+    // the supplement).
+    if (d["version"] !== undefined) {
+      attrs["version"] = str(d["version"]);
+      const vyear = str(d["year"]);
+      if (vyear !== undefined) attrs["date"] = new PubidDateRef({ year: vyear });
+    }
+    if (d["edition"] !== undefined) attrs["edition"] = str(d["edition"]);
     if (copublishers.length > 0) {
       attrs["copublishers"] = copublishers.filter((c): c is string => c !== undefined);
     }

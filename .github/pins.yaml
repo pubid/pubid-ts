@@ -5,7 +5,7 @@
 # widened IEC grammar admits it through the adopted-string delegation);
 # iec/evs/sae/itu regenerate over their widened faces. The bundled
 # corpus regenerates against this ref.
-testsuite_ref: 9c5b4bf2cccdf479ab76fc27333dce41d33d497f
+testsuite_ref: 90bb615dbf7eb77c3727ab18317b9438c8d7a528
 # pubid-grammar feat/index-gap-wave (cec9ee8 (the #189 merge), PR #187): the index-gap
 # wave — bsi reads the withdrawn catalogue's legacy designations (with
 # the numbered-series space guard), iec reads the working-programme
@@ -14,4 +14,4 @@ testsuite_ref: 9c5b4bf2cccdf479ab76fc27333dce41d33d497f
 # ETS/ISP/IS faces, itu the revision space and the corrigendum word —
 # merged with main's flywheel committee-publisher tokens. The vendored
 # grammar artifacts re-vendor this ref.
-grammar_ref: cec9ee88fb930943059b31d22aa6dcd69275da41
+grammar_ref: 835c8a1ab2b2205e2fb47c479fa0846a2f672c7d

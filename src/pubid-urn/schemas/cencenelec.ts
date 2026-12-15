@@ -24,6 +24,7 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.atom("adopted", "adopted", "id");
   s.atom("identifiers", "ids", "ids");
   s.atom("relations", "edges", "edges");
+  s.atom("edition", "ed");
 
   s.facet("part_separator", "partsep");
 
