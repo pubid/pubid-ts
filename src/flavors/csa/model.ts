@@ -493,7 +493,8 @@ export const BundledClass = (() => {
           const yearStr = baseSingle.year;
           yearDisplay = yearStr.length === 4 && yearStr.startsWith("20") ? yearStr.slice(2) : yearStr;
         }
-        parts.push(`${needsSpace ? `${prefix} ` : prefix}${baseSingle.number ?? ""}:${yearDisplay ?? ""}`);
+        const yearSuffix = yearDisplay === undefined ? "" : `:${yearDisplay}`;
+        parts.push(`${needsSpace ? `${prefix} ` : prefix}${baseSingle.number ?? ""}${yearSuffix}`);
       } else {
         parts.push(this.base?.toHuman() ?? "");
       }

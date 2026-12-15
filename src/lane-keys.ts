@@ -82,6 +82,10 @@ const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
   ieee: ["edition_month"],
 };
 
+const YEAR_OWNING_MEMBER_KEYS: Readonly<Record<string, readonly string[]>> = {
+  csa: ["bundled_with"],
+};
+
 const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
 
 const UNRENDERED_VALUE = /\b(?:undefined|null)\b/i;
@@ -106,11 +110,14 @@ function companionKeys(flavor: string | undefined, record: Record<string, unknow
 }
 
 function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
-  const excluded = new Set([...keys, ...companionKeys(flavorOf(record), record, keys)]);
+  const flavor = flavorOf(record);
+  const excluded = new Set([...keys, ...companionKeys(flavor, record, keys)]);
+  const yearOwningMembers = (flavor !== undefined ? YEAR_OWNING_MEMBER_KEYS[flavor] : undefined) ?? [];
+  const memberKeys = keys.filter((key) => !YEAR_KEYS.includes(key));
   const result: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     if (excluded.has(name)) continue;
-    result[name] = withoutKeysNested(value, keys);
+    result[name] = withoutKeysNested(value, yearOwningMembers.includes(name) ? memberKeys : keys);
   }
   return result;
 }

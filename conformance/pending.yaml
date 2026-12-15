@@ -93,3 +93,7 @@
 # ledger restored to empty. The grant-bound S-100 rejects (S-200, S-411,
 # S-101, S-30, S-2011, S-201 Ed) join the negative ledger at testsuite #125
 # and pass as rejections.
+"bsi.addendum_document.*":
+  reason: the corpus freezes the old double-space render (Addendum No.  1); pubid now renders one space
+  since: "2026-12-14"
+  ref: pubid__pubid-testsuite__bsi-addendum-single-space

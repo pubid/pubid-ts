@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "9770337ac1b5b334118a69936466ffdf63921865",
+  "pubid_ref": "a7f70199fd331373c8ee8bab525b70dab5ba4d96",
   "rows_per_flavor": 20
  },
  "rows": [
@@ -1808,8 +1808,8 @@
    "flavor": "csa",
    "input": "CAN/CSA-C22.2-60601-1-6:11 + A1:15 + A2:21 (R2021)",
    "dated": "CAN/CSA-C22.2-60601-1-6:11+A1:15+A2:21(R2021)",
-   "undated": "CAN/CSA-C22.2-60601-1-6+A1+A2",
-   "all_parts": "CAN/CSA-C22.2-60601-1-6+A1+A2"
+   "undated": "CAN/CSA-C22.2-60601-1-6+A1:15+A2:21",
+   "all_parts": "CAN/CSA-C22.2-60601-1-6+A1:15+A2:21"
   },
   {
    "flavor": "csa",

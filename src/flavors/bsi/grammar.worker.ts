@@ -427,8 +427,6 @@ function buildRules(): Record<string, P> {
       .then(ref(rules, "iteration").as("iteration"))
       .then(ref(rules, "parts").as("parts"));
 
-  // The renderer prints "Addendum"/"Supplement" + (" No.")? + TWO
-  // spaces before the number; both seams accept one-or-more spaces.
   const supplementTail = (word: string, sepKey: string, noKey: string, numKey: string, yearKey: string) =>
     (ref(rules, "colon").or(ref(rules, "space"))).as(sepKey)
       .then(str(word))
