@@ -90,9 +90,9 @@ const letterCodedFragments: [string, string, string][] = [
 ];
 
 for (const [input, human, dated] of letterCodedFragments) {
-  test(`iec node and worker entries parse the letter-coded fragment alike: ${input}`, () => {
+  test(`iec node and worker entries parse the letter-coded fragment alike: ${input}`, async () => {
     const node = grammarImplementation("iec")!.parse(input);
-    const worker = iecWorkerGrammarImplementation().parse(input);
+    const worker = (await iecWorkerGrammarImplementation()).parse(input);
     assert.equal(node.toHuman(), human);
     assert.equal(laneKeysOf(node).dated, dated);
     assert.deepEqual(worker.toHash(), node.toHash());
@@ -109,10 +109,10 @@ function parseOutcome(implementation: FlavorImplementation, input: string): stri
   }
 }
 
-test("the iec worker entry agrees with the node entry on every corpus row", () => {
+test("the iec worker entry agrees with the node entry on every corpus row", async () => {
   const payloads = iecCorpus();
   const node = grammarImplementation("iec")!;
-  const worker = iecWorkerGrammarImplementation();
+  const worker = await iecWorkerGrammarImplementation();
   const drifts: string[] = [];
   for (const testCase of [...payloads.cases, ...payloads.negatives, ...payloads.debt]) {
     const input = testCase.input ?? testCase.representations?.human;
