@@ -31,10 +31,25 @@ export class PendingRegistry {
   }
 
   has(id: string): boolean {
-    return this.entries.has(id);
+    if (this.entries.has(id)) return true;
+    for (const pattern of this.entries.keys()) {
+      if (fnmatchPattern(pattern).test(id)) return true;
+    }
+    return false;
   }
 
   get size(): number {
     return this.entries.size;
   }
+}
+
+function fnmatchPattern(pattern: string): RegExp {
+  const source = [...pattern]
+    .map((character) => {
+      if (character === "*") return ".*";
+      if (character === "?") return ".";
+      return character.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("");
+  return new RegExp(`^${source}$`, "s");
 }

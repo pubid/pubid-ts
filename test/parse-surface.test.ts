@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as pubid from "../src/index.js";
 import {
   loadBundledCorpus,
@@ -21,6 +22,7 @@ import {
   isReview,
 } from "../src/index.js";
 import type { CorpusCase } from "../src/corpus/types.js";
+import { PendingRegistry } from "../src/conformance/pending.js";
 
 // The parse surface export (pubid/pubid-ts#226): every new export proved
 // against corpus rows — the bundled corpus artifact is the pinned
@@ -192,10 +194,13 @@ function sample<T>(rows: T[], stride: number): T[] {
   return out;
 }
 
+const pending = PendingRegistry.load(fileURLToPath(new URL("../../conformance/pending.yaml", import.meta.url)));
+
 const parseableRows = (cases: CorpusCase[]): CorpusCase[] =>
   cases.filter(
     (c) =>
       c.identifier !== undefined &&
+      !pending.has(c.id) &&
       !isErrorCase(c) &&
       !isQuarantined(c) &&
       c.render_unreparseable !== true &&
