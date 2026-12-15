@@ -5,7 +5,7 @@
 //! grammar gap was authored (the pubid gem's hand-off
 //! pubid__pubid-grammar__plateau-handbook-volume, taken at the fleet
 //! pin). The hand entry's combinator re-transcription retired from this
-//! lane (the pure-TS port rides the worker entry, grammar.worker.ts).
+//! lane (the worker entry bundles the same baked artifact).
 //! The semantic delta lives in implementation.ts.
 
 import type { TreeObject } from "../../grammar/engine.js";
