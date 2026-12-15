@@ -137,6 +137,7 @@ export abstract class CenIdentifier extends BaseIdentifier {
     type: { type: "string" },
     publisher: { type: "string" },
     copublishers: { type: "string", collection: true },
+    edition: { type: "string" },
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
@@ -148,6 +149,7 @@ export abstract class CenIdentifier extends BaseIdentifier {
     stageWire,
     { wire: "publisher", to: "publisher" },
     { wire: "copublishers", to: "copublishers" },
+    { wire: "edition", to: "edition" },
   );
 
   declare readonly number: string | undefined;
@@ -160,6 +162,7 @@ export abstract class CenIdentifier extends BaseIdentifier {
   declare readonly type: string | undefined;
   declare readonly publisher: string | undefined;
   declare readonly copublishers: string[] | undefined;
+  declare readonly edition: string | undefined;
 
   root(): CenIdentifier {
     return this;
@@ -231,6 +234,18 @@ function renderSingle(id: CenIdentifier, classShort: string): string {
     );
     if (id.sheet !== undefined) parts[parts.length - 1] += ` S${id.sheet}`;
     if (id.version !== undefined) parts[parts.length - 1] += id.version;
+    // The wave-2 faces: the sheet-range tail ("60684-3-100 kuni 105"),
+    // the IEC sheet ordinal ("60695-2-1/0") and the slash-run bundle
+    // ("116205/116206/116204"). The classes are typed by IdentifierStatic,
+    // so the branch reads the fields through the record view.
+    const face = id as unknown as Record<string, unknown>;
+    if (id instanceof SheetRangeClass && face["range_end"] !== undefined) {
+      parts[parts.length - 1] += ` ${face["range_sep"] ?? ""} ${face["range_end"]}`;
+    } else if (id instanceof SheetIdentifierClass && face["sheet_number"] !== undefined) {
+      parts[parts.length - 1] += `/${face["sheet_number"]}`;
+    } else if (id instanceof BundledIdentifierClass && Array.isArray(face["bundle_numbers"]) && (face["bundle_numbers"] as string[]).length > 0) {
+      parts[parts.length - 1] += `/${(face["bundle_numbers"] as string[]).join("/")}`;
+    }
   }
 
   let result = "";
@@ -242,6 +257,7 @@ function renderSingle(id: CenIdentifier, classShort: string): string {
   if (id.date !== undefined && id.date.present()) {
     result += `:${id.date.render()}`;
   }
+  if (id.edition !== undefined) result += ` ED${id.edition}`;
   return result;
 }
 
@@ -254,6 +270,10 @@ function renderAdopted(id: CenIdentifier): string {
   let result = publishers.join("/");
   const adopted = (id as unknown as Record<string, unknown>)["adopted"];
   if (adopted !== undefined) result += ` ${(adopted as CenIdentifier).toHuman()}`;
+  // The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017").
+  if (id.version !== undefined) result += id.version;
+  if (id.date !== undefined && id.date.present()) result += `:${id.date.render()}`;
+  if (id.edition !== undefined) result += ` ED${id.edition}`;
   return result;
 }
 
@@ -623,6 +643,7 @@ export const AdoptedEuropeanNormClass = (() => {
         { wire: "copublishers", to: "copublishers" } as FieldMapping,
         stageWire,
         { wire: "adopted", to: "adopted" } as FieldMapping,
+        { wire: "edition", to: "edition" } as FieldMapping,
       ];
     }
 
@@ -638,6 +659,104 @@ export const AdoptedEuropeanNormClass = (() => {
   }
   registerType(CenAdopted as unknown as IdentifierStatic);
   return CenAdopted as unknown as IdentifierStatic;
+})();
+
+/** The EN covering a RANGE of sheets ("EN 60684-3-100 kuni 105:2002"):
+ * the range end and its printed separator. */
+export const SheetRangeClass = (() => {
+  class CenSheetRange extends CenIdentifier {
+    static polymorphicName = "pubid:cencenelec:sheet-range";
+    static urnGenerator = CenUrnGenerator;
+    static get attributes() {
+      return extendAttributes(CenIdentifier, {
+        range_sep: { type: "string" },
+        range_end: { type: "string" },
+      });
+    }
+    static get mappings() {
+      return [
+        ...CenIdentifier.mappings,
+        { wire: "range_sep", to: "range_sep" } as FieldMapping,
+        { wire: "range_end", to: "range_end" } as FieldMapping,
+      ];
+    }
+
+    declare readonly range_sep: string | undefined;
+    declare readonly range_end: string | undefined;
+
+    render(): string {
+      return renderSingle(this, "EN");
+    }
+
+    root(): CenIdentifier {
+      return this;
+    }
+  }
+  registerType(CenSheetRange as unknown as IdentifierStatic);
+  return CenSheetRange as unknown as IdentifierStatic;
+})();
+
+/** The EN adoption of an IEC SHEET ("EN 60695-2-1/0:2001"). */
+export const SheetIdentifierClass = (() => {
+  class CenSheetIdentifier extends CenIdentifier {
+    static polymorphicName = "pubid:cencenelec:sheet-identifier";
+    static urnGenerator = CenUrnGenerator;
+    static get attributes() {
+      return extendAttributes(CenIdentifier, {
+        sheet_number: { type: "string" },
+      });
+    }
+    static get mappings() {
+      return [
+        ...CenIdentifier.mappings,
+        { wire: "sheet_number", to: "sheet_number" } as FieldMapping,
+      ];
+    }
+
+    declare readonly sheet_number: string | undefined;
+
+    render(): string {
+      return renderSingle(this, "EN");
+    }
+
+    root(): CenIdentifier {
+      return this;
+    }
+  }
+  registerType(CenSheetIdentifier as unknown as IdentifierStatic);
+  return CenSheetIdentifier as unknown as IdentifierStatic;
+})();
+
+/** A publication bundling several numbers of one series under a slash run
+ *  ("EN 116205/116206/116204:2005"). */
+export const BundledIdentifierClass = (() => {
+  class CenBundledIdentifier extends CenIdentifier {
+    static polymorphicName = "pubid:cencenelec:bundled-identifier";
+    static urnGenerator = CenUrnGenerator;
+    static get attributes() {
+      return extendAttributes(CenIdentifier, {
+        bundle_numbers: { type: "string", collection: true },
+      });
+    }
+    static get mappings() {
+      return [
+        ...CenIdentifier.mappings,
+        { wire: "bundle_numbers", to: "bundle_numbers" } as FieldMapping,
+      ];
+    }
+
+    declare readonly bundle_numbers: string[] | undefined;
+
+    render(): string {
+      return renderSingle(this, "EN");
+    }
+
+    root(): CenIdentifier {
+      return this;
+    }
+  }
+  registerType(CenBundledIdentifier as unknown as IdentifierStatic);
+  return CenBundledIdentifier as unknown as IdentifierStatic;
 })();
 
 export const EuropeanPrestandardClass = CEN_DOCUMENT_CLASSES.get("env")!;

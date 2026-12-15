@@ -14,7 +14,7 @@ import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
 import { buildCenIdentifier } from "../cen_cenelec/implementation.js";
-import { EtsAdoption, EstonianStandard, EvsSupplement, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
+import { EtsAdoption, EstonianStandard, EvsSupplement, Guidelines, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
 
 /**
  * Port of lib/pubid/evs/builder.rb — the :adopted subtree (from the
@@ -118,6 +118,20 @@ function buildIdentifier(
     }) as unknown as Identifier;
   } else {
     const plain = (d["plain"] ?? {}) as TreeObject;
+    if (plain["evs_word"] !== undefined) {
+      // "EVS 18001 Rakendusjuhised" — the word-designated companion
+      // publication.
+      id = new Guidelines({
+        number: String(plain["number"] ?? ""),
+        evs_word: String(plain["evs_word"]),
+        separator, language,
+        draft_prefix: draft, supplements,
+      }) as unknown as Identifier;
+      if (language !== undefined) {
+        (id as unknown as Record<string, unknown>)["language"] = language;
+      }
+      return id;
+    }
     id = new EstonianStandard({
       number: String(plain["number"] ?? ""),
       // The home-grown series published in parts ("EVS 1991-4:2003";

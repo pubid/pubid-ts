@@ -62,9 +62,14 @@ test("bsi parses open-ended beyond the corpus", () => {
 test("bsi rejects non-identifiers", () => {
   const impl = grammarImplementation("bsi")!;
   assert.throws(() => impl.parse("AMD"));
-  // The adopted routing raises through when the foreign parse fails
-  // (mirrors the gem).
-  assert.throws(() => impl.parse("BS EN 2591-B2:1994"));
+});
+
+test("bsi adopts the lettered CEN part (the wave-2 widening)", () => {
+  // BS EN 2591-B2:1994 used to reject through the foreign parse; the
+  // lettered-part widening (pubid-grammar#190) reads it, and the
+  // corpus round reclassified the fail fixture.
+  const impl = grammarImplementation("bsi")!;
+  assert.equal(impl.parse("BS EN 2591-B2:1994").toHuman(), "BS EN 2591-B2:1994");
 });
 
 test("bsi adopts the CEN HD sheet face (pubid#826)", () => {
