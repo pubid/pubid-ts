@@ -1,11 +1,11 @@
-# pubid-testsuite corpus/index-gap-wave (ff6cc64, the round riding
+# pubid-testsuite corpus/index-gap-wave (9c5b4bf, the round riding
 # pubid-grammar#187): the five flavors widened by the #187 grammars —
 # bsi grows the handbook, practice-guide and bundle ledgers the widened
 # parser can now read; bsi_pfs reclassifies PD IEC WT 01:2001 (the
 # widened IEC grammar admits it through the adopted-string delegation);
 # iec/evs/sae/itu regenerate over their widened faces. The bundled
 # corpus regenerates against this ref.
-testsuite_ref: ff6cc64ec39e841c8fdc0009ef54fe83ea4441aa
+testsuite_ref: 9c5b4bf2cccdf479ab76fc27333dce41d33d497f
 # pubid-grammar feat/index-gap-wave (dec70b9, PR #187): the index-gap
 # wave — bsi reads the withdrawn catalogue's legacy designations (with
 # the numbered-series space guard), iec reads the working-programme
