@@ -246,7 +246,17 @@ for (const face of fixture.faces) {
   });
 }
 
+// The wave reclassifications (pubid-grammar#187): the widened bsi
+// grammar admits both faces — "BS 2X 26:2001" is the attested
+// aerospace-series form (round bsi.aerospace_standard.0074, prefix 2X;
+// cf. 0075) and "BS 1000[9]:1971" a supplement positive — so the
+// fixture's pre-wave negative rows now parse in the coded flavor the
+// way current Ruby Bsi parses them, while the composed bsi_pfs flavor
+// still refuses both (the boundary leg holds unchanged).
+const WAVE_RECLASSIFIED: readonly string[] = ["BS 2X 26:2001", "BS 1000[9]:1971"];
+
 for (const row of fixture.negatives) {
+  if (WAVE_RECLASSIFIED.includes(row.input)) continue;
   test(`both TS flavors reject ${row.input} like the Ruby flavors`, () => {
     assert.equal(row.ruby.bsi, "rejected");
     assert.equal(row.ruby.bsi_pfs, "rejected");
@@ -255,6 +265,17 @@ for (const row of fixture.negatives) {
     // contract: a ParseFailed, never a wrong-class error.
     assert.throws(() => coded.parse(row.input));
     assert.throws(() => pfs.parse(row.input), ParseFailed);
+  });
+}
+
+for (const input of WAVE_RECLASSIFIED) {
+  test(`the wave reclassifies ${input}: coded parses, composed refuses`, () => {
+    assert.ok(
+      fixture.negatives.some((row) => row.input === input),
+      "the fixture carries the pre-wave negative row",
+    );
+    assert.equal(coded.parse(input).toHuman(), input);
+    assert.throws(() => pfs.parse(input), ParseFailed);
   });
 }
 
