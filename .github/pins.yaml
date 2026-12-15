@@ -1,14 +1,14 @@
-# pubid-testsuite main (98960b9, pubid-testsuite#154): the iec round
-# (pubid#830) — the 40 attested title-bearing rows (White Paper, Trend
-# Report, Technology Report, Technology and Market Outlook Paper) with
-# the published URN shape, and 5 malformed IEC//IEEE double-slash
-# negatives. The ancestry carries #153's idf round. The bundled corpus
-# regenerates against this ref.
-testsuite_ref: 98960b93a1e7303adc7d3208ddd7d4d5802d0feb
-# pubid-grammar main (715a9c5, grammar #184): the IEC title-bearing
-# publications face (pubid#830) — "IEC:White Paper:AI:2018" et al. parse
-# with the title as the number slot (title, date, third_part captures;
-# internal colons survive the year lookahead) and "Technology and Market
-# Outlook Paper" joins the typed stages (tmop, 60.00). The ancestry
-# carries #176's EVS supplement-run model and the CEN HD sheet spine.
-grammar_ref: 715a9c581f50d3244dab74ba050dbcf839185ff0
+# pubid-testsuite main (84b16c6, pubid-testsuite#155): the iec round for
+# the flywheel intake of #134 (round 2026-12-13) — the 436 PWI
+# working-programme faces and the 4 new 2026 title-bearing publications,
+# plus 5 multi-slash malformed negatives. The ancestry carries #154's
+# title-bearing round. The bundled corpus regenerates against this ref.
+testsuite_ref: 84b16c6f20f41f59331147e9dccfde11e60a90f7
+# pubid-grammar main (7ff15fa): the doi, isbn and un substrates join the
+# codegen manifest (the pubid-ts SSOT wave; their artifacts are
+# unchanged), and #526ef4 lets NISO RP-30 references go undated for
+# partial refs and all-parts (the niso artifact re-bakes; pubid-ts
+# vendors it without a flavor surface yet). The ancestry carries #184's
+# IEC title-bearing face. The vendored grammar artifacts re-vendor this
+# ref.
+grammar_ref: 7ff15fa599e3ea63b9f9ef03b41fd1e699aef9ce
