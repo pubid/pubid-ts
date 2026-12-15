@@ -1011,6 +1011,11 @@ function ieeeClass(
     specialUrn?: string;
     /** InterpretationIdentifier#code_obj falls back to the base's code. */
     codeThroughBase?: boolean;
+    carryRuntimeState?: (
+      source: IeeeIdentifier & Record<string, unknown>,
+      rebuilt: IeeeIdentifier & Record<string, unknown>,
+      hash: Record<string, unknown>,
+    ) => void;
   } = {},
 ): IdentifierStatic {
   const parentAttrs = () =>
@@ -1117,6 +1122,18 @@ function ieeeClass(
       return opts.yearForUrnOf !== undefined
         ? opts.yearForUrnOf(this as unknown as IeeeIdentifier & Record<string, unknown>)
         : this.year;
+    }
+
+    fromHash(hash: Record<string, unknown>): BaseIdentifier {
+      const rebuilt = super.fromHash(hash);
+      if (opts.carryRuntimeState !== undefined && rebuilt instanceof IeeeConcrete) {
+        opts.carryRuntimeState(
+          this as unknown as IeeeIdentifier & Record<string, unknown>,
+          rebuilt as unknown as IeeeIdentifier & Record<string, unknown>,
+          hash,
+        );
+      }
+      return rebuilt;
     }
   }
   registerType(IeeeConcrete as unknown as IdentifierStatic);
@@ -1358,6 +1375,8 @@ export const AdoptedStandardClass = ieeeClass(
   },
 );
 
+const CSA_YEAR_SUFFIX = /[-:](?:\d{2}|\d{4})$/;
+
 export const CsaDualPublishedClass = ieeeClass(
   { kind: "csa-dual-published" },
   {
@@ -1377,6 +1396,11 @@ export const CsaDualPublishedClass = ieeeClass(
     },
     rootOf: childOf("ieee_identifier"),
     yearForUrnOf: childYearOf("ieee_identifier"),
+    carryRuntimeState: (source, rebuilt, hash) => {
+      const csaString = source["csa_string"];
+      if (rebuilt["csa_string"] !== undefined || typeof csaString !== "string") return;
+      rebuilt["csa_string"] = hash["year"] === undefined ? csaString.replace(CSA_YEAR_SUFFIX, "") : csaString;
+    },
   },
 );
 

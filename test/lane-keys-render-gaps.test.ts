@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { grammarImplementation, laneKeysOf, norm, undatedNorm } from "../src/index.js";
+import { AddendumDocumentClass } from "../src/flavors/bsi/model.js";
 
 interface RenderGapRow {
   flavor: string;
@@ -63,6 +64,69 @@ const RENDER_GAP_ROWS: readonly RenderGapRow[] = [
   { flavor: "ieee", input: "IEC/IEEE 60214-2:2019", dated: "IEC/IEEE 60214-2:2019", undated: "IEC/IEEE 60214-2", allParts: "IEC/IEEE 60214" },
   { flavor: "asme", input: "ASME B1.1-2003 (R2008)", dated: "ASME B1.1-2003 (R2008)", undated: "ASME B1.1", allParts: "ASME B1.1" },
   { flavor: "ieee", input: "IEEE Std 802.3-2008 (R2010)", dated: "IEEE Std 802.3-2008 (R2010)", undated: "IEEE Std 802.3", allParts: "IEEE Std 802" },
+  {
+    flavor: "bsi",
+    input: "BS 1902-2.3:Addendum No. 1:1976",
+    dated: "BS 1902-2.3:Addendum No. 1:1976",
+    undated: "BS 1902-2.3:Addendum No. 1:1976",
+    allParts: "BS 1902:Addendum No. 1:1976",
+  },
+  {
+    flavor: "bsi",
+    input: "BS 449-2:1969 Addendum No. 1:1975",
+    dated: "BS 449-2:1969 Addendum No. 1:1975",
+    undated: "BS 449-2 Addendum No. 1:1975",
+    allParts: "BS 449 Addendum No. 1:1975",
+  },
+  {
+    flavor: "ieee",
+    input: "IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17",
+    dated: "IEEE Std 844.1-2017/CSA C22.2 NO. 293.1-17",
+    undated: "IEEE Std 844.1/CSA C22.2 NO. 293.1",
+    allParts: "IEEE Std 844/CSA C22.2 NO. 293.1",
+  },
+  {
+    flavor: "ieee",
+    input: "IEEE Std 844.2-2017/CSA C293.2-17",
+    dated: "IEEE Std 844.2-2017/CSA C293.2-17",
+    undated: "IEEE Std 844.2/CSA C293.2",
+    allParts: "IEEE Std 844/CSA C293.2",
+  },
+  {
+    flavor: "ieee",
+    input: "IEEE Std 844.3-2019/CSA C22.2 No. 293.3:19",
+    dated: "IEEE Std 844.3-2019/CSA C22.2 NO. 293.3:19",
+    undated: "IEEE Std 844.3/CSA C22.2 NO. 293.3",
+    allParts: "IEEE Std 844/CSA C22.2 NO. 293.3",
+  },
+  {
+    flavor: "ieee",
+    input: "IEEE Std 844.4-2019/CSA C293.4:19",
+    dated: "IEEE Std 844.4-2019/CSA C293.4:19",
+    undated: "IEEE Std 844.4/CSA C293.4",
+    allParts: "IEEE Std 844/CSA C293.4",
+  },
+  {
+    flavor: "csa",
+    input: "CAN/CSA-C22.2 NO. 60601-1-6:11 + A1:15 + A2:21 (R2021) (CONSOLIDATED)",
+    dated: "CAN/CSA-C22.2-60601-1-6:11 + A1:15 + A2:21 (R2021)",
+    undated: "CAN/CSA-C22.2-60601-1-6 + A1:15 + A2:21",
+    allParts: "CAN/CSA-C22.2-60601-1-6 + A1:15 + A2:21",
+  },
+  {
+    flavor: "csa",
+    input: "CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022) (CONSOLIDATED)",
+    dated: "CAN/CSA-C22.2-60601-1:14 + A2:22 (R2022)",
+    undated: "CAN/CSA-C22.2-60601-1 + A2:22",
+    allParts: "CAN/CSA-C22.2-60601-1 + A2:22",
+  },
+  {
+    flavor: "csa",
+    input: "CAN/CSA-C22.2-60601-1-6:11 + A1:15 + A2:21 (R2021)",
+    dated: "CAN/CSA-C22.2-60601-1-6:11 + A1:15 + A2:21 (R2021)",
+    undated: "CAN/CSA-C22.2-60601-1-6 + A1:15 + A2:21",
+    allParts: "CAN/CSA-C22.2-60601-1-6 + A1:15 + A2:21",
+  },
 ];
 
 function parse(flavor: string, input: string) {
@@ -97,4 +161,31 @@ test("the IEEE joint development edition face parses back to the same identifier
     const identifier = parse("ieee", input);
     assert.deepEqual(parse("ieee", identifier.toHuman()).toHash(), identifier.toHash());
   }
+});
+
+test("the BSI addendum renders one space before its number and keeps its component record", () => {
+  for (const [input, human] of [
+    ["BS 1902-2.3:Addendum No.  1:1976", "BS 1902-2.3:Addendum No. 1:1976"],
+    ["BS 2000-0:Addendum  1:1983", "BS 2000-0:Addendum 1:1983"],
+    ["BS 449-2:1969 Addendum No.  1:1975", "BS 449-2:1969 Addendum No. 1:1975"],
+  ] as const) {
+    const identifier = parse("bsi", input);
+    assert.equal(identifier.toHuman(), human);
+    assert.deepEqual(parse("bsi", human).toHash(), identifier.toHash());
+  }
+});
+
+test("the IEEE/CSA dual id keeps its component record without the CSA half", () => {
+  assert.deepEqual(parse("ieee", "IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17").toHash(), {
+    _type: "pubid:ieee:csa-dual-published",
+    year: "2017",
+    ieee_identifier: { _type: "pubid:ieee:standard", year: "2017", number: "844", parts: ["1"], separator: ".", stage: "Std" },
+    stage: "Std",
+  });
+});
+
+test("the BSI addendum without a year renders no colon after its number", () => {
+  const base = parse("bsi", "BS 2000-0");
+  const addendum = new AddendumDocumentClass({ base, addendum_number: "1", addendum_type: "No." } as Record<string, unknown>);
+  assert.equal(addendum.toHuman(), "BS 2000-0:Addendum No. 1");
 });
