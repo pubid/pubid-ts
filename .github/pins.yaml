@@ -14,4 +14,4 @@ testsuite_ref: 9c5b4bf2cccdf479ab76fc27333dce41d33d497f
 # ETS/ISP/IS faces, itu the revision space and the corrigendum word —
 # merged with main's flywheel committee-publisher tokens. The vendored
 # grammar artifacts re-vendor this ref.
-grammar_ref: cec9ee8
+grammar_ref: cec9ee88fb930943059b31d22aa6dcd69275da41
