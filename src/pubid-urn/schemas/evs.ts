@@ -19,6 +19,8 @@ export const evsSchema = define("evs", (s) => {
   s.atom("supplements.*.number", "supnumber");
   s.atom("supplements.*.year", "supyear");
   s.atom("draft_prefix", "draftprefix", "bool");
+  s.atom("modification", "mod", "bool");
+  s.atom("edition", "ed");
 
   s.facet("separator", "separator");
   s.facet("supplements.*.separator", "supseparator");

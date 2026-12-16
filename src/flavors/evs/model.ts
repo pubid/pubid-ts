@@ -5,9 +5,10 @@ import { keyValue, extendAttributes, type FieldMapping } from "../../model/attri
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { CenIdentifier } from "../cen_cenelec/model.js";
 
-/** The amendment words: "A" (the CEN-style face) and "AMD" (the EVS
- *  spelling, which alone takes the space separator). */
-export const AMENDMENT_KINDS = ["A", "AMD"];
+/** The amendment words: "A" (the CEN-style face), "AMD" (the EVS
+ *  spelling, which alone takes the space separator) and the draft
+ *  amendment "prA" ("EVS-ISO 6107:2021/prA1"). */
+export const AMENDMENT_KINDS = ["A", "AMD", "prA"];
 /** The corrigendum words: "AC" (the CEN-style face) and "COR". */
 export const CORRIGENDUM_KINDS = ["AC", "COR"];
 export const NATIONAL_ANNEX_KIND = "NA";
@@ -97,23 +98,16 @@ class EvsUrnGenerator extends BaseUrnGenerator<EvsIdentifier> {
         throw new Error(`expected adopted CEN URN, got ${JSON.stringify(adoptedUrn)}`);
       }
       segments.push(...adoptedUrn.slice(CEN_NAMESPACE.length).split(":"));
-    } else if (id instanceof EtsAdoption) {
-      // The ETSI adoption keys under its own org token, the part chain
-      // joined onto the number as every adoption prints it. URN
-      // segments carry no spaces: the ETSI space-separated number
-      // dash-joins ("300-049-1"), like the joint org below.
-      segments.push("ets");
-      segments.push(
-        (id.part !== undefined ? `${id.number}-${id.part}` : (id.number ?? "")).replaceAll(" ", "-"),
-      );
-      if (id.year !== undefined) segments.push(id.year);
     } else if (id instanceof InternationalAdoption) {
       // The joint org takes the CEN copublisher spelling ("iso-iec",
       // cen_cenelec/model.ts), so the direct adoption of an ISO/IEC text
       // keys where the EN adoption of the same text does (pubid#823).
-      // Multi-word org faces ("EN ISP") dash-join the same way.
+      // Multi-word org faces ("EN ISP", "ISO/IEC TR") dash-join the same
+      // way, as the gem's urn_generator.rb tr("/ ", "--") does. The ETS
+      // face's edition ordinal keys too ("ed:1").
       segments.push((id.intl_org ?? "").toLowerCase().replaceAll("/", "-").replaceAll(" ", "-"));
       segments.push(id.part !== undefined ? `${id.number}-${id.part}` : (id.number ?? ""));
+      if (id.edition !== undefined) segments.push("ed", id.edition);
       if (id.year !== undefined) segments.push(id.year);
     } else {
       const est = id as EstonianStandard; // instanceof narrowing via the else branch
@@ -239,14 +233,18 @@ export class InternationalAdoption extends EvsIdentifier {
   declare readonly intl_org: string | undefined;
   declare readonly number: string | undefined;
   declare readonly part: string | undefined;
+  declare readonly edition: string | undefined;
   declare readonly year: string | undefined;
+  declare readonly modification: boolean | undefined;
   static polymorphicName = "pubid:evs:international-adoption";
   static urnGenerator = EvsUrnGenerator;
   static attributes = extendAttributes(EvsIdentifier, {
     number: { type: "string" },
     part: { type: "string" },
     intl_org: { type: "string" },
+    edition: { type: "string" },
     year: { type: "string" },
+    modification: { type: "boolean" as const, default: false },
     language: { type: "string" as const },
     draft_prefix: { type: "boolean" as const, default: false },
     supplements: { type: EvsSupplement, collection: true },
@@ -255,7 +253,9 @@ export class InternationalAdoption extends EvsIdentifier {
     { wire: "number", to: "number" },
     { wire: "part", to: "part" },
     { wire: "intl_org", to: "intl_org" },
+    { wire: "edition", to: "edition" },
     { wire: "year", to: "year" },
+    { wire: "modification", to: "modification" },
     { wire: "draft_prefix", to: "draft_prefix" },
     { wire: "language", to: "language" },
     { wire: "supplements", to: "supplements" },
@@ -264,55 +264,11 @@ export class InternationalAdoption extends EvsIdentifier {
   protected body(): string {
     let org = `${this.intl_org} ${this.number}`;
     if (this.part !== undefined) org += `-${this.part}`;
+    if (this.modification === true) org += "-MOD";
+    // The ETSI ordinal of the ETS face ("EVS-ETS 300 049-1 ed.1:1994").
+    if (this.edition !== undefined) org += ` ed.${this.edition}`;
     if (this.year !== undefined) org += `:${this.year}`;
     return org;
-  }
-}
-
-/** The EVS adoption of an ETSI European Telecommunications Standard
- * ("EVS-ETS 300 049-1 ed.1:1994"; grammar 0.6.0, relaton-data-evs#5).
- * The ETS designation is its own printed face — the space-separated
- * number, the part chain, an amendment BEFORE the edition (it belongs
- * to the ETS document, not to the EVS chain) and the ETSI edition
- * ordinal — so it takes a class of its own beside the
- * InternationalAdoption, whose surface has no slot for the edition or
- * the designation-internal amendment. */
-export class EtsAdoption extends EvsIdentifier {
-  declare readonly number: string | undefined;
-  declare readonly part: string | undefined;
-  declare readonly edition: string | undefined;
-  declare readonly amendment: EvsSupplement | undefined;
-  declare readonly year: string | undefined;
-  static polymorphicName = "pubid:evs:ets-adoption";
-  static urnGenerator = EvsUrnGenerator;
-  static attributes = extendAttributes(EvsIdentifier, {
-    number: { type: "string" },
-    part: { type: "string" },
-    edition: { type: "string" },
-    amendment: { type: EvsSupplement },
-    year: { type: "string" },
-    language: { type: "string" as const },
-    draft_prefix: { type: "boolean" as const, default: false },
-    supplements: { type: EvsSupplement, collection: true },
-  });
-  static mappings: FieldMapping[] = keyValue(
-    { wire: "number", to: "number" },
-    { wire: "part", to: "part" },
-    { wire: "edition", to: "edition" },
-    { wire: "amendment", to: "amendment" },
-    { wire: "year", to: "year" },
-    { wire: "draft_prefix", to: "draft_prefix" },
-    { wire: "language", to: "language" },
-    { wire: "supplements", to: "supplements" },
-  );
-
-  protected body(): string {
-    let body = `ETS ${this.number ?? ""}`;
-    if (this.part !== undefined) body += `-${this.part}`;
-    if (this.amendment !== undefined) body += this.amendment.render();
-    if (this.edition !== undefined) body += ` ed.${this.edition}`;
-    if (this.year !== undefined) body += `:${this.year}`;
-    return body;
   }
 }
 
@@ -386,5 +342,4 @@ export class Guidelines extends EvsIdentifier {
 registerType(Guidelines as unknown as IdentifierStatic);
 registerType(NationalAdoption as unknown as IdentifierStatic);
 registerType(InternationalAdoption as unknown as IdentifierStatic);
-registerType(EtsAdoption as unknown as IdentifierStatic);
 registerType(EstonianStandard as unknown as IdentifierStatic);

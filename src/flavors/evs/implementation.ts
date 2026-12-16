@@ -14,7 +14,7 @@ import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
 import { buildCenIdentifier } from "../cen_cenelec/implementation.js";
-import { EtsAdoption, EstonianStandard, EvsSupplement, Guidelines, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
+import { EstonianStandard, EvsSupplement, Guidelines, InternationalAdoption, NATIONAL_ANNEX_KIND, NationalAdoption } from "./model.js";
 
 /**
  * Port of lib/pubid/evs/builder.rb — the :adopted subtree (from the
@@ -72,9 +72,15 @@ function buildIdentifier(
     const intl = d["intl"] as TreeObject;
     id = new InternationalAdoption({
       number: String(intl["number"] ?? ""),
-      part: intl["part"] !== undefined ? String(intl["part"]) : undefined,
+      // The IEV paragraph part prints in parentheses
+      // ("EVS-IEC 60050(161):2000"): the part is the ordinal alone.
+      part: intl["part"] !== undefined
+        ? String(intl["part"])
+        : intl["part_paren"] !== undefined ? String(intl["part_paren"]) : undefined,
       intl_org: String(intl["intl_org"] ?? ""),
       year: intl["year"] !== undefined ? String(intl["year"]) : undefined,
+      // "EVS-ISO 1928-MOD:2021": the modified-adoption marker.
+      modification: intl["mod_mark"] !== undefined,
       separator, draft_prefix: draft, supplements,
     }) as unknown as Identifier;
   } else if (d["isp"] !== undefined) {
@@ -92,10 +98,12 @@ function buildIdentifier(
       separator, draft_prefix: draft, supplements,
     }) as unknown as Identifier;
   } else if (d["ets"] !== undefined) {
-    // "EVS-ETS 300 049-1 ed.1:1994" — the ETSI adoption. The ETS face's
-    // edition ordinal and its designation-internal amendment (printed
-    // before the edition) have no slot on the InternationalAdoption, so
-    // the face takes its own class.
+    // "EVS-ETS 300 049-1 ed.1:1994" — the ETSI adoption. The printed face
+    // is the international-adoption surface with the kind word as its
+    // org ("ETS", the interim "I-ETS" or the "TBR" — grammar 0.6.0 and
+    // the wave-3 faces) plus the edition ordinal; the designation-internal
+    // amendment (printed before the edition) opens the supplement run, as
+    // builder.rb attach_supplements prepends it.
     const ets = d["ets"] as TreeObject;
     const amdRaw = isObj(ets["evs_amd"]) ? (ets["evs_amd"] as TreeObject) : undefined;
     const amendment = amdRaw !== undefined
@@ -108,13 +116,14 @@ function buildIdentifier(
         year: amdRaw["amd_year"] !== undefined ? String(amdRaw["amd_year"]) : undefined,
       })
       : undefined;
-    id = new EtsAdoption({
+    id = new InternationalAdoption({
+      intl_org: ets["ets_kind"] !== undefined ? String(ets["ets_kind"]) : "ETS",
       number: String(ets["number"] ?? ""),
       part: ets["part"] !== undefined ? String(ets["part"]) : undefined,
       edition: ets["edition"] !== undefined ? String(ets["edition"]) : undefined,
-      amendment,
       year: ets["year"] !== undefined ? String(ets["year"]) : undefined,
-      separator, draft_prefix: draft, supplements,
+      separator, draft_prefix: draft,
+      supplements: amendment !== undefined ? [amendment, ...supplements] : supplements,
     }) as unknown as Identifier;
   } else {
     const plain = (d["plain"] ?? {}) as TreeObject;
