@@ -309,7 +309,8 @@ describe("worker parse, the widened index-gap artifacts", () => {
     const resolve = await workerForeignResolver(parsanolWasm);
     const evs = resolve("evs")!;
     const ets = evs.parse("EVS-ETS 300 049-1 ed.1:1994");
-    expect(ets.toHash()["_type"]).toBe("pubid:evs:ets-adoption");
+    expect(ets.toHash()["_type"]).toBe("pubid:evs:international-adoption");
+    expect(ets.toHash()["intl_org"]).toBe("ETS");
     expect(ets.toHash()).toMatchObject({ number: "300 049", part: "1", edition: "1", year: "1994" });
     expect(ets.toHuman()).toBe("EVS-ETS 300 049-1 ed.1:1994");
     const isp = evs.parse("EVS-EN ISP 10607-1:1999");

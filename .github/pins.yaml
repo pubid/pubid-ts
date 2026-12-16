@@ -6,10 +6,11 @@
 # comma spellings stay aliases). The bundled corpus regenerates against
 # this ref.
 testsuite_ref: a220c652fb3846912d02675ae1b82c01d23c78f2
-# pubid-grammar main 835c8a1a (pubid-grammar#191): the ieee joint
-# draft's external stage — the ISO face's draft date tail accepts the
-# colon year ("IEC/IEEE CDV P61111/D4:2026") and the IEEE face's draft
-# clause takes the comma `D=<STAGE>[-year]` designator
-# ("IEC/IEEE P61111/D4,D=CDV-2026"). The vendored grammar artifacts
-# re-vendor this ref.
-grammar_ref: 835c8a1ab2b2205e2fb47c479fa0846a2f672c7d
+# pubid-grammar main a3abb2b8 (pubid-grammar#192): the EVS wave-3
+# tracker faces (relaton-data-evs#5 third pass) — the joint
+# ISO/IEC/IEEE adoption, the typed ISO/IEC prefixes, the multi-level
+# part, the IEV paragraph part in parentheses (60050(161)), the
+# -MOD marker, the /prA1 draft amendment, the JUHEND guide, the TBR /
+# I-ETS ETSI families and the shop's ETS typos. The vendored evs
+# artifact (vendor/parg/evs.json) re-vendors this ref.
+grammar_ref: a3abb2b819b1e6f9fe2882c2d56b3869bcfa3713

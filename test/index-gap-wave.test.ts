@@ -159,19 +159,24 @@ test("sae: the 0.3.0 families carry their wire keys into the model", () => {
 test("evs: the ETS adoption, the ISP face and the IS supplement parse", () => {
   const impl = grammarImplementation("evs")!;
 
-  // The ETSI adoption takes its own class: the edition ordinal and the
-  // designation-internal amendment have no slot on the international
-  // adoption.
+  // The ETSI adoption is the international-adoption surface with the
+  // kind word as its org ("ETS") plus the edition ordinal (the gem's
+  // builder.build_ets builds an InternationalAdoption).
   const ets = roundTrip("evs", "EVS-ETS 300 049-1 ed.1:1994");
-  assert.equal(ets.hash["_type"], "pubid:evs:ets-adoption");
+  assert.equal(ets.hash["_type"], "pubid:evs:international-adoption");
+  assert.equal(ets.hash["intl_org"], "ETS");
   assert.equal(ets.hash["number"], "300 049");
   assert.equal(ets.hash["part"], "1");
   assert.equal(ets.hash["edition"], "1");
   assert.equal(ets.hash["year"], "1994");
-  // The amendment printed before the edition belongs to the ETS face;
+  // The amendment printed before the edition opens the supplement run;
   // its own year prints on the amendment.
   const amd = roundTrip("evs", "EVS-ETS 300 288/A1:2001");
-  assert.deepEqual(amd.hash["amendment"], { kind: "A", separator: "/", number: "1", year: "2001" });
+  assert.deepEqual((amd.hash["supplements"] as Record<string, unknown>[])[0],
+    { kind: "A", separator: "/", number: "1", year: "2001" });
+  // The pre-edition amendment prints after the year canonically.
+  assert.equal(impl.parse("EVS-ETS 300 135/A1 ed.1:2006").toHuman(),
+    "EVS-ETS 300 135 ed.1:2006/A1");
   // One printed after the year reaches the EVS supplement run.
   const chained = roundTrip("evs", "EVS-ETS 300 297:2001/A1:2002");
   assert.equal((chained.hash["supplements"] as Record<string, unknown>[])[0]!["kind"], "A");
