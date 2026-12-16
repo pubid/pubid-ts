@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { parse as parseUrn } from "../src/pubid-urn/index.js";
 
 // The wave-3 EVS faces (pubid-grammar #192, relaton-data-evs#5 third
 // pass): the joint ISO/IEC/IEEE adoption, the typed ISO/IEC prefixes,
@@ -96,5 +97,21 @@ test("evs: the shop's ETS typos normalize to the canonical face", () => {
   ];
   for (const [input, canonical] of cases) {
     roundTrip(input, canonical);
+  }
+});
+
+test("evs: the wave-3 identifiers round-trip through the pubid URN", () => {
+  const impl = grammarImplementation("evs")!;
+  for (const input of [
+    "EVS-ETS 300 049-1 ed.1:1994",
+    "EVS-TBR 031 ed.1:2005",
+    "EVS-ISO 1928-MOD:2021",
+    "EVS-ISO/IEC TR 15271:1999",
+    "EVS-IEC 60050-161:2000",
+  ]) {
+    const id = impl.parse(input);
+    const urn = (id as unknown as { toPubidUrn(): string }).toPubidUrn();
+    const back = parseUrn(urn);
+    assert.deepEqual(back.toHash(), id.toHash(), input);
   }
 });
