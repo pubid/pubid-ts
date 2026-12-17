@@ -282,7 +282,11 @@ export function preprocessNist(input: string): PreprocessorResult {
   if (cleaned.includes("CIRC")) {
     cleaned = cleaned.replace(/(CIRC[ .])(supp?)(\d{4})e(\d{4})(?=\s|$)/g, "$1$2$3-$4");
   }
-  cleaned = cleaned.replace(/\b(HB|HB\s+)[^:\s.]*?(\d+)e(\d{4})(?=\s|$)/g, "$1$2-$3");
+  // The handbook number keeps its dash prefix ("HB 105-1e2019" ->
+  // "HB 105-1-2019"): digits and dashes only, so a volume suffix
+  // ("HB 146v1-1991") keeps the year in its e form (pubid#1 NIST
+  // handbook round).
+  cleaned = cleaned.replace(/\b(HB\s*)(\d[\d-]*)e(\d{4})(?=\s|$)/g, "$1$2-$3");
   cleaned = cleaned.replace(/\b(OWMWP|OWMWP\s*)[^:\s]*?(\d{2})-(\d{2})e(\d{4})(?=\s|$)/g, "$1$2-$3-$4");
   cleaned = cleaned.replace(/\b(RPT|RPT\s*)([^:\s]*?)(\d{4})e(\d{4})(?=\s|$)/g, (match, prefix: string, sep: string, first: string, second: string) =>
     Number(first) < Number(second) ? `${prefix}${sep}${first}-${second}` : match,
@@ -333,10 +337,6 @@ export function preprocessNist(input: string): PreprocessorResult {
   // Update markers without a number render a phantom "1";
   // "…-upd" is the numberless spelling of "…-upd1".
   cleaned = cleaned.replace(/-upd$/, "-upd1");
-  // NIST-era handbook renumbering in the all-dash spelling ("NIST HB
-  // 150-1-2017" -> "NIST HB 1-2017"; NBS-era compound numbers keep
-  // their number).
-  cleaned = cleaned.replace(/\b(NIST HB\s+)(?:105|150)-(\d+)-(\d{4})(?=\s|$)/, "$1$2-$3");
 
   return { cleaned, format };
 }

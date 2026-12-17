@@ -26,7 +26,7 @@ const WORKER_ARTIFACT_GRAMMARS = [
   "amca", "doi", "isbn", "un",
   // The co-published ANSI side of an ieee adoption (relaton-api-js#188).
   "ansi",
-  "bipm", "bsi", "cen_cenelec", "csa", "evs", "gost", "iso", "jis", "oiml",
+  "bipm", "bsi", "cen_cenelec", "csa", "evs", "gost", "iso", "jis", "nema", "oiml",
 ];
 
 const grammars = process.argv.slice(2).length > 0 ? process.argv.slice(2) : WORKER_ARTIFACT_GRAMMARS;

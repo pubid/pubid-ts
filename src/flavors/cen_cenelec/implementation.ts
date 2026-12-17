@@ -255,6 +255,23 @@ class CenBuilder {
     if (baseData["edition"] !== undefined) {
       attrs["edition"] = str(baseData["edition"]);
     }
+    // The interpretation sheet (pubid#865) and the draft-amendment suffix
+    // (pubid#866): the printed separators ride the spelling facets.
+    for (const field of [
+      "interpretation_sheet",
+      "interpretation_sheet_year",
+      "interpretation_sheet_separator",
+      "interpretation_sheet_year_separator",
+      "draft_amendment_stage",
+      "draft_amendment_number",
+      "draft_amendment_year",
+      "draft_amendment_separator",
+      "draft_amendment_year_separator",
+    ]) {
+      if (baseData[field] !== undefined) {
+        attrs[field] = str(baseData[field]);
+      }
+    }
     const year = str(baseData["year"]);
     if (year !== undefined) {
       const month = str(baseData["month"]);

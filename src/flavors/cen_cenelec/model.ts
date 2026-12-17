@@ -138,6 +138,19 @@ export abstract class CenIdentifier extends BaseIdentifier {
     publisher: { type: "string" },
     copublishers: { type: "string", collection: true },
     edition: { type: "string" },
+    // The interpretation sheet ("CLC/TS 50131-2-8:2012/IS1:2014",
+    // pubid#865) and the draft-amendment suffix ("EN 55013:2013/
+    // FprAB:2015", pubid#866): the printed separators are spelling facets
+    // with the canonical defaults "/" and ":".
+    interpretation_sheet: { type: "string" },
+    interpretation_sheet_year: { type: "string" },
+    interpretation_sheet_separator: { type: "string", default: "/", equalityIgnored: true },
+    interpretation_sheet_year_separator: { type: "string", default: ":", equalityIgnored: true },
+    draft_amendment_stage: { type: "string" },
+    draft_amendment_number: { type: "string" },
+    draft_amendment_year: { type: "string" },
+    draft_amendment_separator: { type: "string", default: "/", equalityIgnored: true },
+    draft_amendment_year_separator: { type: "string", default: ":", equalityIgnored: true },
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "number", to: "number" },
@@ -150,6 +163,15 @@ export abstract class CenIdentifier extends BaseIdentifier {
     { wire: "publisher", to: "publisher" },
     { wire: "copublishers", to: "copublishers" },
     { wire: "edition", to: "edition" },
+    { wire: "interpretation_sheet", to: "interpretation_sheet" },
+    { wire: "interpretation_sheet_year", to: "interpretation_sheet_year" },
+    { wire: "interpretation_sheet_separator", to: "interpretation_sheet_separator" },
+    { wire: "interpretation_sheet_year_separator", to: "interpretation_sheet_year_separator" },
+    { wire: "draft_amendment_stage", to: "draft_amendment_stage" },
+    { wire: "draft_amendment_number", to: "draft_amendment_number" },
+    { wire: "draft_amendment_year", to: "draft_amendment_year" },
+    { wire: "draft_amendment_separator", to: "draft_amendment_separator" },
+    { wire: "draft_amendment_year_separator", to: "draft_amendment_year_separator" },
   );
 
   declare readonly number: string | undefined;
@@ -163,6 +185,15 @@ export abstract class CenIdentifier extends BaseIdentifier {
   declare readonly publisher: string | undefined;
   declare readonly copublishers: string[] | undefined;
   declare readonly edition: string | undefined;
+  declare readonly interpretation_sheet: string | undefined;
+  declare readonly interpretation_sheet_year: string | undefined;
+  declare readonly interpretation_sheet_separator: string | undefined;
+  declare readonly interpretation_sheet_year_separator: string | undefined;
+  declare readonly draft_amendment_stage: string | undefined;
+  declare readonly draft_amendment_number: string | undefined;
+  declare readonly draft_amendment_year: string | undefined;
+  declare readonly draft_amendment_separator: string | undefined;
+  declare readonly draft_amendment_year_separator: string | undefined;
 
   root(): CenIdentifier {
     return this;
@@ -258,6 +289,21 @@ function renderSingle(id: CenIdentifier, classShort: string): string {
     result += `:${id.date.render()}`;
   }
   if (id.edition !== undefined) result += ` ED${id.edition}`;
+  // The interpretation sheet ("CLC/TS 50131-2-8:2012/IS1:2014", pubid#865)
+  // and the draft-amendment suffix ("EN 55013:2013/FprAB:2015", pubid#866)
+  // print after the edition in the grammar's order, with their separators.
+  if (id.interpretation_sheet !== undefined) {
+    result += `${id.interpretation_sheet_separator ?? "/"}IS${id.interpretation_sheet}`;
+    if (id.interpretation_sheet_year !== undefined) {
+      result += `${id.interpretation_sheet_year_separator ?? ":"}${id.interpretation_sheet_year}`;
+    }
+  }
+  if (id.draft_amendment_number !== undefined) {
+    result += `${id.draft_amendment_separator ?? "/"}${id.draft_amendment_stage ?? ""}${id.draft_amendment_number}`;
+    if (id.draft_amendment_year !== undefined) {
+      result += `${id.draft_amendment_year_separator ?? ":"}${id.draft_amendment_year}`;
+    }
+  }
   return result;
 }
 
@@ -413,8 +459,32 @@ class CenUrnGenerator extends BaseUrnGenerator<CenIdentifier> {
     }
     const code = id.typedStage?.stage_code;
     if (code !== undefined && code !== "published") parts.push(`stage.${code}`);
+    // The interpretation sheet ("CLC/TS 50131-2-8:2012/IS1:2014" →
+    // urn:cen:clc:50131-2-8:2012:is:1:2014): the EVS supplement
+    // vocabulary's own word for the IS face.
+    if (id.interpretation_sheet !== undefined) {
+      parts.push("is", id.interpretation_sheet);
+      if (id.interpretation_sheet_year !== undefined) parts.push(id.interpretation_sheet_year);
+    }
+    // The draft-amendment suffix ("EN 55013:2013/FprAB:2015" →
+    // urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal).
+    if (id.draft_amendment_number !== undefined) {
+      parts.push("amd", id.draft_amendment_number);
+      if (id.draft_amendment_year !== undefined) parts.push(id.draft_amendment_year);
+      const amdStage = draftAmendmentStageCode(id.draft_amendment_stage);
+      if (amdStage !== undefined) parts.push(`stage.${amdStage}`);
+    }
     return parts.join(":");
   }
+}
+
+/** The stage code a draft-amendment prefix maps to (the document stage
+ *  segment's vocabulary): Fpr is the final proposal stage (FprEN), pr the
+ *  proposal stage (prEN). */
+function draftAmendmentStageCode(stage: string | undefined): string | undefined {
+  if (stage === "Fpr") return "final_proposal";
+  if (stage === "pr") return "proposal";
+  return undefined;
 }
 
 // --- Class family --------------------------------------------------------------

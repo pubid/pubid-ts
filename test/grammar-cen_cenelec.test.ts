@@ -95,3 +95,49 @@ test("cen_cenelec reads the HD sheet and the dotted part (pubid#826)", () => {
   assert.equal(hash["part"], "7.711");
   assert.equal(hash["part_separator"], ".");
 });
+
+test("cen_cenelec parses the interpretation sheet and the FprAB suffix (pubid#865, #866)", () => {
+  const impl = grammarImplementation("cen_cenelec")!;
+  // The interpretation sheet prints with "/" or " " and ":" or "-".
+  assert.equal(
+    impl.parse("CLC/TS 50131-2-8:2012/IS1:2014").toHuman(),
+    "CLC/TS 50131-2-8:2012/IS1:2014",
+  );
+  assert.equal(
+    impl.parse("CLC/TS 50131-2-8:2012 IS1:2014").toHuman(),
+    "CLC/TS 50131-2-8:2012 IS1:2014",
+  );
+  assert.equal(
+    impl.parse("CLC/TS 50131-2-8:2012 IS1-2014").toHuman(),
+    "CLC/TS 50131-2-8:2012 IS1-2014",
+  );
+  assert.deepEqual(impl.parse("CLC/TS 50131-2-8:2012/IS1:2014").toHash(), {
+    _type: "pubid:cencenelec:technical-specification",
+    number: "50131",
+    part: "2-8",
+    year: "2012",
+    publisher: "CLC",
+    interpretation_sheet: "1",
+    interpretation_sheet_year: "2014",
+  });
+  assert.equal(
+    impl.parse("CLC/TS 50131-2-8:2012/IS1:2014").toUrn(),
+    "urn:cen:clc:50131-2-8:2012:is:1:2014",
+  );
+  // The draft-amendment suffix: Fpr/pr + designator, optional year.
+  assert.equal(impl.parse("EN 55013:2013/FprAB:2015").toHuman(), "EN 55013:2013/FprAB:2015");
+  assert.equal(impl.parse("EN 55013:2013 FprAB").toHuman(), "EN 55013:2013 FprAB");
+  assert.equal(impl.parse("EN 285:2015/FprA1").toHuman(), "EN 285:2015/FprA1");
+  assert.deepEqual(impl.parse("EN 55013:2013/FprAB:2015").toHash(), {
+    _type: "pubid:cencenelec:european-norm",
+    number: "55013",
+    year: "2013",
+    draft_amendment_stage: "Fpr",
+    draft_amendment_number: "AB",
+    draft_amendment_year: "2015",
+  });
+  assert.equal(
+    impl.parse("EN 55013:2013/FprAB:2015").toUrn(),
+    "urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal",
+  );
+});

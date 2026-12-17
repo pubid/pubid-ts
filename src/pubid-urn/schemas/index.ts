@@ -46,6 +46,7 @@ import { isoSchema } from "./iso.js";
 import { ituSchema } from "./itu.js";
 import { jcgmSchema } from "./jcgm.js";
 import { jisSchema } from "./jis.js";
+import { nemaSchema } from "./nema.js";
 import { nistSchema } from "./nist.js";
 import { oasisSchema } from "./oasis.js";
 import { ogcSchema } from "./ogc.js";
@@ -101,6 +102,7 @@ export const PUBID_URN_SCHEMAS: FlavorSchema[] = [
   ituSchema,
   jcgmSchema,
   jisSchema,
+  nemaSchema,
   nistSchema,
   oasisSchema,
   ogcSchema,
