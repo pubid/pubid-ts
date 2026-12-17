@@ -6,10 +6,9 @@
 # v2.0.76 freeze and the NIST handbook round. The bundled corpus
 # regenerates against this ref.
 testsuite_ref: 0af193b8c55270c32b22b4503f66d584dacafac2
-# pubid-grammar main 088af001 (pubid-grammar#194): the cen_cenelec 0.4.0
-# interpretation_sheet + draft_amendment faces, the EVS spine retarget
-# (evs 0.7.0 → cen_cenelec.base_identifier) and the new nema 0.1.0
-# grammar, riding the joint ISO/CIE identifier round (#193). The
-# vendored artifacts (cen_cenelec, evs, nema, iso, cie) re-vendor this
-# ref.
-grammar_ref: 088af0011f9fc3c74049cc6ce5eb647280e4a700
+# pubid-grammar main 2176a060 (pubid-grammar#195, riding #194/#193): the
+# SAE wave-4 tracker faces (relaton-data-sae#5 fourth pass) — the new SAE
+# family tokens, the joint families, the EIA/GEIA legacy alpha codes,
+# the month-first dates, the quarter/version marks, the dot suffix and
+# the alphanumeric tail. The vendored sae artifact re-vendors this ref.
+grammar_ref: 2176a060d3aac16003784c9902a3d4902bd1d461

@@ -38,7 +38,17 @@ export class SaeType extends Component {
     // (grammar 0.3.0, relaton-data-sae#5): not in the historical table,
     // carried with the separator their rows print (AE4L-78, B-92.1/96
     // keep the hyphen; ANSIB92.2M, ARIC758-2 print glued).
-    AE4L: "-", ANSIB: "", AMSHHG: "", AMSLP: "", ARIC: "", B: "-",
+    AE4L: "-", ANSIB: "", AMSHHG: "", AMSLP: "", ARIC: "", B: "-", Z: "",
+    // The wave-4 tracker families (relaton-data-sae#5): the legacy and
+    // project families the SAE DOI suffixes print without a separator
+    // (SAE CRB1, SAE TAHB0009, SAE SAE1001), and the joint ones whose
+    // printed form keeps the punctuation (SAE ISO/SAE21434,
+    // SAE IEEE/SAEAS6675, SAE IAASS-SSI-1700, SAE SS_V2X_001).
+    CRB: "", CS: "", CTI: "", DMG: "", EDIB: "", EMCB: "", EQB: "",
+    GEB: "", HEB: "", "HRCS-PRP": "", IA: "", "IAASS-SSI": "-", ICS: "",
+    "IEEE/SAEAS": "", IEEEEIA: "", "I/S": "", "ISO/SAE": "", RB: "",
+    RS: "", SAE: "", SMSOLUTIONS: "", SS_V2X: "_", STD: "", SYSB: "",
+    TAHB: "", TASTD: "", TB: "",
   };
 
   /** Hyphen-free spelling => printed form. */
@@ -170,6 +180,8 @@ export class SaeIdentifier extends BaseIdentifier {
     appendix_revision: { type: "string" },
     section: { type: "string" },
     mark: { type: "string" },
+    // The wave-4 dot suffix (ISO/SAE21434.D1).
+    dot_mark: { type: "string" },
   });
   static urnGenerator = SaeUrnGenerator;
 
@@ -190,6 +202,7 @@ export class SaeIdentifier extends BaseIdentifier {
   declare readonly appendix_revision: string | undefined;
   declare readonly section: string | undefined;
   declare readonly mark: string | undefined;
+  declare readonly dot_mark: string | undefined;
 
   /** lutaml initializes attribute defaults on every instance (the Ruby
    * `default: -> { "SAE" }`); serialization still drops the default
@@ -229,6 +242,7 @@ export class SaeIdentifier extends BaseIdentifier {
     if (this.revision !== undefined && !dash) code += this.revision;
     if (this.amendment !== undefined) code += `_A${this.amendment}`;
     if (this.mark !== undefined) code += `_${this.mark}`;
+    if (this.dot_mark !== undefined) code += `.${this.dot_mark}`;
     return code;
   }
 
