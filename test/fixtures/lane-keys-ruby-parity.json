@@ -2,7 +2,8 @@
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
   "pubid_ref": "9686275c5e384f8b686b0b3cb204b8df470dff4e",
-  "rows_per_flavor": 20
+  "rows_per_flavor": 20,
+  "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },
  "rows": [
   {
@@ -5933,6 +5934,83 @@
    "dated": "XEP0397",
    "undated": "XEP0397",
    "all_parts": "XEP0397"
+  },
+  {
+   "flavor": "bsi",
+   "input": "BS 2742:Addendum No. 1:1972",
+   "dated": "BS2742:ADDENDUMNO.1:1972",
+   "undated": "BS2742:ADDENDUMNO.1:1972",
+   "all_parts": "BS2742:ADDENDUMNO.1:1972"
+  },
+  {
+   "flavor": "bsi",
+   "input": "BS 6034:1981:Addendum No. 1:1986",
+   "dated": "BS6034:1981:ADDENDUMNO.1:1986",
+   "undated": "BS6034:ADDENDUMNO.1:1986",
+   "all_parts": "BS6034:ADDENDUMNO.1:1986"
+  },
+  {
+   "flavor": "bsi",
+   "input": "BS 449-2:1969 Addendum No. 1:1975",
+   "dated": "BS449-2:1969ADDENDUMNO.1:1975",
+   "undated": "BS449-2ADDENDUMNO.1:1975",
+   "all_parts": "BS449ADDENDUMNO.1:1975"
+  },
+  {
+   "flavor": "bsi",
+   "input": "BS 7273-4:2015+A1:2021",
+   "dated": "BS7273-4:2015+A1:2021",
+   "undated": "BS7273-4+A1:2021",
+   "all_parts": "BS7273+A1:2021"
+  },
+  {
+   "flavor": "iso",
+   "input": "ISO 1234:2000/Amd 1:2005",
+   "dated": "ISO1234:2000/AMD1:2005",
+   "undated": "ISO1234/AMD1",
+   "all_parts": "ISO1234/AMD1"
+  },
+  {
+   "flavor": "ieee",
+   "input": "IEEE Std 802.3-2008 (R2010)",
+   "dated": "IEEESTD802.3-2008(R2010)",
+   "undated": "IEEESTD802.3",
+   "all_parts": "IEEESTD802"
+  },
+  {
+   "flavor": "iec",
+   "input": "IEC 60285-/1:1989",
+   "dated": "IEC60285/1:1989",
+   "undated": "IEC60285/1",
+   "all_parts": "IEC60285/1"
+  },
+  {
+   "flavor": "csa",
+   "input": "CAN/CSA-IEC 61000-4-14-01/A1:03 (R2022)",
+   "dated": "CAN/CSA-IEC61000-4-14-01/A1:03(R2022)",
+   "undated": "CAN/CSA-IEC61000-4-14-01/AMD1",
+   "all_parts": "CAN/CSA-IEC61000/AMD1"
+  },
+  {
+   "flavor": "cie",
+   "input": "CIE 232:2019/Cor1:2020",
+   "dated": "CIE232:2019/COR1:2020",
+   "undated": "CIE232-COR1",
+   "all_parts": "CIE232-COR1"
+  },
+  {
+   "flavor": "etsi",
+   "input": "ETSI ETS 300 092-1/A1/C1 ed.1 (1994-04)",
+   "dated": "ETSIETS300092-1/A1/C1ED.1(1994-04)",
+   "undated": "ETSIETS300092-1/A1/C1ED.1",
+   "all_parts": "ETSIETS300092/A1/C1"
+  },
+  {
+   "flavor": "ieee",
+   "input": "IEEE Std 802.16e-2005 and IEEE Std 802.16-2004/Cor. 1-2005",
+   "dated": "IEEESTD802.16E-2005ANDIEEESTD802.16-2004/COR.1-2005",
+   "undated": "IEEESTD802.16EANDIEEESTD802.16/COR.1",
+   "all_parts": "IEEESTD802ANDIEEESTD802/COR.1"
   }
  ]
 }

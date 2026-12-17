@@ -356,7 +356,7 @@ export class CieIdentical extends CieSingleIdentifier {
     ) {
       result +=
         this.language.format === "slash_colon"
-          ? `/${this.language.code}:${this.year}`
+          ? `/${this.language.code}${this.year !== undefined ? `:${this.year}` : ""}`
           : `/${this.language.code}${this.year}`;
     } else if (this.language?.format === "slash") {
       result += `/${this.language.code}`;

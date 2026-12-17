@@ -173,7 +173,7 @@ The all-parts lane: the identifier without its year, its parts and
 The dated lane: the normalized canonical (uppercased, de-spaced).
 
 ### `undated`
-The undated lane: the identifier without its year and date (the
+The undated lane: the identifier without its year, its date and its
 
 
 ## `laneKeysFrom`

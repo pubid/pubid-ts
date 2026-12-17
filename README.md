@@ -143,8 +143,14 @@ The lane keys follow the Ruby reference's own exclusion rules:
   `GOST 5724-75` gives `GOST5724`, `W3C CR-2dcontext-20121217` gives
   `W3CCR-2DCONTEXT`, and `NIST SP 800-53 Rev. 5` keeps `REV.5`. In
   arxiv, eu and ogc the year is a part of the number, so it stays.
-  Every colon-year and parenthesized date not followed by a dash is also
-  stripped (`(R2020)`, `+A2:2022`), as before.
+  A reaffirmation year goes with the year (`ASME B1.1-2003 (R2008)` gives
+  `ASMEB1.1`). A bsi or cen_cenelec amendment or corrigendum keeps its
+  own year, and a bsi addendum keeps its year: `EN 13250:2000/A1:2005`
+  gives `EN13250/A1:2005`, and `BS 2742:Addendum No. 1:1972` gives
+  `BS2742:ADDENDUMNO.1:1972`. An iso or iec amendment loses its year
+  (`ISO1234/AMD1`), as in Ruby. A supplement without its year prints
+  the Ruby face: `CAN/CSA-IEC 61000-4-14-01/A1:03 (R2022)` gives
+  `CAN/CSA-IEC61000-4-14-01/AMD1`.
 - `all_parts` is the norm of the identifier without its parts and its
   edition, as the Ruby `to_all_parts` identity gives it: `part`,
   `subpart`, `parts` and the flavor's `all_parts_edition_keys` (`date`,
@@ -156,10 +162,13 @@ The lane keys follow the Ruby reference's own exclusion rules:
 The identifier renders again from its component record without those
 facets (`fromHash`). When the record does not render the canonical again,
 the keys come from the string rule `laneKeysFrom`: it strips each parsed
-year and date and the parsed part, and never the digits of a document
-number. `test/lane-keys-ruby-parity.test.ts` compares the keys with the
-Ruby gem for a corpus sample (`node scripts/gen-lane-keys-ruby-parity.mjs
-<pubid-checkout>`) and pins each known difference. The derivation helpers
+year and date, every colon-year and parenthesized date not followed by a
+dash, and the parsed part, and never the digits of a document number.
+`test/lane-keys-ruby-parity.test.ts` compares the keys with the raw Ruby
+keys for a corpus sample plus the inputs in
+`test/fixtures/lane-keys-ruby-parity-extra.tsv`
+(`node scripts/gen-lane-keys-ruby-parity.mjs <pubid-checkout>`), and pins
+each known difference. The derivation helpers
 `norm` / `undatedNorm` / `allPartsNorm` / `structuralPart` /
 `laneKeysFrom` are exported individually. The flavor must be named: grammar-ported flavors
 parse open-endedly; the rest resolve over the bundled corpus. `parse`

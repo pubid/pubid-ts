@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { grammarImplementation, laneKeysOf, norm, undatedNorm } from "../src/index.js";
+import { grammarImplementation, laneKeysOf, norm } from "../src/index.js";
 import { AddendumDocumentClass } from "../src/flavors/bsi/model.js";
 
 interface RenderGapRow {
@@ -139,8 +139,8 @@ for (const row of RENDER_GAP_ROWS) {
   test(`the lane keys of ${row.flavor} ${row.input} follow the Ruby render`, () => {
     assert.deepEqual(laneKeysOf(parse(row.flavor, row.input)), {
       dated: norm(row.dated),
-      undated: undatedNorm(norm(row.undated)),
-      all_parts: undatedNorm(norm(row.allParts)),
+      undated: norm(row.undated),
+      all_parts: norm(row.allParts),
     });
   });
 }
