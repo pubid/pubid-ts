@@ -63,6 +63,19 @@ describe("worker parse (pubid-ts#232)", () => {
     expect(id.toHuman()).toBe("IEEE Std 802.3-2022");
   });
 
+  it("parses an IEEE id with an ANSI adoption as an adopted standard", async () => {
+    const ieee = await ieeeWorkerGrammarImplementation({ wasm: parsanolWasm });
+    const id = ieee.parse("IEEE Std 144-1971 (ANSI C37.24-1971)");
+    expect(id.toHash()["_type"]).toBe("pubid:ieee:adopted-standard");
+    expect(laneKeysOf(id).undated).toBe("IEEESTD144(ANSIC37.24)");
+  });
+
+  it("parses an OIML bulletin through the oiml worker entry", async () => {
+    const oiml = (await workerForeignResolver(parsanolWasm))("oiml")!;
+    const id = oiml.parse("OIML Bulletin 1960-01-01");
+    expect(id.toHash()).toMatchObject({ _type: "pubid:oiml:bulletin", number: "01", year: "1960", sequence: "01" });
+  });
+
   it("parses OIML R 49-1:2024 through the oiml worker entry (artifact lane)", async () => {
     const oiml = (await workerForeignResolver(parsanolWasm))("oiml")!;
     const id = oiml.parse("OIML R 49-1:2024");

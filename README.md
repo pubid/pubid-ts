@@ -228,11 +228,16 @@ dedicated worker entries with no `node:*` module in their import graph:
   `npm run artifact` so the two cannot drift). The ~2.7 MB wasm loads
   lazily on the first entry call, once per isolate; the parse calls
   themselves stay synchronous.
-- **oiml** never needed the artifact — its grammar is the pure-TS
-  parslet port. It lacked a flavor index; it now has one
-  (`dist/flavors/oiml/index.js`, the node barrel surface), and the
-  worker entry routes its co-published ISO side to the parg-free iso
-  implementation. No wasm at all.
+- The ieee worker entry resolves the co-published IEC and ANSI sides
+  through the iec and ansi worker entries, as the node entry does. Thus
+  `IEEE Std 144-1971 (ANSI C37.24-1971)` gives the same
+  `pubid:ieee:adopted-standard` and the same lane keys on both entries.
+- **oiml** runs its baked artifact over the same wasm engine. The
+  worker entry takes the wasm and a foreign resolver (normally
+  `workerForeignResolver(wasm)`) for its co-published ISO side.
+- `test/worker-artifact-parity.test.ts` compares the node entry and the
+  worker entry of each artifact flavor (ieee, oiml and ansi included) on
+  every corpus row.
 
 ## Worker-safe parse: the shared-builder family (pubid-ts#236)
 

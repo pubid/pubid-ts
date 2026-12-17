@@ -24,6 +24,8 @@ const WORKER_ARTIFACT_GRAMMARS = [
   // The hand-grammar replacements: every flavor parses through the baked
   // artifact on both lanes, so the pure-TS transcriptions go.
   "amca", "doi", "isbn", "un",
+  // The co-published ANSI side of an ieee adoption (relaton-api-js#188).
+  "ansi",
   "bipm", "bsi", "cen_cenelec", "csa", "evs", "gost", "iso", "jis", "oiml",
 ];
 

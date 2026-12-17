@@ -20,6 +20,7 @@ import type { FlavorImplementation } from "../conformance/implementation.js";
 import type { ForeignResolver } from "./foreign-resolver.js";
 import type { WorkerWasmInput } from "../parg/worker-engine.js";
 import { amcaWorkerGrammarImplementation } from "./amca/worker.js";
+import { ansiWorkerGrammarImplementation } from "./ansi/worker.js";
 import { apiWorkerGrammarImplementation } from "./api/worker.js";
 import { ashraeWorkerGrammarImplementation } from "./ashrae/worker.js";
 import { asmeWorkerGrammarImplementation } from "./asme/worker.js";
@@ -71,6 +72,7 @@ export async function workerForeignResolver(
   const resolve: ForeignResolver = (flavor) => map[flavor];
   const members: Array<[string, () => Promise<FlavorImplementation>]> = [
     ["amca", () => amcaWorkerGrammarImplementation(wasm)],
+    ["ansi", () => ansiWorkerGrammarImplementation(wasm)],
     ["api", () => apiWorkerGrammarImplementation(wasm)],
     ["ashrae", () => ashraeWorkerGrammarImplementation(wasm)],
     ["asme", () => asmeWorkerGrammarImplementation(wasm)],
