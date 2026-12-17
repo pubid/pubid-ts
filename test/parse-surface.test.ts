@@ -75,23 +75,6 @@ const CANONICAL_DIVERGED: Record<string, string> = {
   "nist:NIST FIPS 140-3": "FIPS PUB 140-3",
 };
 
-// The keys fixture's undated / allparts goldens come from the old Ruby
-// regex, which stripped any 19xx / 20xx run inside a document number and
-// left the delimiters of an ITU paren-year or an IEEE dash-year. These
-// rows pin the fixed keys instead. When the Ruby reference takes the same
-// rule and the fixture regenerates, this map empties.
-const UNDATED_FIXED: Record<string, { undated: string; allparts: string }> = {
-  "iso:ISO 11970:2025": { undated: "ISO11970", allparts: "ISO11970" },
-  "iso:ISO 20695:2020": { undated: "ISO20695", allparts: "ISO20695" },
-  "iso:ISO/AWI TR 19672": { undated: "ISO/AWITR19672", allparts: "ISO/AWITR19672" },
-  "iso:ISO/CDTS 19673.2": { undated: "ISO/CDTS19673.2", allparts: "ISO/CDTS19673.2" },
-  "iso:ISO/TS 21957:2023": { undated: "ISO/TS21957", allparts: "ISO/TS21957" },
-  "iso:ISO/WD 19736": { undated: "ISO/WD19736", allparts: "ISO/WD19736" },
-  "iso:ISO 19115 (all parts)": { undated: "ISO19115(ALLPARTS)", allparts: "ISO19115(ALLPARTS)" },
-  "itu:ITU-T G.7710/Y.1705 (2001)": { undated: "ITU-TG.7710/Y.1705", allparts: "ITU-TG.7710/Y.1705" },
-  "ieee:IEEE Std 802.3-2015": { undated: "IEEESTD802.3", allparts: "IEEESTD802.3" },
-};
-
 const ALL_PARTS_FROM_RUBY_TO_ALL_PARTS: Record<string, string> = {
   "iso:ISO/IEC DIR 1 IEC:1986": "ISO/IECDIR1",
   "iso:ISO/IEC DIR 1 IEC:1992": "ISO/IECDIR1",
@@ -178,9 +161,8 @@ const ALL_PARTS_FROM_RUBY_TO_ALL_PARTS: Record<string, string> = {
 
 function expectedKeys(row: KeysRow): KeysRow["keys"] {
   const key = `${row.flavor}:${row.input}`;
-  const fixed = { ...row.keys, ...UNDATED_FIXED[key] };
   const allparts = ALL_PARTS_FROM_RUBY_TO_ALL_PARTS[key];
-  return allparts === undefined ? fixed : { ...fixed, allparts };
+  return allparts === undefined ? row.keys : { ...row.keys, allparts };
 }
 
 /** Deterministic sample: about `stride` rows, evenly spread from the first. */
