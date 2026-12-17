@@ -3,8 +3,7 @@
 //! baked ansi.json is the only parsing input. The hand entry's direct
 //! `PubidRuntime.load("ansi")` retired from this lane; the substrate's
 //! runtime registration is the same node-only import graph the lane
-//! always had (ansi stays outside the worker registry, as before). The
-//! semantic delta lives in implementation.ts.
+//! always had. The semantic delta lives in implementation.ts.
 
 import type { TreeObject } from "../../grammar/engine.js";
 import { PubidRuntime } from "../../parg/runtime.js";

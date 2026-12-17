@@ -8,19 +8,25 @@
 //! `ieeeWorkerGrammarImplementation()` call pays the ~2.7 MB
 //! fetch/instantiate.
 //!
-//! Co-published routing: the iec side goes through the worker-safe iec
-//! worker entry (the iec node entry is parg-backed now). The ansi side
-//! has no worker implementation yet — adopted-standard ids carrying an
-//! ANSI part reject with the same "ANSI implementation unavailable" the
-//! node router produces for an unknown flavor. A consumer that ships an
-//! ansi implementation can inject it via `coPublished`.
+//! Co-published routing: the iec side goes through the iec worker
+//! entry and the ansi side through the ansi worker entry, as the node
+//! router uses the iec and ansi node entries. Thus an ANSI adoption
+//! ("IEEE Std 144-1971 (ANSI C37.24-1971)") gives the node model and
+//! the node lane keys (relaton-api-js#188). A consumer can inject other
+//! sides via `coPublished`.
+//!
+//! The default identifier binds through the substrate's reject contract
+//! (`parseBoundWith`), as the node entry's `substrate.parseBound` does,
+//! so a rejected input gives the node entry's message.
 //!
 //!     import { ieeeWorkerGrammarImplementation } from "@pubid/pubid/dist/flavors/ieee/worker.js";
 //!     const ieee = await ieeeWorkerGrammarImplementation(wasmOrUrl);
 //!     ieee.parse("IEEE Std 802.3-2022");
 
 import { workerPargRuntime, type WorkerWasmInput } from "../../parg/worker.js";
+import { parseBoundWith } from "../../parg/bound.js";
 import type { FlavorImplementation } from "../../conformance/implementation.js";
+import { ansiWorkerGrammarImplementation } from "../ansi/worker.js";
 import { iecWorkerGrammarImplementation } from "../iec/worker.js";
 import * as substrate from "./generated/substrate.js";
 import {
@@ -32,9 +38,22 @@ import {
  * identifier entry (the substrate's ENTRY_NAMES minus it). */
 const NAMED_ENTRIES = substrate.ENTRY_NAMES.filter((entry) => entry !== substrate.ENTRY);
 
+/** The co-published sides the node router resolves for an ieee id. The
+ * worker entries are async (the artifact runtime), so they are built
+ * here, once, and read at parse time. */
+async function defaultCoPublished(
+  wasm?: WorkerWasmInput,
+): Promise<(flavor: string) => FlavorImplementation | undefined> {
+  const sides = new Map<string, FlavorImplementation>([
+    ["iec", await iecWorkerGrammarImplementation(wasm)],
+    ["ansi", await ansiWorkerGrammarImplementation(wasm)],
+  ]);
+  return (flavor) => sides.get(flavor);
+}
+
 export async function ieeeWorkerGrammarImplementation(options?: {
   wasm?: WorkerWasmInput;
-  /** Override the co-published side resolver (default: iec only). */
+  /** Override the co-published side resolver (default: iec and ansi). */
   coPublished?: (flavor: string) => FlavorImplementation | undefined;
 }): Promise<FlavorImplementation> {
   const runtime = await workerPargRuntime("ieee", options?.wasm);
@@ -44,18 +63,11 @@ export async function ieeeWorkerGrammarImplementation(options?: {
   for (const entry of NAMED_ENTRIES) {
     namedRuntimes.set(entry, await workerPargRuntime("ieee", options?.wasm, entry));
   }
-  // The default co-published side is iec; its entry is async (the artifact
-  // runtime), so it is constructed here, once, and read at parse time.
-  const iecSide =
-    options?.coPublished === undefined
-      ? await iecWorkerGrammarImplementation(options?.wasm)
-      : undefined;
-  const coPublished =
-    options?.coPublished ?? ((flavor: string) => (flavor === "iec" ? iecSide : undefined));
+  const coPublished = options?.coPublished ?? (await defaultCoPublished(options?.wasm));
   return makeIeeeGrammarImplementation(
     makeIeeeParseEngine({
       parseAndBind(input: string): unknown {
-        return runtime.parseAndBind(input);
+        return parseBoundWith(runtime, substrate.FLAVOR, input);
       },
       parseEntry(entry: string, input: string): unknown {
         const named = namedRuntimes.get(entry);

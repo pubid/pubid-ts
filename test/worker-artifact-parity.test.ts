@@ -30,6 +30,11 @@ import { saeWorkerGrammarImplementation } from "../src/flavors/sae/worker.js";
 import { tgppWorkerGrammarImplementation } from "../src/flavors/tgpp/worker.js";
 import { w3cWorkerGrammarImplementation } from "../src/flavors/w3c/worker.js";
 import { xsfWorkerGrammarImplementation } from "../src/flavors/xsf/worker.js";
+import { ansiWorkerGrammarImplementation } from "../src/flavors/ansi/worker.js";
+import { ieeeWorkerGrammarImplementation } from "../src/flavors/ieee/worker.js";
+import { oimlWorkerGrammarImplementation } from "../src/flavors/oiml/worker.js";
+import { workerForeignResolver } from "../src/flavors/worker-registry.js";
+import { laneKeysOf } from "../src/lane-keys.js";
 
 // relaton-api-js#188: the artifact worker entries must answer exactly
 // what the node entries answer, on every pinned corpus row. The worker
@@ -71,6 +76,9 @@ const WORKER_ENTRIES: Record<string, (wasm: Uint8Array) => Promise<FlavorImpleme
   tgpp: tgppWorkerGrammarImplementation,
   w3c: w3cWorkerGrammarImplementation,
   xsf: xsfWorkerGrammarImplementation,
+  ansi: ansiWorkerGrammarImplementation,
+  ieee: (wasm) => ieeeWorkerGrammarImplementation({ wasm }),
+  oiml: async (wasm) => oimlWorkerGrammarImplementation(wasm, await workerForeignResolver(wasm)),
 };
 
 function outcome(implementation: FlavorImplementation, input: string): string {
@@ -104,4 +112,44 @@ test("the artifact worker entries agree with the node entries on every corpus ro
     }
     assert.ok(acceptedCount > 0, `${flavor}: the worker entry must accept at least one corpus row`);
   }
+});
+
+// relaton-api-js#188 (the ieee/oiml hand-off): the inputs whose worker
+// lane keys drifted from the node lane keys in the backfill dry run.
+const HAND_OFF_INPUTS: Array<[string, string, string]> = [
+  ["oiml", "OIML Bulletin 1960-01", "pubid:oiml:bulletin"],
+  ["oiml", "OIML Bulletin 1960-01-01", "pubid:oiml:bulletin"],
+  ["oiml", "OIML R 76-1:2006", "pubid:oiml:recommendation"],
+  ["ieee", "IEEE Std 144-1971 (ANSI C37.24-1971)", "pubid:ieee:adopted-standard"],
+  ["ieee", "IEEE Std 149-1955 (ANSI C16.11-1971)", "pubid:ieee:adopted-standard"],
+  ["ieee", "IEEE Std 167-1966 (ANSI C16.37-1971)", "pubid:ieee:adopted-standard"],
+  ["ieee", "IEEE Std 172-1971 (ANSI C16.26-1972)", "pubid:ieee:adopted-standard"],
+  ["ieee", "IEEE Std 176-1949 (ANSI C83.3-1951)", "pubid:ieee:adopted-standard"],
+];
+
+test("the ieee and oiml worker entries give the node model and lane keys for the hand-off inputs", async () => {
+  const workers = new Map<string, FlavorImplementation>();
+  for (const [flavor, input, type] of HAND_OFF_INPUTS) {
+    const node = grammarImplementation(flavor);
+    assert.ok(node, `${flavor} must have a node entry`);
+    let worker = workers.get(flavor);
+    if (worker === undefined) {
+      worker = await WORKER_ENTRIES[flavor]!(WASM);
+      workers.set(flavor, worker);
+    }
+    const nodeIdentifier = node.parse(input);
+    const workerIdentifier = worker.parse(input);
+    assert.equal(workerIdentifier.toHash()["_type"], type, `${flavor} worker type of ${input}`);
+    assert.deepEqual(workerIdentifier.toHash(), nodeIdentifier.toHash(), `${flavor} model of ${input}`);
+    assert.deepEqual(laneKeysOf(workerIdentifier), laneKeysOf(nodeIdentifier), `${flavor} lane keys of ${input}`);
+  }
+});
+
+test("the ieee worker entry gives the node lane keys for an ANSI adoption", async () => {
+  const worker = await WORKER_ENTRIES["ieee"]!(WASM);
+  assert.deepEqual(laneKeysOf(worker.parse("IEEE Std 144-1971 (ANSI C37.24-1971)")), {
+    dated: "IEEESTD144-1971(ANSIC37.24-1971)",
+    undated: "IEEESTD144(ANSIC37.24)",
+    all_parts: "IEEESTD144(ANSIC37.24)",
+  });
 });
