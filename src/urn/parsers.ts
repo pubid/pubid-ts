@@ -1,4 +1,5 @@
 import type { Identifier } from "../conformance/implementation.js";
+import { AMD_STAGE, COR_STAGE, IS_STAGES, RM_STAGES } from "../flavors/idf/model.js";
 import { splitParts, withYear, type UrnParserDef } from "./types.js";
 
 // Each parser mirrors lib/pubid/<flavor>/urn_parser.rb#parse_urn exactly —
@@ -393,12 +394,58 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
   },
 
   // lib/pubid/idf/urn_parser.rb — empty segments dropped.
+  // lib/pubid/idf/urn_parser.rb — the positional IDF URN (pubid#827):
+  // number with its -part/-subpart segments, year, iter-N, the typed
+  // stage token (spaceless: "awirm" names "AWI RM"), the supplement
+  // layer (amd|cor:<n>[:iter-N][:year]) and the languages tail.
   idf: {
     prefix: "urn:idf:",
     reconstruct(body, parse) {
       const parts = splitParts(body).filter((p) => p !== "");
-      const [number = "", year] = parts;
-      return parse(withYear(`IDF ${number}`, year));
+      const isDigits = (s: string | undefined): boolean =>
+        s !== undefined && /^\d+$/.test(s);
+      const takeIteration = (): string | undefined => {
+        const m = parts[0] !== undefined ? /^iter-(\d+)$/.exec(parts[0]) : null;
+        if (m === null) return undefined;
+        parts.shift();
+        return m[1];
+      };
+      const stageToken = (token: string) =>
+        [...IS_STAGES, ...RM_STAGES, AMD_STAGE, COR_STAGE].find((stage) =>
+          stage.abbr.some(
+            (a) => a.toUpperCase().replaceAll(" ", "") === token.toUpperCase(),
+          ),
+        );
+
+      // "146", then its part and subpart segments ("-1", "-3").
+      let number = parts.shift() ?? "";
+      while (parts[0] !== undefined && parts[0].startsWith("-")) number += parts.shift()!;
+      const year = isDigits(parts[0]) ? parts.shift() : undefined;
+      const iteration = takeIteration();
+
+      let text = "IDF";
+      const supplementTypes = new Set(["amd", "cor"]);
+      if (parts.length > 0 && !supplementTypes.has(parts[0]!)) {
+        const typed = stageToken(parts[0]!);
+        if (typed !== undefined) {
+          text += `/${typed.abbr[0]}`;
+          parts.shift();
+        }
+      }
+      text += ` ${number}`;
+      if (iteration !== undefined) text += `.${iteration}`;
+      if (year !== undefined) text += `:${year}`;
+
+      if (supplementTypes.has(parts[0] ?? "")) {
+        text += `/${parts.shift()!.toUpperCase()} ${parts.shift() ?? ""}`;
+        const suppIteration = takeIteration();
+        if (suppIteration !== undefined) text += `.${suppIteration}`;
+        if (isDigits(parts[0])) text += `:${parts.shift()}`;
+      }
+      if (parts[0] !== undefined && /^[a-z]{2}(,[a-z]{2})*$/i.test(parts[0])) {
+        text += `(${parts.shift()})`;
+      }
+      return parse(text);
     },
   },
   // lib/pubid/plateau/urn_parser.rb — "PLATEAU <Type> #<number>[-<annex>]".
