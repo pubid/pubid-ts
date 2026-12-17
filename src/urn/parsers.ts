@@ -649,6 +649,52 @@ export const URN_PARSERS: Record<string, UrnParserDef> = {
     },
   },
 
+  // lib/pubid/nema/urn_parser.rb — number, year, keyed tokens
+  // (series./affirm./copub.) and the stdword/type trailing tokens.
+  nema: {
+    prefix: "urn:nema:",
+    reconstruct(body, parse) {
+      const parts = splitParts(body);
+      const number = parts.shift() ?? "";
+      const first = parts[0];
+      const year =
+        first !== undefined && /^(?:19|20)\d{2}$/.test(first)
+          ? (parts.shift() as string)
+          : undefined;
+      const keyed: Record<string, string> = {};
+      let stdword = false;
+      for (const token of parts) {
+        if (token.includes(".")) {
+          const idx = token.indexOf(".");
+          keyed[token.slice(0, idx)] = token.slice(idx + 1);
+        } else if (token === "stdword") {
+          stdword = true;
+        }
+      }
+      const copub = keyed["copub"];
+      const group =
+        copub === undefined
+          ? "NEMA"
+          : `${copub.split("-").map((s) => s.toUpperCase()).join("/")}/NEMA`;
+      let text = `${group} `;
+      if (stdword) text += "Standard ";
+      const series = keyed["series"];
+      if (series !== undefined) {
+        const separator = /\d/.test(series) ? "." : " ";
+        text += `${series.toUpperCase()}${separator}${number}`;
+      } else {
+        text += number;
+      }
+      if (year !== undefined) text += `-${year}`;
+      const affirm = keyed["affirm"];
+      if (affirm !== undefined) {
+        const m = /^([A-Za-z]+)(\d+)$/.exec(affirm);
+        text += m !== null ? ` (${m[1]}${m[2]})` : ` (${affirm})`;
+      }
+      return parse(text);
+    },
+  },
+
   // lib/pubid/itu/urn_parser.rb — "report" segment between sector and code
   // marks an ITU-R Report; otherwise "ITU-<SECTOR> <code>".
   itu: {

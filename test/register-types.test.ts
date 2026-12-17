@@ -148,7 +148,11 @@ test("the worker entry's import graph is worker-safe", () => {
 // Technology and Market Outlook Paper (token tmop), and its class landed
 // with the title-bearing mirror (pubid-ts#285), so the declaration
 // resolves — +1.
-const REGISTERED_TYPES = 340;
+// pubid#863 (the NEMA round): the nema schema declares two types, of
+// which the concrete leaf pubid:nema:standard lands its class (the
+// abstract pubid:nema:identifier stays undeclared as a class, like the
+// other flavors' abstract roots) — +1.
+const REGISTERED_TYPES = 341;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

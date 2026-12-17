@@ -49,6 +49,7 @@ import { isoWorkerGrammarImplementation } from "./iso/worker.js";
 import { ituWorkerGrammarImplementation } from "./itu/worker.js";
 import { jcgmWorkerGrammarImplementation } from "./jcgm/worker.js";
 import { jisWorkerGrammarImplementation } from "./jis/worker.js";
+import { nemaWorkerGrammarImplementation } from "./nema/worker.js";
 import { oasisWorkerGrammarImplementation } from "./oasis/worker.js";
 import { ogcWorkerGrammarImplementation } from "./ogc/worker.js";
 import { oimlWorkerGrammarImplementation } from "./oiml/worker.js";
@@ -101,6 +102,7 @@ export async function workerForeignResolver(
     ["itu", () => ituWorkerGrammarImplementation(wasm)],
     ["jcgm", () => jcgmWorkerGrammarImplementation(wasm)],
     ["jis", () => jisWorkerGrammarImplementation(wasm)],
+    ["nema", () => nemaWorkerGrammarImplementation(wasm)],
     ["oasis", () => oasisWorkerGrammarImplementation(wasm)],
     ["ogc", () => ogcWorkerGrammarImplementation(wasm)],
     ["oiml", () => oimlWorkerGrammarImplementation(wasm, resolve)],

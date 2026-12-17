@@ -54,6 +54,7 @@ import "./iec/model.js";
 import "./ieee/model.js";
 import "./iala/model.js";
 import "./iso/model.js";
+import "./nema/model.js";
 import "./itu/model.js";
 import "./nist/model.js";
 import "./oiml/model.js";

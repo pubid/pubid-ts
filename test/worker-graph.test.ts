@@ -55,7 +55,7 @@ const ARTIFACT_FLAVORS = [
   "amca", "ansi", "api", "ashrae", "asme", "astm", "bipm", "bsi", "calconnect",
   "ccsds", "cen_cenelec", "cie", "csa", "doi", "easc", "ecma", "etsi",
   "evs", "gb", "gost", "iala", "iana", "idf", "iec", "ietf", "iho",
-  "isbn", "iso", "itu", "jcgm", "jis", "oasis", "ogc", "oiml", "omg",
+  "isbn", "iso", "itu", "jcgm", "jis", "nema", "oasis", "ogc", "oiml", "omg",
   "plateau", "sae", "tgpp", "un", "w3c", "xsf",
 ];
 

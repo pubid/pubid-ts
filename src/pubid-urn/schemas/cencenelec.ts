@@ -25,8 +25,17 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.atom("identifiers", "ids", "ids");
   s.atom("relations", "edges", "edges");
   s.atom("edition", "ed");
+  s.atom("interpretation_sheet", "is");
+  s.atom("interpretation_sheet_year", "isyear");
+  s.atom("draft_amendment_stage", "damdstage");
+  s.atom("draft_amendment_number", "damdnum");
+  s.atom("draft_amendment_year", "damdyear");
 
   s.facet("part_separator", "partsep");
+  s.facet("interpretation_sheet_separator", "issep");
+  s.facet("interpretation_sheet_year_separator", "isyearsep");
+  s.facet("draft_amendment_separator", "damdsep");
+  s.facet("draft_amendment_year_separator", "damdyearsep");
 
   s.type("pubid:cencenelec:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:cencenelec:amendment", "amd");

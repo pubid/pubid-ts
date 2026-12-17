@@ -1,16 +1,15 @@
-# pubid-testsuite main a220c652 (the IEEE external-stage round, pubid#846,
-# riding the EVS/CEN wave-2 round 90bb615): the ieee joint draft's
-# external ISO stage — the new case `IEC/IEEE CDV P61111/D4:2026` (alias
-# `IEC/IEEE P61111/D4,D=CDV-2026`) and the colon-year canonicals
-# (`…P15288/D3:2007`, `…P15289/D3:2017`, `…P15289/D4:2017`; the old
-# comma spellings stay aliases). The bundled corpus regenerates against
-# this ref.
-testsuite_ref: a220c652fb3846912d02675ae1b82c01d23c78f2
-# pubid-grammar main a3abb2b8 (pubid-grammar#192): the EVS wave-3
-# tracker faces (relaton-data-evs#5 third pass) — the joint
-# ISO/IEC/IEEE adoption, the typed ISO/IEC prefixes, the multi-level
-# part, the IEV paragraph part in parentheses (60050(161)), the
-# -MOD marker, the /prA1 draft amendment, the JUHEND guide, the TBR /
-# I-ETS ETSI families and the shop's ETS typos. The vendored evs
-# artifact (vendor/parg/evs.json) re-vendors this ref.
-grammar_ref: a3abb2b819b1e6f9fe2882c2d56b3869bcfa3713
+# pubid-testsuite main 0af193b8 (pubid-testsuite#164): the CENELEC
+# interpretation-sheet + FprAB corpus round (pubid#865, #866 — the
+# `CLC/TS 50131-2-8:2012/IS1:2014` and `EN 55013:2013/FprAB:2015` rows,
+# the reclassified `EN 285:2015/FprA1` moving to the corpus), the cen_pfs
+# twin round and the new-flavor NEMA corpus (pubid#863), riding the
+# v2.0.76 freeze and the NIST handbook round. The bundled corpus
+# regenerates against this ref.
+testsuite_ref: 0af193b8c55270c32b22b4503f66d584dacafac2
+# pubid-grammar main 088af001 (pubid-grammar#194): the cen_cenelec 0.4.0
+# interpretation_sheet + draft_amendment faces, the EVS spine retarget
+# (evs 0.7.0 → cen_cenelec.base_identifier) and the new nema 0.1.0
+# grammar, riding the joint ISO/CIE identifier round (#193). The
+# vendored artifacts (cen_cenelec, evs, nema, iso, cie) re-vendor this
+# ref.
+grammar_ref: 088af0011f9fc3c74049cc6ce5eb647280e4a700
