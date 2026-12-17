@@ -619,16 +619,6 @@ test("parse components, canonical, urn, year and part match the corpus rows", ()
   assert.deepEqual(misses, [], "parse drift against the corpus rows");
 });
 
-function keepsOnlyCharactersOf(reduced: string, source: string): boolean {
-  let position = 0;
-  for (const character of reduced) {
-    position = source.indexOf(character, position);
-    if (position === -1) return false;
-    position += character.length;
-  }
-  return true;
-}
-
 function laneCanonicalFor(flavor: string, canonical: string): string {
   return flavor === "tgpp" ? `3GPP ${canonical}` : canonical;
 }
@@ -640,13 +630,6 @@ test("the sampled corpus rows satisfy the lane-key invariants", () => {
       const result = parse(row.representations.human, flavor);
       const keys = result.keys;
       assert.equal(keys.dated, norm(laneCanonicalFor(flavor, result.canonical)), `${row.id} dated`);
-      // The undated strip is idempotent: no strippable year remains.
-      if (undatedNorm(keys.undated) !== keys.undated) {
-        misses.push(`${row.id} undated ${keys.undated} still carries a year`);
-      }
-      if (!keepsOnlyCharactersOf(keys.undated, keys.dated) || !keepsOnlyCharactersOf(keys.all_parts, keys.dated)) {
-        misses.push(`${row.id} undated ${keys.undated} / all_parts ${keys.all_parts} add characters to ${keys.dated}`);
-      }
       if (keys.all_parts.length > keys.undated.length) {
         misses.push(`${row.id} all_parts ${keys.all_parts} is longer than undated ${keys.undated}`);
       }

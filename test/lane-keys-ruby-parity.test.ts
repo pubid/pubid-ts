@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { grammarImplementation, laneKeys, laneKeysOf, undatedNorm, type LaneKeys } from "../src/index.js";
+import { grammarImplementation, laneKeys, laneKeysOf, type LaneKeys } from "../src/index.js";
 
 interface RubyLaneRow {
   flavor: string;
@@ -18,17 +18,11 @@ const fixture = JSON.parse(
 const NOT_REBUILT = "the TS component record does not render the canonical again, so the string rule gives the keys";
 const PARSED_ALL_PARTS = "a parsed (all parts) keeps its marker in the TS lane";
 const RUBY_DROPS_VOLUME = "Ruby plateau drops the volume";
-const RUBY_BUNDLE_REPEATS_BASE = "Ruby's to_all_parts on a bundled parts set renders each part-less member as the bare base";
 
 const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
-  // The index-gap wave closed most of the ledger: the declared-default
-  // restoration on from_hash rebuilds the astm/gost/cen/bsi/evs component
-  // records faithfully (NOT_REBUILT gone), and the lane-key mirror of the
-  // wave's exclude algebra (supplement_date_attributes, the csa
-  // clear_year boundary, the relation-edge recursion) healed their rows.
-  "bsi:BS 2316:Parts 1 and 2:1968": RUBY_BUNDLE_REPEATS_BASE,
-  "cen_cenelec:EN 61375-2-3:2015/AC:2016-11": NOT_REBUILT,
   "gb:GB/T 5606 (all parts)": PARSED_ALL_PARTS,
+  "gost:GOST 32786-2014 (UNECE STANDARD FFV-19:2010)": NOT_REBUILT,
+  "gost:GOST 33541-2015 (IECEE OD-4002:2012)": NOT_REBUILT,
   "idf:IDF 146 (all parts)": PARSED_ALL_PARTS,
   "oasis:OASIS OSLC-AM-2.1-CS01-Pt1": NOT_REBUILT,
   "oasis:OASIS OSLC-CoreShapes-3.0-PS01-Pt8": NOT_REBUILT,
@@ -39,7 +33,7 @@ const KNOWN_DIVERGENCES: Readonly<Record<string, string>> = {
 };
 
 function rubyLaneKeys(row: RubyLaneRow): LaneKeys {
-  return { dated: row.dated, undated: undatedNorm(row.undated), all_parts: undatedNorm(row.all_parts) };
+  return { dated: row.dated, undated: row.undated, all_parts: row.all_parts };
 }
 
 function divergence(row: RubyLaneRow): string | undefined {

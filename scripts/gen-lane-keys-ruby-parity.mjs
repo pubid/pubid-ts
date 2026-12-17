@@ -23,9 +23,14 @@ function sampleInputs(cases) {
   return inputs.filter((_, index) => index % step === 0).slice(0, rowsPerFlavor);
 }
 
-const lines = Object.keys(corpus)
+const extraInputsPath = join(repoRoot, "test", "fixtures", "lane-keys-ruby-parity-extra.tsv");
+const sampledLines = Object.keys(corpus)
   .filter((flavor) => !flavor.endsWith("_pfs"))
   .flatMap((flavor) => sampleInputs(corpus[flavor].cases ?? []).map((input) => `${flavor}\t${input}`));
+const extraLines = readFileSync(extraInputsPath, "utf8")
+  .split("\n")
+  .filter((line) => line !== "" && !sampledLines.includes(line));
+const lines = [...sampledLines, ...extraLines];
 
 const output = execFileSync("ruby", ["-Eutf-8:utf-8", join(repoRoot, "scripts", "lane_keys_ruby_probe.rb"), checkout], {
   input: `${lines.join("\n")}\n`,
@@ -44,6 +49,7 @@ const fixture = {
     generator: "scripts/gen-lane-keys-ruby-parity.mjs",
     pubid_ref: pubidRef,
     rows_per_flavor: rowsPerFlavor,
+    extra_inputs: "test/fixtures/lane-keys-ruby-parity-extra.tsv",
   },
   rows,
 };

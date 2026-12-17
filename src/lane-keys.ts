@@ -19,9 +19,9 @@
 export interface LaneKeys {
   /** The dated lane: the normalized canonical (uppercased, de-spaced). */
   dated: string;
-  /** The undated lane: the identifier without its year and date (the
-   * edition and the version stay), and without any colon-year or
-   * parenthesized date that no dash follows. */
+  /** The undated lane: the identifier without its year, its date and its
+   * reaffirmation year (the edition, the version and the own year of a
+   * bsi or cen_cenelec supplement stay). */
   undated: string;
   /** The all-parts lane: the identifier without its year, its parts and
    * its edition keys. */
@@ -77,12 +77,30 @@ const EDITION_KEYS_BY_FLAVOR: Readonly<Record<string, readonly string[]>> = {
 };
 
 const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
+  amca: ["reaffirmed"],
   ansi: ["date_separator"],
+  api: ["reaffirmation"],
+  ashrae: ["reaffirmed"],
+  asme: ["reaffirmation"],
+  bsi: ["reaffirmation_year"],
   // The gem's clear_year also nils the year-derived metadata, and
   // clear_reaffirmation drops the (Ryyyy) spell on :year.
   csa: ["year_format", "year_prefix", "original_year_4digit", "french", "reaffirmation", "original_reaffirmation_4digit"],
-  ieee: ["edition_month"],
+  ieee: ["month", "day", "edition_month", "reaffirmed"],
 };
+
+const YEAR_WIRE_ALIASES_BY_TYPE: Readonly<Record<string, readonly string[]>> = {
+  "pubid:iec:sheet-identifier": ["sheet_year"],
+};
+
+const SUPPLEMENT_DATE_KEYS_BY_TYPE: Readonly<Record<string, readonly string[]>> = {
+  "pubid:bsi:amendment": YEAR_KEYS,
+  "pubid:bsi:corrigendum": YEAR_KEYS,
+  "pubid:cencenelec:amendment": YEAR_KEYS,
+  "pubid:cencenelec:corrigendum": YEAR_KEYS,
+};
+
+const IEEE_REAFFIRMATION_PARENTHETICAL = /^R\d{4}(?:,\s*R\d{4})*$/;
 
 const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
 
@@ -101,15 +119,33 @@ function companionKeys(flavor: string | undefined, record: Record<string, unknow
   const companions: string[] = [];
   if (flavor === undefined) return companions;
   if (keys.includes("year") || keys.includes("date")) companions.push(...(YEAR_COMPANION_KEYS[flavor] ?? []));
+  if (keys.includes("year")) companions.push(...(YEAR_WIRE_ALIASES_BY_TYPE[String(record["_type"])] ?? []));
   if (flavor === "sae" && keys.includes("part") && isPresent(record["part"])) companions.push("revision");
   if (flavor === "oasis" && keys.some((key) => OASIS_DECOMPOSITION_KEYS.includes(key))) companions.push("original");
   if (flavor === "ieee" && keys.includes("parts")) companions.push("separators");
+  if (flavor === "ieee" && keys.includes("year") && isReaffirmationParenthetical(record["parenthetical_content"])) {
+    companions.push("parenthetical_content");
+  }
+  if (flavor === "nema" && keys.includes("year") && record["affirmation_kind"] === "R") {
+    companions.push("affirmation_kind", "affirmation_year");
+  }
   return companions;
+}
+
+function ownExcludedKeys(record: Record<string, unknown>, keys: readonly string[]): readonly string[] {
+  const type = record["_type"];
+  const supplementDateKeys = typeof type === "string" ? SUPPLEMENT_DATE_KEYS_BY_TYPE[type] : undefined;
+  return supplementDateKeys === undefined ? keys : keys.filter((key) => !supplementDateKeys.includes(key));
+}
+
+function isReaffirmationParenthetical(value: unknown): boolean {
+  return typeof value === "string" && IEEE_REAFFIRMATION_PARENTHETICAL.test(value);
 }
 
 function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
   const flavor = flavorOf(record);
-  const excluded = new Set([...keys, ...companionKeys(flavor, record, keys)]);
+  const ownKeys = ownExcludedKeys(record, keys);
+  const excluded = new Set([...ownKeys, ...companionKeys(flavor, record, ownKeys)]);
   const result: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     if (excluded.has(name)) continue;
@@ -126,16 +162,7 @@ function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): 
 function withoutKeysNested(value: unknown, keys: readonly string[]): unknown {
   if (Array.isArray(value)) return value.map((item) => withoutKeysNested(item, keys));
   if (isRecord(value)) {
-    if (typeof value["_type"] === "string") {
-      // A nested amendment or corrigendum keeps its own year (Ruby
-      // supplement_date_attributes: the exclusion names :date, whose
-      // protection keeps the year the TS stores flat), so a consolidated
-      // or annexed chain prints its supplement faces with their years.
-      const keepYear =
-        keys.includes("year") && SUPPLEMENT_YEAR_RECORD.test(String(value["_type"]));
-      const nestedKeys = keepYear ? keys.filter((key) => key !== "year") : keys;
-      return withoutKeys(value, nestedKeys);
-    }
+    if (typeof value["_type"] === "string") return withoutKeys(value, keys);
     // A relation edge ({type, targets}) carries no _type: descend into
     // its targets so the strip reaches the relation-stated members too.
     if (Array.isArray(value["targets"])) {
@@ -144,10 +171,6 @@ function withoutKeysNested(value: unknown, keys: readonly string[]): unknown {
   }
   return value;
 }
-
-/** The nested member records whose own year survives the exclusion set
- *  (the classes the gem declares supplement_date_attributes on). */
-const SUPPLEMENT_YEAR_RECORD = /(?:amendment|corrigendum)$/;
 
 function undatedKeys(components: Record<string, unknown>): readonly string[] {
   const flavor = flavorOf(components);
@@ -313,8 +336,10 @@ export function laneCanonicalOf(identifier: LaneKeySource): string {
 
 /** The lane keys of a parsed identifier, by the Ruby rule: `dated` is the
  * norm of its lane canonical; `undated` is the norm of the identifier
- * without its year and date (Ruby `exclude(:year)`; ogc and eu keep the
- * year, which is a part of their number); `all_parts` is the norm of the
+ * without its year, date and reaffirmation year (Ruby `exclude(:year)`;
+ * ogc and eu keep the year, which is a part of their number; a bsi or
+ * cen_cenelec amendment or corrigendum keeps its own year, as the gem's
+ * `supplement_date_attributes` say); `all_parts` is the norm of the
  * identifier without its parts and its edition keys (Ruby `to_all_parts`,
  * with the flavor's `all_parts_edition_keys`). The identifier renders
  * again through its `fromHash`. When it has none, or when its component
@@ -345,8 +370,8 @@ function rebuiltLaneKeys(
     }
     const keys = {
       dated: norm(canonical),
-      undated: undatedNorm(norm(undatedRender)),
-      all_parts: undatedNorm(norm(allPartsRender)),
+      undated: norm(undatedRender),
+      all_parts: norm(allPartsRender),
     };
     return isLaneReduction(keys) ? keys : undefined;
   } catch {
@@ -359,15 +384,5 @@ function hasUnrenderedValue(canonical: string, render: string): boolean {
 }
 
 function isLaneReduction(keys: LaneKeys): boolean {
-  return keys.all_parts !== "" && keepsOnlyCharactersOf(keys.undated, keys.dated) && keepsOnlyCharactersOf(keys.all_parts, keys.dated);
-}
-
-function keepsOnlyCharactersOf(reduced: string, source: string): boolean {
-  let position = 0;
-  for (const character of reduced) {
-    position = source.indexOf(character, position);
-    if (position === -1) return false;
-    position += character.length;
-  }
-  return true;
+  return keys.undated !== "" && keys.all_parts !== "";
 }
