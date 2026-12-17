@@ -213,6 +213,12 @@ for the ten other artifact-backed flavors. The invariants are pinned by
 barrel's type set, and no node-only module is reachable from the worker
 entry's import graph.
 
+The `sideEffects` field of `package.json` lists the two manifests and
+every registration module. A bundler (esbuild, wrangler) thus keeps the
+bare import `import "@pubid/pubid/dist/flavors/register-types.js";`.
+`test/consumer-bundle-registration.test.ts` bundles that import for the
+browser and decodes a slug of each flavor.
+
 ## Worker-safe parse: nist / ieee / oiml (pubid-ts#232)
 
 The three flavors the barrel could not serve in a worker now ship

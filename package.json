@@ -58,5 +58,12 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false
+  "sideEffects": [
+    "./dist/register-types.js",
+    "./dist/flavors/register-types.js",
+    "./dist/flavors/*/model.js",
+    "./dist/flavors/doi/implementation.js",
+    "./dist/flavors/isbn/implementation.js",
+    "./dist/flavors/un/implementation.js"
+  ]
 }
