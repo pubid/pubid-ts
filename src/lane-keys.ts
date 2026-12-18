@@ -126,7 +126,7 @@ function companionKeys(flavor: string | undefined, record: Record<string, unknow
   if (flavor === "ieee" && keys.includes("year") && isReaffirmationParenthetical(record["parenthetical_content"])) {
     companions.push("parenthetical_content");
   }
-  if (flavor === "nema" && keys.includes("year") && record["affirmation_kind"] === "R") {
+  if (flavor === "nema" && keys.includes("year") && isPresent(record["affirmation_year"])) {
     companions.push("affirmation_kind", "affirmation_year");
   }
   return companions;
