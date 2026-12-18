@@ -105,12 +105,13 @@ test("iec: the widened faces parse and round-trip", () => {
   roundTrip("iec", "IEC 60285-/1:1989 ED1");
 });
 
-test("iec: the malformed source records stay rejected", () => {
+test("iec: the doubled copublisher slash reads as the joint face", () => {
   const impl = grammarImplementation("iec")!;
-  // The doubled copublisher separator (a crawl artifact) and a
-  // serialized parse tree printed in the identifier's place.
-  assert.throws(() => impl.parse("IEC//IEEE// 63195-2 ED2"));
-  assert.throws(() => impl.parse("ISO//IEC// 14763-6 ED1"));
+  // The doubled copublisher separator (a crawl artifact) reads as the
+  // single-slash joint face (owner ruling 2026-12-18); the serialized
+  // parse tree printed in the identifier's place stays rejected.
+  assert.equal(impl.parse("IEC//IEEE// 63195-2 ED2").toHuman(), "IEC/IEEE 63195-2 ED2");
+  assert.equal(impl.parse("ISO//IEC// 14763-6 ED1").toHuman(), "ISO/IEC 14763-6 ED1");
   assert.throws(() => impl.parse('IEC [{digit: "6"}]/FRAG[{digit: "1"}] ED4'));
 });
 

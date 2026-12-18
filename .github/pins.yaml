@@ -1,14 +1,11 @@
-# pubid-testsuite main 0af193b8 (pubid-testsuite#164): the CENELEC
-# interpretation-sheet + FprAB corpus round (pubid#865, #866 — the
-# `CLC/TS 50131-2-8:2012/IS1:2014` and `EN 55013:2013/FprAB:2015` rows,
-# the reclassified `EN 285:2015/FprA1` moving to the corpus), the cen_pfs
-# twin round and the new-flavor NEMA corpus (pubid#863), riding the
-# v2.0.76 freeze and the NIST handbook round. The bundled corpus
-# regenerates against this ref.
-testsuite_ref: 0af193b8c55270c32b22b4503f66d584dacafac2
-# pubid-grammar main 2176a060 (pubid-grammar#195, riding #194/#193): the
-# SAE wave-4 tracker faces (relaton-data-sae#5 fourth pass) — the new SAE
-# family tokens, the joint families, the EIA/GEIA legacy alpha codes,
-# the month-first dates, the quarter/version marks, the dot suffix and
-# the alphanumeric tail. The vendored sae artifact re-vendors this ref.
-grammar_ref: 2176a060d3aac16003784c9902a3d4902bd1d461
+# pubid-testsuite main fc88de61 (pubid-testsuite#166): the IEC doubled
+# copublisher slash round (pubid-grammar#196, pubid#870; relaton-data-iec#18
+# residual) — 9 negative rows move to canonical cases + aliases, two stale
+# negatives reclassify. The bundled corpus regenerates against this ref.
+testsuite_ref: fc88de61eae843abd9e66dd460d0705189745dfd
+# pubid-grammar main c39127ea (pubid-grammar#196, riding #195): the IEC
+# doubled copublisher slash (relaton-data-iec#18 residual, owner ruling
+# 2026-12-18) — "IEC//IEEE// 63195-2 ED2", "IEC//IEEE/// PAS 62209-5 ED1",
+# "ISO//IEC// 14763-6 ED1" read as the single-slash joint face. The
+# vendored iec artifact re-vendors this ref.
+grammar_ref: c39127eab8e90ace7478b026a6a18e9c029d921b
