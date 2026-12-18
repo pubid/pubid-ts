@@ -129,6 +129,10 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   const mark = s(data["mark"]);
   if (mark !== undefined) attrs["mark"] = mark;
 
+  // The wave-4 dot suffix (ISO/SAE21434.D1).
+  const dotMark = s(data["dot_mark"]);
+  if (dotMark !== undefined) attrs["dot_mark"] = dotMark;
+
   const year = s(data["year"]);
   if (year !== undefined) {
     const monthRaw = s(data["month"]);
