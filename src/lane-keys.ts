@@ -11,7 +11,8 @@
  * `to_all_parts`). {@link laneKeysFrom} is the string rule for a record
  * that does not render again: it strips each delimited year, each parsed
  * dash-year and date, and the parsed part, never the digits of a
- * document number.
+ * document number. {@link supplementUndatedNorm} is the query-time key of
+ * a supplement: `undated` without the supplement years that Ruby keeps.
  */
 
 /** The lane keys of one identifier: the lookup lanes the corpus and the
@@ -100,6 +101,10 @@ const SUPPLEMENT_DATE_KEYS_BY_TYPE: Readonly<Record<string, readonly string[]>> 
   "pubid:cencenelec:corrigendum": YEAR_KEYS,
 };
 
+const SUPPLEMENT_LIST_KEY_BY_FLAVOR: Readonly<Record<string, string>> = {
+  evs: "supplements",
+};
+
 const IEEE_REAFFIRMATION_PARENTHETICAL = /^R\d{4}(?:,\s*R\d{4})*$/;
 
 const OASIS_DECOMPOSITION_KEYS: readonly string[] = ["number", "version", "stage", "part", "label"];
@@ -142,31 +147,49 @@ function isReaffirmationParenthetical(value: unknown): boolean {
   return typeof value === "string" && IEEE_REAFFIRMATION_PARENTHETICAL.test(value);
 }
 
-function withoutKeys(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+function withoutKeys(
+  record: Record<string, unknown>,
+  keys: readonly string[],
+  isSupplementYearKept: boolean,
+): Record<string, unknown> {
   const flavor = flavorOf(record);
-  const ownKeys = ownExcludedKeys(record, keys);
+  const ownKeys = isSupplementYearKept ? ownExcludedKeys(record, keys) : keys;
   const excluded = new Set([...ownKeys, ...companionKeys(flavor, record, ownKeys)]);
+  const supplementListKey = flavor === undefined || isSupplementYearKept ? undefined : SUPPLEMENT_LIST_KEY_BY_FLAVOR[flavor];
   const result: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     if (excluded.has(name)) continue;
+    if (name === supplementListKey) {
+      result[name] = withoutSupplementListKeys(value, keys);
+      continue;
+    }
     // CSA's clear_year stops at the wrapper: the bundled members keep
     // their years, so their recursion drops the year keys entirely;
     // every other nested record (the base chain included) strips on.
     result[name] = flavor === "csa" && name === "bundled_with"
-      ? withoutKeysNested(value, keys.filter((key) => key !== "year" && key !== "date"))
-      : withoutKeysNested(value, keys);
+      ? withoutKeysNested(value, keys.filter((key) => key !== "year" && key !== "date"), isSupplementYearKept)
+      : withoutKeysNested(value, keys, isSupplementYearKept);
   }
   return result;
 }
 
-function withoutKeysNested(value: unknown, keys: readonly string[]): unknown {
-  if (Array.isArray(value)) return value.map((item) => withoutKeysNested(item, keys));
+function withoutSupplementListKeys(supplements: unknown, keys: readonly string[]): unknown {
+  if (!Array.isArray(supplements)) return supplements;
+  return supplements.map((supplement) =>
+    isRecord(supplement)
+      ? Object.fromEntries(Object.entries(supplement).filter(([name]) => !keys.includes(name)))
+      : supplement,
+  );
+}
+
+function withoutKeysNested(value: unknown, keys: readonly string[], isSupplementYearKept: boolean): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutKeysNested(item, keys, isSupplementYearKept));
   if (isRecord(value)) {
-    if (typeof value["_type"] === "string") return withoutKeys(value, keys);
+    if (typeof value["_type"] === "string") return withoutKeys(value, keys, isSupplementYearKept);
     // A relation edge ({type, targets}) carries no _type: descend into
     // its targets so the strip reaches the relation-stated members too.
     if (Array.isArray(value["targets"])) {
-      return { ...value, targets: withoutKeysNested(value["targets"], keys) };
+      return { ...value, targets: withoutKeysNested(value["targets"], keys, isSupplementYearKept) };
     }
   }
   return value;
@@ -352,37 +375,90 @@ export function laneKeysOf(identifier: LaneKeySource): LaneKeys {
   return rebuiltLaneKeys(identifier, canonical, components) ?? laneKeysFrom(canonical, components);
 }
 
-function rebuiltLaneKeys(
+/**
+ * The `undated` key with the supplement years also stripped: the key of a
+ * bsi or cen_cenelec amendment or corrigendum, or of an evs identifier with
+ * supplements, without the own years that {@link laneKeysOf} keeps.
+ * `EN 13250:2000/A1:2005` and the query form `EN 13250/A1` both give
+ * `EN13250/A1`; `BS 7671:2018+A2:2022` gives `BS7671+A2`. A corrigendum of
+ * an amendment keeps its own face (`EN 13250:2000/A1:2005/AC:2006` gives
+ * `EN13250/A1/AC`). It returns `undefined` when the identifier has no such
+ * supplement (an iso or iec amendment, a bsi addendum): then the caller
+ * uses `undated`. The identifier renders again through its `fromHash`; when
+ * it cannot, the key comes from the string rule of {@link laneKeysFrom},
+ * which strips every delimited year. Use it on the identifier that a worker
+ * flavor entry returns.
+ */
+export function supplementUndatedNorm(identifier: LaneKeySource): string | undefined {
+  const components = identifier.toHash();
+  if (!hasOwnYearSupplement(components)) return undefined;
+  const canonical = laneCanonicalOf(identifier);
+  const renders = guardedRenders(identifier, canonical, components, (renderWithout) => [
+    renderWithout(undatedKeys(components), false),
+  ]);
+  const [render] = renders ?? [];
+  return render === undefined ? laneKeysFrom(canonical, components).undated : norm(render);
+}
+
+function hasOwnYearSupplement(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasOwnYearSupplement);
+  if (!isRecord(value)) return false;
+  const type = value["_type"];
+  if (typeof type === "string" && SUPPLEMENT_DATE_KEYS_BY_TYPE[type] !== undefined) return true;
+  const flavor = flavorOf(value);
+  const supplementListKey = flavor === undefined ? undefined : SUPPLEMENT_LIST_KEY_BY_FLAVOR[flavor];
+  if (supplementListKey !== undefined) {
+    const supplements = value[supplementListKey];
+    if (Array.isArray(supplements) && supplements.length > 0) return true;
+  }
+  return Object.values(value).some(hasOwnYearSupplement);
+}
+
+type RenderWithout = (keys: readonly string[], isSupplementYearKept?: boolean) => string;
+
+/** The renders that `select` asks for, or `undefined` when the identifier
+ * does not render its canonical again, a render prints an unrendered
+ * value, a render norms to the empty key, or the rebuild throws. */
+function guardedRenders(
   identifier: LaneKeySource,
   canonical: string,
   components: Record<string, unknown>,
-): LaneKeys | undefined {
+  select: (renderWithout: RenderWithout) => string[],
+): string[] | undefined {
   const rebuild = identifier.fromHash;
   if (rebuild === undefined) return undefined;
-  const renderWithout = (keys: readonly string[]): string =>
-    laneCanonicalOf(rebuild.call(identifier, keys.length === 0 ? components : withoutKeys(components, keys)));
+  const renderWithout: RenderWithout = (keys, isSupplementYearKept = true) =>
+    laneCanonicalOf(
+      rebuild.call(identifier, keys.length === 0 ? components : withoutKeys(components, keys, isSupplementYearKept)),
+    );
   try {
     if (renderWithout([]) !== canonical) return undefined;
-    const undatedRender = renderWithout(undatedKeys(components));
-    const allPartsRender = renderWithout([...undatedKeys(components), ...allPartsKeys(components)]);
-    if (hasUnrenderedValue(canonical, undatedRender) || hasUnrenderedValue(canonical, allPartsRender)) {
-      return undefined;
-    }
-    const keys = {
-      dated: norm(canonical),
-      undated: norm(undatedRender),
-      all_parts: norm(allPartsRender),
-    };
-    return isLaneReduction(keys) ? keys : undefined;
+    const renders = select(renderWithout);
+    const isReduction = renders.every((render) => !hasUnrenderedValue(canonical, render) && norm(render) !== "");
+    return isReduction ? renders : undefined;
   } catch {
     return undefined;
   }
 }
 
-function hasUnrenderedValue(canonical: string, render: string): boolean {
-  return UNRENDERED_VALUE.test(render) && !UNRENDERED_VALUE.test(canonical);
+function rebuiltLaneKeys(
+  identifier: LaneKeySource,
+  canonical: string,
+  components: Record<string, unknown>,
+): LaneKeys | undefined {
+  const renders = guardedRenders(identifier, canonical, components, (renderWithout) => [
+    renderWithout(undatedKeys(components)),
+    renderWithout([...undatedKeys(components), ...allPartsKeys(components)]),
+  ]);
+  if (renders === undefined) return undefined;
+  const [undatedRender, allPartsRender] = renders as [string, string];
+  return {
+    dated: norm(canonical),
+    undated: norm(undatedRender),
+    all_parts: norm(allPartsRender),
+  };
 }
 
-function isLaneReduction(keys: LaneKeys): boolean {
-  return keys.undated !== "" && keys.all_parts !== "";
+function hasUnrenderedValue(canonical: string, render: string): boolean {
+  return UNRENDERED_VALUE.test(render) && !UNRENDERED_VALUE.test(canonical);
 }

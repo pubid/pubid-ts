@@ -37,6 +37,7 @@ export {
   laneKeysFrom,
   laneKeysOf,
   laneCanonicalOf,
+  supplementUndatedNorm,
 } from "./lane-keys.js";
 export type { LaneKeys, LaneKeySource } from "./lane-keys.js";
 

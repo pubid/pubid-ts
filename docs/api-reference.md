@@ -290,6 +290,9 @@ Render/parse rounds the spelling needs to reach the canonical human;
 ## `subsetMatch`
 
 
+## `supplementUndatedNorm`
+
+
 ## `undatedNorm`
 
 
