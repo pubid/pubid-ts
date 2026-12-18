@@ -170,7 +170,7 @@ keys for a corpus sample plus the inputs in
 (`node scripts/gen-lane-keys-ruby-parity.mjs <pubid-checkout>`), and pins
 each known difference. The derivation helpers
 `norm` / `undatedNorm` / `allPartsNorm` / `structuralPart` /
-`laneKeysFrom` are exported individually. The flavor must be named: grammar-ported flavors
+`laneKeysFrom` / `supplementUndatedNorm` are exported individually. The flavor must be named: grammar-ported flavors
 parse open-endedly; the rest resolve over the bundled corpus. `parse`
 raises `ParseError` (with `input`, `flavor` and the wrapped engine
 `cause`) on every rejection.
@@ -195,6 +195,29 @@ laneKeysOf(iecWorkerGrammarImplementation().parse("IEC 60601-1-10:2013/AMD1:2016
 // { dated: "IEC60601-1-10:2013/AMD1:2016", undated: "IEC60601-1-10/AMD1",
 //   all_parts: "IEC60601/AMD1" }
 ```
+
+### A supplement query with no supplement year
+
+The `undated` key of a bsi or cen_cenelec amendment or corrigendum, and of
+an evs identifier with supplements, keeps the supplement year. A query with
+no supplement year gives another key. `supplementUndatedNorm(id)` gives the
+`undated` key with the supplement years also removed, the same for the
+stored form and the query form. It is in `dist/lane-keys.js` too, so a
+worker can use it.
+
+| input | `undated` | `supplementUndatedNorm` |
+|---|---|---|
+| `EN 13250:2000/A1:2005` | `EN13250/A1:2005` | `EN13250/A1` |
+| `EN 13250/A1` | `EN13250/A1` | `EN13250/A1` |
+| `BS 7671:2018+A2:2022` | `BS7671+A2:2022` | `BS7671+A2` |
+| `EVS 807:2016+A1+A2:2022` | `EVS807+A1+A2:2022` | `EVS807+A1+A2` |
+| `EN 13250:2000/A1:2005/AC:2006` | `EN13250/A1:2005/AC:2006` | `EN13250/A1/AC` |
+| `ISO 9001:2015/Amd 1:2020` | `ISO9001/AMD1` | `undefined` |
+
+It returns `undefined` when the identifier has no such supplement. Then use
+`undated`. A corrigendum of an amendment keeps its own face, so its key is
+not equal to the key of the amendment alone. The `undated` key does not
+change.
 
 ## Worker-safe registration: the pubid-scheme URN codec
 

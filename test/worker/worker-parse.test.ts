@@ -44,7 +44,7 @@ import { tgppWorkerGrammarImplementation } from "../../src/flavors/tgpp/worker.j
 import { w3cWorkerGrammarImplementation } from "../../src/flavors/w3c/worker.js";
 import { xsfWorkerGrammarImplementation } from "../../src/flavors/xsf/worker.js";
 import { workerForeignResolver } from "../../src/flavors/worker-registry.js";
-import { laneKeysOf } from "../../src/lane-keys.js";
+import { laneKeysOf, supplementUndatedNorm } from "../../src/lane-keys.js";
 import type { FlavorImplementation } from "../../src/conformance/implementation.js";
 
 // The issue #232 acceptance: the three flavors blocked on node:fs parse
@@ -359,6 +359,20 @@ describe("worker parse, the widened index-gap artifacts", () => {
       part: "2",
       subpart: "2.3",
     });
+  });
+
+  it("parses the supplement query forms with no supplement year and keys them as the stored forms", async () => {
+    const resolve = await workerForeignResolver(parsanolWasm);
+    const rows: Array<[string, string, string, string]> = [
+      ["cen_cenelec", "EN 13250/A1", "EN 13250:2000/A1:2005", "EN13250/A1"],
+      ["bsi", "BS 7671+A2", "BS 7671:2018+A2:2022", "BS7671+A2"],
+      ["evs", "EVS 807+A1+A2", "EVS 807:2016+A1+A2:2022", "EVS807+A1+A2"],
+    ];
+    for (const [flavor, query, stored, key] of rows) {
+      const implementation = resolve(flavor)!;
+      expect(supplementUndatedNorm(implementation.parse(query)), query).toBe(key);
+      expect(supplementUndatedNorm(implementation.parse(stored)), stored).toBe(key);
+    }
   });
 });
 
