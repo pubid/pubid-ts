@@ -1,11 +1,11 @@
-# pubid-testsuite main fc88de61 (pubid-testsuite#166): the IEC doubled
-# copublisher slash round (pubid-grammar#196, pubid#870; relaton-data-iec#18
-# residual) — 9 negative rows move to canonical cases + aliases, two stale
-# negatives reclassify. The bundled corpus regenerates against this ref.
-testsuite_ref: fc88de61eae843abd9e66dd460d0705189745dfd
-# pubid-grammar main c39127ea (pubid-grammar#196, riding #195): the IEC
-# doubled copublisher slash (relaton-data-iec#18 residual, owner ruling
-# 2026-12-18) — "IEC//IEEE// 63195-2 ED2", "IEC//IEEE/// PAS 62209-5 ED1",
-# "ISO//IEC// 14763-6 ED1" read as the single-slash joint face. The
-# vendored iec artifact re-vendors this ref.
-grammar_ref: c39127eab8e90ace7478b026a6a18e9c029d921b
+# pubid-testsuite main 4d880765 (pubid-testsuite#168): the implicit IEC
+# adoption printed EN face round (pubid#874, gem pubid#875) — the
+# printed-face CENELEC/BSI rows (EN 60065:2014, BS EN 60477:1999) with
+# the implicit_adoption spelling facet. The bundled corpus regenerates
+# against this ref.
+testsuite_ref: 4d88076528bd15416e6c10eef936ab764cd1319d
+# pubid-grammar main 208cf484 (pubid-grammar#197): the PFS Ruby generator
+# emits the implicit_adoption facet + view_adopted render for cen_cenelec
+# (artifact/grammar byte-identical). The vendored artifacts re-vendor this
+# ref.
+grammar_ref: 208cf484cfb6eeaf162b35c1ebeebbf93a25c5e5

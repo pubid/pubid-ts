@@ -36,6 +36,7 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.facet("interpretation_sheet_year_separator", "isyearsep");
   s.facet("draft_amendment_separator", "damdsep");
   s.facet("draft_amendment_year_separator", "damdyearsep");
+  s.facet("implicit_adoption", "implicit", "bool");
 
   s.type("pubid:cencenelec:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:cencenelec:amendment", "amd");

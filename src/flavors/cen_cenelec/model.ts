@@ -315,7 +315,15 @@ function renderAdopted(id: CenIdentifier): string {
   if (draft !== undefined && publishers.length > 0) publishers[0] = draft;
   let result = publishers.join("/");
   const adopted = (id as unknown as Record<string, unknown>)["adopted"];
-  if (adopted !== undefined) result += ` ${(adopted as CenIdentifier).toHuman()}`;
+  if (adopted !== undefined) {
+    let text = (adopted as CenIdentifier).toHuman();
+    // The implicit IEC adoption prints the bare EN face (pubid#874):
+    // "EN 60065:2014", without the IEC token of the explicit form.
+    if ((id as unknown as Record<string, unknown>)["implicit_adoption"] === true) {
+      text = text.replace(/^IEC\s+/, "");
+    }
+    result += ` ${text}`;
+  }
   // The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017").
   if (id.version !== undefined) result += id.version;
   if (id.date !== undefined && id.date.present()) result += `:${id.date.render()}`;
@@ -705,6 +713,9 @@ export const AdoptedEuropeanNormClass = (() => {
       return extendAttributes(CenIdentifier, {
         publisher: { type: "string", default: "EN" },
         adopted: { type: CenIdentifier as unknown as IdentifierStatic },
+        // The printed adoption face (pubid#874): an implicit IEC adoption
+        // renders the bare EN designation. A spelling facet, skipped by ==.
+        implicit_adoption: { type: "boolean", equalityIgnored: true },
       });
     }
     static get mappings() {
@@ -713,11 +724,13 @@ export const AdoptedEuropeanNormClass = (() => {
         { wire: "copublishers", to: "copublishers" } as FieldMapping,
         stageWire,
         { wire: "adopted", to: "adopted" } as FieldMapping,
+        { wire: "implicit_adoption", to: "implicit_adoption" } as FieldMapping,
         { wire: "edition", to: "edition" } as FieldMapping,
       ];
     }
 
     declare readonly adopted: CenIdentifier | undefined;
+    declare readonly implicit_adoption: boolean | undefined;
 
     render(): string {
       return renderAdopted(this);

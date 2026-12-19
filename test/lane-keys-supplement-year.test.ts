@@ -12,7 +12,7 @@ const RUBY_SUPPLEMENT_YEAR_ROWS: readonly SupplementYearRow[] = [
   { flavor: "bsi", input: "BS 6034:1981:Addendum No. 1:1986", dated: "BS6034:1981:ADDENDUMNO.1:1986", undated: "BS6034:ADDENDUMNO.1:1986", all_parts: "BS6034:ADDENDUMNO.1:1986" },
   { flavor: "bsi", input: "BS 449-2:1969 Addendum No. 1:1975", dated: "BS449-2:1969ADDENDUMNO.1:1975", undated: "BS449-2ADDENDUMNO.1:1975", all_parts: "BS449ADDENDUMNO.1:1975" },
   { flavor: "bsi", input: "BS 7273-4:2015+A1:2021", dated: "BS7273-4:2015+A1:2021", undated: "BS7273-4+A1:2021", all_parts: "BS7273+A1:2021" },
-  { flavor: "bsi", input: "BS EN 60065:2014+A11:2017", dated: "BSENIEC60065:2014+A11:2017", undated: "BSENIEC60065+A11:2017", all_parts: "BSENIEC60065+A11:2017" },
+  { flavor: "bsi", input: "BS EN 60065:2014+A11:2017", dated: "BSEN60065:2014+A11:2017", undated: "BSEN60065+A11:2017", all_parts: "BSEN60065+A11:2017" },
   { flavor: "cen_cenelec", input: "EN 13250:2000/A1:2005", dated: "EN13250:2000/A1:2005", undated: "EN13250/A1:2005", all_parts: "EN13250/A1:2005" },
   { flavor: "cen_cenelec", input: "EN 196-3:2005+A1:2008", dated: "EN196-3:2005+A1:2008", undated: "EN196-3+A1:2008", all_parts: "EN196+A1:2008" },
   { flavor: "evs", input: "EVS-ISO 28000:2022/A1:2024", dated: "EVS-ISO28000:2022/A1:2024", undated: "EVS-ISO28000/A1:2024", all_parts: "EVS-ISO28000/A1:2024" },

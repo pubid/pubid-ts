@@ -350,6 +350,7 @@ class CenBuilder {
     if (impl === undefined) return undefined;
     return new AdoptedEuropeanNormClass({
       publisher: "EN",
+      implicit_adoption: true,
       adopted: impl.parse(implicitIecReference(numStr, str(d["year"]))),
     } as unknown as Record<string, unknown>) as unknown as CenIdentifier;
   }
