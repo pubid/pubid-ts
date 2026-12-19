@@ -108,6 +108,15 @@ function publisherFace(id: CenPfsIdentifier): string | undefined {
   return typeof spec?.default === "string" ? spec.default : undefined;
 }
 
+/** The adoption face: an implicit IEC adoption prints the bare EN
+ * designation (pubid#874) — no "IEC" token. */
+function adoptedFace(root: Record<string, unknown>): unknown {
+  const raw = root["adopted"];
+  if (raw === undefined || raw === null) return raw;
+  if (root["implicit_adoption"] === true) return String(raw).replace(/^IEC\s+/, "");
+  return raw;
+}
+
 /**
  * The compiled flavor's identifier base: the shared render machinery
  * (the definition's canonical template) and the FLAVOR-LOCAL type
@@ -195,7 +204,7 @@ export abstract class CenPfsIdentifier extends BaseIdentifier {
       part: strOf(root.part),
       version: root.version,
       year: root.date?.year,
-      adopted: (root as unknown as Record<string, unknown>)["adopted"],
+      adopted: adoptedFace(root as unknown as Record<string, unknown>),
     };
     let head = "";
     if (present(view.stage) && present(view.number)) {
@@ -367,7 +376,12 @@ function documentClass(spec: DocumentSpec): (new (attrs?: Record<string, unknown
         type: { type: "string", default: spec.type },
         typedStage: { type: "string" },
         ...(spec.adopted
-          ? { adopted: { type: CenPfsIdentifier as unknown as IdentifierStatic } }
+          ? {
+              adopted: { type: CenPfsIdentifier as unknown as IdentifierStatic },
+              // The printed adoption face (pubid#874): a spelling facet,
+              // skipped by ==.
+              implicit_adoption: { type: "boolean", equalityIgnored: true },
+            }
           : {}),
       });
     }
@@ -382,13 +396,17 @@ function documentClass(spec: DocumentSpec): (new (attrs?: Record<string, unknown
         { wire: "type", to: "type" },
         stageWire,
         ...(spec.adopted
-          ? [{ wire: "adopted", to: "adopted" } as FieldMapping]
+          ? [
+              { wire: "adopted", to: "adopted" } as FieldMapping,
+              { wire: "implicit_adoption", to: "implicit_adoption" } as FieldMapping,
+            ]
           : []),
       );
     }
     static urnGenerator = CenPfsUrnGenerator;
 
     declare readonly adopted: BaseIdentifier | undefined;
+    declare readonly implicit_adoption: boolean | undefined;
   }
   return CenPfsDocument as unknown as (new (
     attrs?: Record<string, unknown>,
@@ -705,6 +723,7 @@ function implicitAdoption(flat: Record<string, unknown>): CenPfsIdentifier | und
   const impl = grammarImplementation("iec");
   if (impl === undefined) return undefined;
   return new CenPfsAdoptedEuropeanNorm({
+    implicit_adoption: true,
     adopted: impl.parse(implicitIecReference(number, strOf(unwrap(flat["year"])))) as unknown as BaseIdentifier,
   });
 }

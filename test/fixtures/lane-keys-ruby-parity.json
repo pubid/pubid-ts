@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "7d9251699f0aab43238abf2ec969266ba1411b0e",
+  "pubid_ref": "fc9ac6c3d891f0c26b1beb40777876bf3453725b",
   "rows_per_flavor": 20,
   "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },
@@ -1212,9 +1212,9 @@
   },
   {
    "flavor": "bsi",
-   "input": "BS EN 60335-2-50 AMD2",
-   "dated": "BSEN60335-2-50AMD2",
-   "undated": "BSEN60335-2-50AMD2",
+   "input": "BS EN 60335-2-42 AMD2",
+   "dated": "BSEN60335-2-42AMD2",
+   "undated": "BSEN60335-2-42AMD2",
    "all_parts": "BSEN60335AMD2"
   },
   {
@@ -1541,66 +1541,59 @@
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13250:2000/A1:2005",
-   "dated": "EN13250:2000/A1:2005",
-   "undated": "EN13250/A1:2005",
-   "all_parts": "EN13250/A1:2005"
+   "input": "EN 13251:2000/A1:2005",
+   "dated": "EN13251:2000/A1:2005",
+   "undated": "EN13251/A1:2005",
+   "all_parts": "EN13251/A1:2005"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 60335-1:2012/A14",
-   "dated": "EN60335-1:2012/A14",
-   "undated": "EN60335-1/A14",
-   "all_parts": "EN60335/A14"
+   "input": "EN 60335-1:2012/A2:2019",
+   "dated": "EN60335-1:2012/A2:2019",
+   "undated": "EN60335-1/A2:2019",
+   "all_parts": "EN60335/A2:2019"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CR 13425:1999",
-   "dated": "CR13425:1999",
-   "undated": "CR13425",
-   "all_parts": "CR13425"
+   "input": "CR 13445-7:2002",
+   "dated": "CR13445-7:2002",
+   "undated": "CR13445-7",
+   "all_parts": "CR13445"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CR 13695-1:2000",
-   "dated": "CR13695-1:2000",
-   "undated": "CR13695-1",
-   "all_parts": "CR13695"
+   "input": "CR 14376:2002",
+   "dated": "CR14376:2002",
+   "undated": "CR14376",
+   "all_parts": "CR14376"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CWA 14050-21:2000",
-   "dated": "CWA14050-21:2000",
-   "undated": "CWA14050-21",
-   "all_parts": "CWA14050"
+   "input": "EN 13254:2014+A1:2015",
+   "dated": "EN13254:2014+A1:2015",
+   "undated": "EN13254+A1:2015",
+   "all_parts": "EN13254+A1:2015"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 196-3:2005+A1:2008",
-   "dated": "EN196-3:2005+A1:2008",
-   "undated": "EN196-3+A1:2008",
-   "all_parts": "EN196+A1:2008"
+   "input": "EN ISO 10077-1:2006+AC:2009+AC2:2009",
+   "dated": "ENISO10077-1:2006+AC:2009+AC2:2009",
+   "undated": "ENISO10077-1+AC:2009+AC2:2009",
+   "all_parts": "ENISO10077+AC:2009+AC2:2009"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "HD 60269-3:2010+A2:2022",
-   "dated": "HD60269-3:2010+A2:2022",
-   "undated": "HD60269-3+A2:2022",
-   "all_parts": "HD60269+A2:2022"
+   "input": "EN 196-1:1987/AC2:1989",
+   "dated": "EN196-1:1987/AC2:1989",
+   "undated": "EN196-1/AC2:1989",
+   "all_parts": "EN196/AC2:1989"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 61375-2-3:2015/AC:2016-11",
-   "dated": "EN61375-2-3:2015/AC:2016-11",
-   "undated": "EN61375-2-3/AC:2016-11",
-   "all_parts": "EN61375/AC:2016-11"
-  },
-  {
-   "flavor": "cen_cenelec",
-   "input": "EN 12464-1:2011",
-   "dated": "EN12464-1:2011",
-   "undated": "EN12464-1",
-   "all_parts": "EN12464"
+   "input": "EN 1177:2018",
+   "dated": "EN1177:2018",
+   "undated": "EN1177",
+   "all_parts": "EN1177"
   },
   {
    "flavor": "cen_cenelec",
@@ -1611,59 +1604,66 @@
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13254:2016",
-   "dated": "EN13254:2016",
-   "undated": "EN13254",
-   "all_parts": "EN13254"
+   "input": "EN 13255:2000",
+   "dated": "EN13255:2000",
+   "undated": "EN13255",
+   "all_parts": "EN13255"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13257:2016",
-   "dated": "EN13257:2016",
-   "undated": "EN13257",
-   "all_parts": "EN13257"
+   "input": "EN 1325:2014",
+   "dated": "EN1325:2014",
+   "undated": "EN1325",
+   "all_parts": "EN1325"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 14720-1:2005",
-   "dated": "EN14720-1:2005",
-   "undated": "EN14720-1",
-   "all_parts": "EN14720"
+   "input": "EN 16602-60-15:2014",
+   "dated": "EN16602-60-15:2014",
+   "undated": "EN16602-60-15",
+   "all_parts": "EN16602"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 228:2008",
-   "dated": "EN228:2008",
-   "undated": "EN228",
-   "all_parts": "EN228"
+   "input": "EN 455-2:2015",
+   "dated": "EN455-2:2015",
+   "undated": "EN455-2",
+   "all_parts": "EN455"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 60584-1:2013",
-   "dated": "EN60584-1:2013",
-   "undated": "EN60584-1",
-   "all_parts": "EN60584"
+   "input": "FprEN 50600-2-4",
+   "dated": "FPREN50600-2-4",
+   "undated": "FPREN50600-2-4",
+   "all_parts": "FPREN50600"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "prEN 13241-1:2013",
-   "dated": "PREN13241-1:2013",
-   "undated": "PREN13241-1",
-   "all_parts": "PREN13241"
+   "input": "ENV 41112:1991",
+   "dated": "ENV41112:1991",
+   "undated": "ENV41112",
+   "all_parts": "ENV41112"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "ENV ISO 11079:1999",
-   "dated": "ENVISO11079:1999",
-   "undated": "ENVISO11079",
-   "all_parts": "ENVISO11079"
+   "input": "CEN Guide 18:2021",
+   "dated": "CENGUIDE18:2021",
+   "undated": "CENGUIDE18",
+   "all_parts": "CENGUIDE18"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CEN Guide 414:2017",
-   "dated": "CENGUIDE414:2017",
-   "undated": "CENGUIDE414",
-   "all_parts": "CENGUIDE414"
+   "input": "HD 384.7.711 S1:2003",
+   "dated": "HD384.7.711S1:2003",
+   "undated": "HD384.7.711S1",
+   "all_parts": "HD384S1"
+  },
+  {
+   "flavor": "cen_cenelec",
+   "input": "CEN/TR 17654:2021",
+   "dated": "CEN/TR17654:2021",
+   "undated": "CEN/TR17654",
+   "all_parts": "CEN/TR17654"
   },
   {
    "flavor": "cie",

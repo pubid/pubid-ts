@@ -12,15 +12,15 @@ interface RenderGapRow {
 }
 
 const RENDER_GAP_ROWS: readonly RenderGapRow[] = [
-  { flavor: "cen_cenelec", input: "EN 60052:2003", dated: "EN IEC 60052:2003", undated: "EN IEC 60052", allParts: "EN IEC 60052" },
-  { flavor: "evs", input: "EVS-EN 60052:2003", dated: "EVS-EN IEC 60052:2003", undated: "EVS-EN IEC 60052", allParts: "EVS-EN IEC 60052" },
-  { flavor: "bsi", input: "BS EN 60477:1999", dated: "BS EN IEC 60477:1999", undated: "BS EN IEC 60477", allParts: "BS EN IEC 60477" },
+  { flavor: "cen_cenelec", input: "EN 60052:2003", dated: "EN 60052:2003", undated: "EN 60052", allParts: "EN 60052" },
+  { flavor: "evs", input: "EVS-EN 60052:2003", dated: "EVS-EN 60052:2003", undated: "EVS-EN 60052", allParts: "EVS-EN 60052" },
+  { flavor: "bsi", input: "BS EN 60477:1999", dated: "BS EN 60477:1999", undated: "BS EN 60477", allParts: "BS EN 60477" },
   {
     flavor: "bsi",
     input: "BS EN 60065:2014+A11:2017",
-    dated: "BS EN IEC 60065:2014+A11:2017",
-    undated: "BS EN IEC 60065+A11:2017",
-    allParts: "BS EN IEC 60065+A11:2017",
+    dated: "BS EN 60065:2014+A11:2017",
+    undated: "BS EN 60065+A11:2017",
+    allParts: "BS EN 60065+A11:2017",
   },
   {
     flavor: "ieee",
@@ -148,11 +148,20 @@ for (const row of RENDER_GAP_ROWS) {
 test("the implicit and the explicit IEC adoption spellings are one identifier", () => {
   for (const [flavor, implicit, explicit] of [
     ["cen_cenelec", "EN 60052:2003", "EN IEC 60052:2003"],
+    ["cen_pfs", "EN 60052:2003", "EN IEC 60052:2003"],
     ["bsi", "BS EN 60477:1999", "BS EN IEC 60477:1999"],
     ["evs", "EVS-EN 60052:2003", "EVS-EN IEC 60052:2003"],
   ] as const) {
-    assert.deepEqual(parse(flavor, implicit).toHash(), parse(flavor, explicit).toHash());
-    assert.equal(parse(flavor, implicit).toHuman(), explicit);
+    const parsedImplicit = parse(flavor, implicit);
+    const parsedExplicit = parse(flavor, explicit);
+    assert.equal(parsedImplicit.equals?.(parsedExplicit), true);
+    assert.equal(parsedImplicit.toUrn(), parsedExplicit.toUrn());
+    // The printed face is kept on the implicit parse (pubid#874); the
+    // explicit spelling renders its own face.
+    assert.equal(parsedImplicit.toHuman(), implicit);
+    assert.equal(parsedExplicit.toHuman(), explicit);
+    assert.ok(JSON.stringify(parsedImplicit.toHash()).includes('"implicit_adoption":true'));
+    assert.ok(!JSON.stringify(parsedExplicit.toHash()).includes("implicit_adoption"));
   }
 });
 
