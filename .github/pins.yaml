@@ -1,8 +1,8 @@
-# pubid-testsuite main b82f9a39 (pubid-testsuite#172): the 2026-12-19 IEC
-# flywheel graduation round (gem pubid#877) — 499 attested relaton-data-iec
-# candidates enter the IEC corpus, README 128579 -> 129078 cases. The
+# pubid-testsuite main 6380e74d (pubid-testsuite#174): the 2026-12-20 IEC
+# flywheel graduation round (gem pubid#880) — 500 attested relaton-data-iec
+# candidates enter the IEC corpus, README 129078 -> 129578 cases. The
 # bundled corpus regenerates against this ref.
-testsuite_ref: b82f9a3942d979a3e806b87fa4e0dc3ac4e8164e
+testsuite_ref: 6380e74d6b80e4747090088bf09ebf66fb641945
 # pubid-grammar main 208cf484 (pubid-grammar#197): the PFS Ruby generator
 # emits the implicit_adoption facet + view_adopted render for cen_cenelec
 # (artifact/grammar byte-identical). The vendored artifacts re-vendor this
