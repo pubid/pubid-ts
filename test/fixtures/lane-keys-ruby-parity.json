@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "fc9ac6c3d891f0c26b1beb40777876bf3453725b",
+  "pubid_ref": "6a47872d69eafd4a86715c83b0bf4372165e58a2",
   "rows_per_flavor": 20,
   "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },
@@ -3270,136 +3270,136 @@
   },
   {
    "flavor": "iec",
-   "input": "ISO/IEC 14496-27:2009/AMD4:2012",
-   "dated": "ISO/IEC14496-27:2009/AMD4:2012",
-   "undated": "ISO/IEC14496-27/AMD4",
-   "all_parts": "ISO/IEC14496/AMD4"
+   "input": "IEC 60728-9:2000/AMD1:2005",
+   "dated": "IEC60728-9:2000/AMD1:2005",
+   "undated": "IEC60728-9/AMD1",
+   "all_parts": "IEC60728/AMD1"
   },
   {
    "flavor": "iec",
-   "input": "IEC 60335-2-17/FRAGf ED2",
-   "dated": "IEC60335-2-17/FRAGFED2",
-   "undated": "IEC60335-2-17/FRAGFED2",
-   "all_parts": "IEC60335/FRAGF"
+   "input": "IEC 60050-723/FRAG3 ED1",
+   "dated": "IEC60050-723/FRAG3ED1",
+   "undated": "IEC60050-723/FRAG3ED1",
+   "all_parts": "IEC60050/FRAG3"
   },
   {
    "flavor": "iec",
-   "input": "IEC 61753-111-08/FRAGF ED1",
-   "dated": "IEC61753-111-08/FRAGFED1",
-   "undated": "IEC61753-111-08/FRAGFED1",
-   "all_parts": "IEC61753/FRAGF"
+   "input": "IEC 61300-3-7/FRAGF ED2",
+   "dated": "IEC61300-3-7/FRAGFED2",
+   "undated": "IEC61300-3-7/FRAGFED2",
+   "all_parts": "IEC61300/FRAGF"
   },
   {
    "flavor": "iec",
-   "input": "IEC 60050-05:1954",
-   "dated": "IEC60050-05:1954",
-   "undated": "IEC60050-05",
-   "all_parts": "IEC60050"
+   "input": "CISPR 209 ED1",
+   "dated": "CISPR209ED1",
+   "undated": "CISPR209ED1",
+   "all_parts": "CISPR209"
   },
   {
    "flavor": "iec",
-   "input": "IEC 61360-1:2017",
-   "dated": "IEC61360-1:2017",
-   "undated": "IEC61360-1",
-   "all_parts": "IEC61360"
+   "input": "IEC 60728-7-2:2003",
+   "dated": "IEC60728-7-2:2003",
+   "undated": "IEC60728-7-2",
+   "all_parts": "IEC60728"
   },
   {
    "flavor": "iec",
-   "input": "ISO/IEC 13818-1:2007",
-   "dated": "ISO/IEC13818-1:2007",
-   "undated": "ISO/IEC13818-1",
-   "all_parts": "ISO/IEC13818"
+   "input": "IEC 62827-3:2016",
+   "dated": "IEC62827-3:2016",
+   "undated": "IEC62827-3",
+   "all_parts": "IEC62827"
   },
   {
    "flavor": "iec",
-   "input": "ISO/IEC 26514:2008",
-   "dated": "ISO/IEC26514:2008",
-   "undated": "ISO/IEC26514",
-   "all_parts": "ISO/IEC26514"
+   "input": "ISO/IEC 23000-19:2018",
+   "dated": "ISO/IEC23000-19:2018",
+   "undated": "ISO/IEC23000-19",
+   "all_parts": "ISO/IEC23000"
   },
   {
    "flavor": "iec",
-   "input": "IEC TR 61000-1-5:2004",
-   "dated": "IECTR61000-1-5:2004",
-   "undated": "IECTR61000-1-5",
-   "all_parts": "IECTR61000"
+   "input": "IEC 60695-2-1/1:1994",
+   "dated": "IEC60695-2-1/1:1994",
+   "undated": "IEC60695-2-1/1",
+   "all_parts": "IEC60695/1"
   },
   {
    "flavor": "iec",
-   "input": "ISO/IEC TR 10730:1993",
-   "dated": "ISO/IECTR10730:1993",
-   "undated": "ISO/IECTR10730",
-   "all_parts": "ISO/IECTR10730"
+   "input": "IEC TR 62482:2008",
+   "dated": "IECTR62482:2008",
+   "undated": "IECTR62482",
+   "all_parts": "IECTR62482"
   },
   {
    "flavor": "iec",
-   "input": "IEC TS 62257-9-4:2016",
-   "dated": "IECTS62257-9-4:2016",
-   "undated": "IECTS62257-9-4",
-   "all_parts": "IECTS62257"
+   "input": "IEC TS 60870-6-504:1998",
+   "dated": "IECTS60870-6-504:1998",
+   "undated": "IECTS60870-6-504",
+   "all_parts": "IECTS60870"
   },
   {
    "flavor": "iec",
-   "input": "IECEE TRF 60335-2-24E:2003",
-   "dated": "IECEETRF60335-2-24E:2003",
-   "undated": "IECEETRF60335-2-24E",
+   "input": "IECEE TRF 60245-4B:2005",
+   "dated": "IECEETRF60245-4B:2005",
+   "undated": "IECEETRF60245-4B",
+   "all_parts": "IECEETRF60245"
+  },
+  {
+   "flavor": "iec",
+   "input": "IECEE TRF 60335-2-94B:2015",
+   "dated": "IECEETRF60335-2-94B:2015",
+   "undated": "IECEETRF60335-2-94B",
    "all_parts": "IECEETRF60335"
   },
   {
    "flavor": "iec",
-   "input": "IECEE TRF 60601-1-3D:2011",
-   "dated": "IECEETRF60601-1-3D:2011",
-   "undated": "IECEETRF60601-1-3D",
-   "all_parts": "IECEETRF60601"
+   "input": "IECEE TRF 61029-2-99A:2001",
+   "dated": "IECEETRF61029-2-99A:2001",
+   "undated": "IECEETRF61029-2-99A",
+   "all_parts": "IECEETRF61029"
   },
   {
    "flavor": "iec",
-   "input": "IECEE TRF 61558-2-6A:1998",
-   "dated": "IECEETRF61558-2-6A:1998",
-   "undated": "IECEETRF61558-2-6A",
-   "all_parts": "IECEETRF61558"
+   "input": "IEC 60076-10-1:2016+AMD1:2020 CSV",
+   "dated": "IEC60076-10-1:2016+AMD1:2020CSV",
+   "undated": "IEC60076-10-1+AMD1CSV",
+   "all_parts": "IEC60076+AMD1CSV"
   },
   {
    "flavor": "iec",
-   "input": "IEC 60285:1993+AMD1:1995+AMD2:1998 CSV",
-   "dated": "IEC60285:1993+AMD1:1995+AMD2:1998CSV",
-   "undated": "IEC60285+AMD1+AMD2CSV",
-   "all_parts": "IEC60285+AMD1+AMD2CSV"
+   "input": "IEC 60730-2-11:1993+AMD1:1994+AMD2:1997 CSV",
+   "dated": "IEC60730-2-11:1993+AMD1:1994+AMD2:1997CSV",
+   "undated": "IEC60730-2-11+AMD1+AMD2CSV",
+   "all_parts": "IEC60730+AMD1+AMD2CSV"
   },
   {
    "flavor": "iec",
-   "input": "IEC 60835-2-4:1993+AMD1:1997 CSV",
-   "dated": "IEC60835-2-4:1993+AMD1:1997CSV",
-   "undated": "IEC60835-2-4+AMD1CSV",
-   "all_parts": "IEC60835+AMD1CSV"
+   "input": "IEC 62236-3-1:2018 RLV",
+   "dated": "IEC62236-3-1:2018RLV",
+   "undated": "IEC62236-3-1RLV",
+   "all_parts": "IEC62236RLV"
   },
   {
    "flavor": "iec",
-   "input": "IEC 62648:2012+AMD1:2015 CSV",
-   "dated": "IEC62648:2012+AMD1:2015CSV",
-   "undated": "IEC62648+AMD1CSV",
-   "all_parts": "IEC62648+AMD1CSV"
+   "input": "3D/363/AC",
+   "dated": "3D/363/AC",
+   "undated": "3D/363/AC",
+   "all_parts": "3D/363/AC"
   },
   {
    "flavor": "iec",
-   "input": "48B/2963/CD",
-   "dated": "48B/2963/CD",
-   "undated": "48B/2963/CD",
-   "all_parts": "48B/2963/CD"
+   "input": "86B/4572/CD",
+   "dated": "86B/4572/CD",
+   "undated": "86B/4572/CD",
+   "all_parts": "86B/4572/CD"
   },
   {
    "flavor": "iec",
-   "input": "86C/1743A/CC",
-   "dated": "86C/1743A/CC",
-   "undated": "86C/1743A/CC",
-   "all_parts": "86C/1743A/CC"
-  },
-  {
-   "flavor": "iec",
-   "input": "PWI 80-11 ED1",
-   "dated": "PWI80-11ED1",
-   "undated": "PWI80-11ED1",
-   "all_parts": "PWI80"
+   "input": "PWI 61869-12",
+   "dated": "PWI61869-12",
+   "undated": "PWI61869-12",
+   "all_parts": "PWI61869"
   },
   {
    "flavor": "ieee",

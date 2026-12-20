@@ -1,9 +1,8 @@
-# pubid-testsuite main 4d880765 (pubid-testsuite#168): the implicit IEC
-# adoption printed EN face round (pubid#874, gem pubid#875) — the
-# printed-face CENELEC/BSI rows (EN 60065:2014, BS EN 60477:1999) with
-# the implicit_adoption spelling facet. The bundled corpus regenerates
-# against this ref.
-testsuite_ref: 4d88076528bd15416e6c10eef936ab764cd1319d
+# pubid-testsuite main b82f9a39 (pubid-testsuite#172): the 2026-12-19 IEC
+# flywheel graduation round (gem pubid#877) — 499 attested relaton-data-iec
+# candidates enter the IEC corpus, README 128579 -> 129078 cases. The
+# bundled corpus regenerates against this ref.
+testsuite_ref: b82f9a3942d979a3e806b87fa4e0dc3ac4e8164e
 # pubid-grammar main 208cf484 (pubid-grammar#197): the PFS Ruby generator
 # emits the implicit_adoption facet + view_adopted render for cen_cenelec
 # (artifact/grammar byte-identical). The vendored artifacts re-vendor this
