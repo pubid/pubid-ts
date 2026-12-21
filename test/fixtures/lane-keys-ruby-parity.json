@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "e8aac2d9e64544e3962bf10521bce4a1189ec78f",
+  "pubid_ref": "e283741889996390b4852bb3e90fee7bc59f5659",
   "rows_per_flavor": 20,
   "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },

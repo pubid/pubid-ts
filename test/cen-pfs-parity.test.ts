@@ -16,7 +16,7 @@ import { flavorSchema } from "../src/pubid-urn/index.js";
 // The cen_pfs parity gate (pubid/pubid#706; the cen_pfs full absorption
 // is pubid-grammar#121 + pubid#721's regeneration): the PFS-compiled
 // TS cen_pfs flavor and the coded TS cen_cenelec flavor must agree
-// BYTE-FOR-BYTE over the shared conformance set — the FULL 189-row
+// BYTE-FOR-BYTE over the shared conformance set — the FULL 200-row
 // corpus inventory the Ruby harness (spec/pubid/cen_pfs/parity_spec.rb)
 // consumes, its constructed former-gaps faces and its declared
 // negatives, together with the reference outputs both Ruby flavors
@@ -69,7 +69,7 @@ const fixture: ParityFixture = JSON.parse(
 );
 
 // The gate is the FULL inventory (the harness ledger pins the size).
-const INVENTORY_SIZE = 189;
+const INVENTORY_SIZE = 200;
 assert.equal(fixture.inventory.length, INVENTORY_SIZE, "the committed inventory must be the full gate");
 assert.equal(fixture.provenance.pubid_dirty_tree, false, "the fixture must come from a clean pubid tree");
 assert.ok(fixture.provenance.pubid_ref, "the fixture must name the pubid ref it was generated at");
@@ -104,20 +104,20 @@ test("the fixture itself is sound: both Ruby flavors recorded agreeing outputs",
   assert.deepEqual(
     Object.fromEntries([...ledger].sort(([a], [b]) => a.localeCompare(b))),
     {
-      adopted_european_norm: 17,
+      adopted_european_norm: 18,
       amendment: 15,
       cen_report: 22,
       cen_workshop_agreement: 1,
       consolidated_identifier: 18,
       corrigendum: 14,
-      european_norm: 67,
+      european_norm: 70,
       european_prestandard: 7,
       european_specification: 2,
       fragment: 1,
       guide: 11,
-      harmonization_document: 3,
+      harmonization_document: 7,
       technical_report: 7,
-      technical_specification: 4,
+      technical_specification: 7,
     },
   );
 });

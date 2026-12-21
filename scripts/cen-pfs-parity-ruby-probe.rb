@@ -4,9 +4,9 @@
 # (pubid/pubid#706; the cen_pfs full absorption is pubid-grammar#121 +
 # pubid#721's regeneration). The SSOT of the inventory is the Ruby
 # harness itself — spec/pubid/cen_pfs/parity_spec.rb: the FULL corpus
-# gate (189 pass rows over every cen_cenelec payload file in a
+# gate (200 pass rows over every cen_cenelec payload file in a
 # pubid-testsuite checkout — the harness's own corpus source and row
-# filters, fail-loud on the 189-row ledger), the harness's declared
+# filters, fail-loud on the 200-row ledger), the harness's declared
 # negatives lifted straight out of the spec (fail-loud extraction), and
 # the constructed feature faces the harness's former-gaps block asserts
 # on. This script exports exactly that set, plus the reference outputs
@@ -28,7 +28,7 @@ require "json"
 
 SPEC_REL = "spec/pubid/cen_pfs/parity_spec.rb"
 CORPUS_REL = "tests/cen_cenelec"
-LEDGER_ROWS = 189
+LEDGER_ROWS = 200
 CHECKOUT = ARGV[0] or
   raise "usage: ruby scripts/cen-pfs-parity-ruby-probe.rb <pubid-checkout> <testsuite-checkout> <out.json>"
 TESTSUITE = ARGV[1] or
