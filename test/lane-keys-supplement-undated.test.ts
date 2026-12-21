@@ -17,6 +17,8 @@ const SUPPLEMENT_UNDATED_ROWS: readonly SupplementUndatedRow[] = [
   { flavor: "cen_cenelec", input: "EN 13250:2000+A1:2005+A2:2007", undated: "EN13250+A1:2005+A2:2007", supplementUndated: "EN13250+A1+A2" },
   { flavor: "bsi", input: "BS 7671:2018+A2:2022", undated: "BS7671+A2:2022", supplementUndated: "BS7671+A2" },
   { flavor: "bsi", input: "BS 7671+A2", undated: "BS7671+A2", supplementUndated: "BS7671+A2" },
+  { flavor: "bsi", input: "BS 7671 AMD2", undated: "BS7671AMD2", supplementUndated: "BS7671AMD2" },
+  { flavor: "bsi", input: "BS 7671:2018 AMD2", undated: "BS7671AMD2", supplementUndated: "BS7671AMD2" },
   { flavor: "bsi", input: "BS 7671:2018+A1:2020+A2:2022", undated: "BS7671+A1:2020+A2:2022", supplementUndated: "BS7671+A1+A2" },
   { flavor: "bsi", input: "BS EN 13250:2000/A1:2005", undated: "BSEN13250/A1:2005", supplementUndated: "BSEN13250/A1" },
   { flavor: "bsi", input: "BS EN 13250/A1", undated: "BSEN13250/A1", supplementUndated: "BSEN13250/A1" },
