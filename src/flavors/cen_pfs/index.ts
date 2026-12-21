@@ -33,10 +33,14 @@ import { implicitIecReference, mrFromHash } from "../cen_cenelec/model.js";
  * the adopted string with the owning flavor's implementation, switches
  * the ENV adoption to the prestandard, and owns the implicit IEC-range
  * adoption — the same two explicit call points the generated Ruby
- * builder performs. The parity gate (test/cen-pfs-parity.test.ts) pins
- * byte-identity with the coded
+ * builder performs. The declared tail facets (pubid#865, pubid#866):
+ * the HD sheet and dotted part, the interpretation sheet and the
+ * draft-amendment suffix print from their declared columns and
+ * equality-ignored separators, and the adopted edition face lifts the
+ * trailing ED ordinal onto the wrapper's edition column. The parity
+ * gate (test/cen-pfs-parity.test.ts) pins byte-identity with the coded
  * {@linkcode import("../cen_cenelec/model.js").CenIdentifier} over the
- * shared conformance set (the full 189-row corpus inventory).
+ * shared conformance set (the full 200-row corpus inventory).
  */
 
 /** The declared draft stages (the definition's `stages:` map): the
@@ -109,12 +113,16 @@ function publisherFace(id: CenPfsIdentifier): string | undefined {
 }
 
 /** The adoption face: an implicit IEC adoption prints the bare EN
- * designation (pubid#874) — no "IEC" token. */
+ * designation (pubid#874) — no "IEC" token — and the wrapper's own
+ * edition prints its glued ED ordinal after the adopted document
+ * (the declared ED face, pubid#865). */
 function adoptedFace(root: Record<string, unknown>): unknown {
   const raw = root["adopted"];
   if (raw === undefined || raw === null) return raw;
-  if (root["implicit_adoption"] === true) return String(raw).replace(/^IEC\s+/, "");
-  return raw;
+  const text = root["implicit_adoption"] === true ? String(raw).replace(/^IEC\s+/, "") : raw;
+  const edition = strOf(root["edition"]);
+  if (edition === undefined) return text;
+  return `${String(text)} ED${edition}`;
 }
 
 /**
@@ -134,12 +142,24 @@ export abstract class CenPfsIdentifier extends BaseIdentifier {
 
   declare readonly number: string | undefined;
   declare readonly part: string | undefined;
+  declare readonly part_separator: string | undefined;
+  declare readonly sheet: string | undefined;
   declare readonly version: string | undefined;
   declare readonly date: PubidDate | undefined;
   declare readonly publisher: string | undefined;
   declare readonly copublishers: string[] | undefined;
   declare readonly type: string | undefined;
   declare readonly typedStage: CenPfsStage | undefined;
+  declare readonly interpretation_sheet: string | undefined;
+  declare readonly interpretation_sheet_year: string | undefined;
+  declare readonly interpretation_sheet_separator: string | undefined;
+  declare readonly interpretation_sheet_year_separator: string | undefined;
+  declare readonly draft_amendment_stage: string | undefined;
+  declare readonly draft_amendment_number: string | undefined;
+  declare readonly draft_amendment_year: string | undefined;
+  declare readonly draft_amendment_separator: string | undefined;
+  declare readonly draft_amendment_year_separator: string | undefined;
+  declare readonly edition: string | undefined;
 
   /** The alias's own from_hash: the scheme tags route HERE, the
    * cross-flavor tags (a nested adopted ISO/IEC document) fall through
@@ -201,22 +221,40 @@ export abstract class CenPfsIdentifier extends BaseIdentifier {
           : undefined,
       guide: root.type === "Guide" ? root.type : undefined,
       number: strOf(root.number),
+      part_separator: strOf(root.part_separator),
       part: strOf(root.part),
+      sheet: strOf(root.sheet),
       version: root.version,
       year: root.date?.year,
+      interpretation_sheet_separator: strOf(root.interpretation_sheet_separator),
+      interpretation_sheet: strOf(root.interpretation_sheet),
+      interpretation_sheet_year_separator: strOf(root.interpretation_sheet_year_separator),
+      interpretation_sheet_year: strOf(root.interpretation_sheet_year),
+      draft_amendment_separator: strOf(root.draft_amendment_separator),
+      draft_amendment_stage: strOf(root.draft_amendment_stage),
+      draft_amendment_number: strOf(root.draft_amendment_number),
+      draft_amendment_year_separator: strOf(root.draft_amendment_year_separator),
+      draft_amendment_year: strOf(root.draft_amendment_year),
       adopted: adoptedFace(root as unknown as Record<string, unknown>),
     };
+    const partFace =
+      present(view.part_separator) && present(view.part)
+        ? `${view.part_separator}${view.part}`
+        : "";
+    const sheetFace = present(view.sheet) ? ` S${view.sheet}` : "";
     let head = "";
     if (present(view.stage) && present(view.number)) {
       head =
         `${view.stage} ${view.number}` +
-        `${present(view.part) ? `-${view.part}` : ""}` +
+        partFace +
+        sheetFace +
         `${present(view.version) ? String(view.version) : ""}` +
         `${present(view.year) ? `:${view.year}` : ""}`;
     } else if (present(view.publisher) && present(view.guide) && present(view.number)) {
       head =
         `${view.publisher}${view.copublishers ?? ""} ${view.guide} ${view.number}` +
-        `${present(view.part) ? `-${view.part}` : ""}` +
+        partFace +
+        sheetFace +
         `${present(view.year) ? `:${view.year}` : ""}`;
     } else if (present(view.publisher) && view.adopted !== undefined && view.adopted !== null) {
       head = `${view.publisher}${view.copublishers ?? ""} ${String(view.adopted)}`;
@@ -224,7 +262,8 @@ export abstract class CenPfsIdentifier extends BaseIdentifier {
       head =
         `${view.publisher}${view.copublishers ?? ""}` +
         `${present(view.type) ? `/${view.type}` : ""} ${view.number}` +
-        `${present(view.part) ? `-${view.part}` : ""}` +
+        partFace +
+        sheetFace +
         `${present(view.version) ? String(view.version) : ""}` +
         `${present(view.year) ? `:${view.year}` : ""}`;
     }
@@ -232,7 +271,23 @@ export abstract class CenPfsIdentifier extends BaseIdentifier {
       run === ""
         ? ""
         : `${run}${present(frag) ? ` FRAG${frag}` : ""}`;
-    return head + tail;
+    const isTail =
+      present(view.interpretation_sheet_separator) && present(view.interpretation_sheet)
+        ? `${view.interpretation_sheet_separator}IS${view.interpretation_sheet}` +
+          (present(view.interpretation_sheet_year_separator) && present(view.interpretation_sheet_year)
+            ? `${view.interpretation_sheet_year_separator}${view.interpretation_sheet_year}`
+            : "")
+        : "";
+    const draftTail =
+      present(view.draft_amendment_separator) &&
+      present(view.draft_amendment_stage) &&
+      present(view.draft_amendment_number)
+        ? `${view.draft_amendment_separator}${view.draft_amendment_stage}${view.draft_amendment_number}` +
+          (present(view.draft_amendment_year_separator) && present(view.draft_amendment_year)
+            ? `${view.draft_amendment_year_separator}${view.draft_amendment_year}`
+            : "")
+        : "";
+    return head + tail + isTail + draftTail;
   }
 }
 
@@ -274,7 +329,8 @@ class CenPfsUrnGenerator extends BaseUrnGenerator<CenPfsIdentifier> {
 
 /** The fused official segments: the publisher group, the adopted
  * document's MR string with its separators fused to colons, the
- * composed code, the year, the draft-stage code. */
+ * composed code, the sheet word segment, the year, the draft-stage
+ * code, the interpretation-sheet and draft-amendment word segments. */
 function officialSegments(id: CenPfsIdentifier): string[] {
   const segments: string[] = [];
   const group = [publisherFace(id), ...(id.copublishers ?? [])]
@@ -294,14 +350,41 @@ function officialSegments(id: CenPfsIdentifier): string[] {
     present(id.part) ? `-${id.part}` : undefined,
   ].filter((c): c is string => present(c));
   if (code.length > 0) segments.push(code.join(""));
+  if (present(id.sheet)) segments.push("sheet", String(id.sheet));
   const date = [id.date?.year].filter((y): y is string => present(y));
   if (date.length > 0) segments.push(date.join("-"));
   const stageCode = id.typedStage?.stage_code;
   if (stageCode !== undefined && stageCode !== "published") {
     segments.push(`stage.${stageCode}`);
   }
+  if (present(id.interpretation_sheet)) {
+    segments.push("is", String(id.interpretation_sheet));
+    if (present(id.interpretation_sheet_year)) {
+      segments.push(String(id.interpretation_sheet_year));
+    }
+  }
+  if (present(id.draft_amendment_number)) {
+    segments.push("amd", String(id.draft_amendment_number));
+    if (present(id.draft_amendment_year)) {
+      segments.push(String(id.draft_amendment_year));
+    }
+    if (present(id.draft_amendment_stage)) {
+      const stage = String(id.draft_amendment_stage);
+      const mapped = Object.prototype.hasOwnProperty.call(DRAFT_AMENDMENT_STAGE_URN, stage)
+        ? DRAFT_AMENDMENT_STAGE_URN[stage]!
+        : stage;
+      segments.push(`stage.${mapped}`);
+    }
+  }
   return segments;
 }
+
+/** The draft-amendment prefix stage → the official-URN stage code (the
+ *  definition's urn map: `Fpr` → final_proposal, `pr` → proposal). */
+const DRAFT_AMENDMENT_STAGE_URN: Record<string, string> = {
+  Fpr: "final_proposal",
+  pr: "proposal",
+};
 
 /** The adopted document's declared edition face, as the owning flavor's
  *  MR string spells it (`.ed<number>` after the year — the IEC/ISO
@@ -369,18 +452,36 @@ function documentClass(spec: DocumentSpec): (new (attrs?: Record<string, unknown
       return extendAttributes(BaseIdentifier, {
         number: { type: "string" },
         part: { type: "string" },
+        // The declared tail facets (pubid#865, pubid#866): the HD sheet
+        // and dotted part separator, the interpretation sheet and the
+        // draft-amendment suffix; the separators are equality-ignored
+        // spelling facets with the canonical defaults.
+        part_separator: { type: "string", default: "-", equalityIgnored: true },
+        sheet: { type: "string" },
         version: { type: "string" },
         date: { type: PubidDate },
         publisher: { type: "string", default: spec.publisher },
         copublishers: { type: "string", collection: true },
         type: { type: "string", default: spec.type },
         typedStage: { type: "string" },
+        interpretation_sheet_separator: { type: "string", default: "/", equalityIgnored: true },
+        interpretation_sheet: { type: "string" },
+        interpretation_sheet_year_separator: { type: "string", default: ":", equalityIgnored: true },
+        interpretation_sheet_year: { type: "string" },
+        draft_amendment_separator: { type: "string", default: "/", equalityIgnored: true },
+        draft_amendment_stage: { type: "string" },
+        draft_amendment_number: { type: "string" },
+        draft_amendment_year_separator: { type: "string", default: ":", equalityIgnored: true },
+        draft_amendment_year: { type: "string" },
         ...(spec.adopted
           ? {
               adopted: { type: CenPfsIdentifier as unknown as IdentifierStatic },
               // The printed adoption face (pubid#874): a spelling facet,
               // skipped by ==.
               implicit_adoption: { type: "boolean", equalityIgnored: true },
+              // The wrapper's own edition face (the declared ED form):
+              // the hook lifts the trailing ED ordinal out of the run.
+              edition: { type: "string" },
             }
           : {}),
       });
@@ -389,16 +490,28 @@ function documentClass(spec: DocumentSpec): (new (attrs?: Record<string, unknown
       return keyValue(
         { wire: "number", to: "number" },
         { wire: "part", to: "part" },
+        { wire: "part_separator", to: "part_separator" },
+        { wire: "sheet", to: "sheet" },
         { wire: "version", to: "version" },
         { wire: "date", to: "date" },
         { wire: "publisher", to: "publisher" },
         { wire: "copublishers", to: "copublishers" },
         { wire: "type", to: "type" },
         stageWire,
+        { wire: "interpretation_sheet", to: "interpretation_sheet" },
+        { wire: "interpretation_sheet_year", to: "interpretation_sheet_year" },
+        { wire: "interpretation_sheet_separator", to: "interpretation_sheet_separator" },
+        { wire: "interpretation_sheet_year_separator", to: "interpretation_sheet_year_separator" },
+        { wire: "draft_amendment_stage", to: "draft_amendment_stage" },
+        { wire: "draft_amendment_number", to: "draft_amendment_number" },
+        { wire: "draft_amendment_year", to: "draft_amendment_year" },
+        { wire: "draft_amendment_separator", to: "draft_amendment_separator" },
+        { wire: "draft_amendment_year_separator", to: "draft_amendment_year_separator" },
         ...(spec.adopted
           ? [
               { wire: "adopted", to: "adopted" } as FieldMapping,
               { wire: "implicit_adoption", to: "implicit_adoption" } as FieldMapping,
+              { wire: "edition", to: "edition" } as FieldMapping,
             ]
           : []),
       );
@@ -656,6 +769,24 @@ function assignAttributes(flat: Record<string, unknown>): Record<string, unknown
   if (number !== undefined) attrs["number"] = number;
   const part = strOf(unwrap(flat["part"]));
   if (part !== undefined) attrs["part"] = part;
+  // The declared tail columns (pubid#865, pubid#866): the sheet, the
+  // printed separators, the interpretation sheet and draft amendment.
+  for (const name of [
+    "part_separator",
+    "sheet",
+    "interpretation_sheet_separator",
+    "interpretation_sheet",
+    "interpretation_sheet_year_separator",
+    "interpretation_sheet_year",
+    "draft_amendment_separator",
+    "draft_amendment_stage",
+    "draft_amendment_number",
+    "draft_amendment_year_separator",
+    "draft_amendment_year",
+  ]) {
+    const value = presentString(unwrap(flat[name]));
+    if (value !== undefined) attrs[name] = value;
+  }
   const version = presentString(unwrap(flat["version"]));
   if (version !== undefined) attrs["version"] = version;
   const publisher = strOf(unwrap(flat["publisher"]));
@@ -689,10 +820,22 @@ function parseAdopted(adoptedStr: string): BaseIdentifier | undefined {
   return undefined;
 }
 
+/** The declared adopted edition face (the glued ED ordinal, pubid#865):
+ * the hook lifts the trailing face+ordinal out of the adopted run
+ * before the owning flavor parses the rest — "HD IEC 60364-8-81 ED1"
+ * lifts ordinal "1", the run staying "IEC 60364-8-81". */
+function extractAdoptedEdition(adoptedStr: string): [string, string | undefined] {
+  const match = adoptedStr.match(/\s+ED(\d+)\s*$/);
+  if (match === null) return [adoptedStr, undefined];
+  const ordinal = match[1]!;
+  return [adoptedStr.replace(new RegExp(`\\s+ED${ordinal}\\s*$`), ""), ordinal];
+}
+
 function adoptedBuild(flat: Record<string, unknown>): CenPfsIdentifier | undefined {
   const adoptedStr = strOf(unwrap(flat["adopted"]))?.trim();
   if (adoptedStr === undefined || adoptedStr === "") return undefined;
-  const adoptedId = parseAdopted(adoptedStr);
+  const [run, edition] = extractAdoptedEdition(adoptedStr);
+  const adoptedId = parseAdopted(run);
   const publisher = strOf(unwrap(flat["publisher"]));
   if (publisher === "ENV") {
     return new CenPfsEuropeanPrestandard({ publisher: "ENV", adopted: adoptedId });
@@ -703,6 +846,7 @@ function adoptedBuild(flat: Record<string, unknown>): CenPfsIdentifier | undefin
   if (publisher !== undefined) attrs["publisher"] = publisher;
   const copubs = copublishersOf(flat);
   if (copubs.length > 0) attrs["copublishers"] = copubs;
+  if (edition !== undefined) attrs["edition"] = edition;
   return new CenPfsAdoptedEuropeanNorm(attrs);
 }
 

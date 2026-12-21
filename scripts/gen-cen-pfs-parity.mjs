@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compresses the cen_pfs parity fixture into the committed npm-test
 // artifact test/fixtures/cen-pfs-parity.json.gz (the gen-pubid-urn-parity
-// convention: node zlib level 9; the 189-row inventory plus the faces
+// convention: node zlib level 9; the 200-row inventory plus the faces
 // and negatives is small, but the gzip keeps the committed tree in the
 // same shape as the etsi_pfs fixture). Paths resolve from THIS script's
 // location, never the caller's cwd.
