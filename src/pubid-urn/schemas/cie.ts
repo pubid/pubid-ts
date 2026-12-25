@@ -31,6 +31,7 @@ export const cieSchema = define("cie", (s) => {
   s.facet("s_prefix", "sp", "bool");
   s.facet("part_separator", "partsep");
   s.facet("d_prefix", "dp", "bool");
+  s.facet("joint", "joint", "bool");
 
   s.type("pubid:cie:bundle", "bundle");
   s.type("pubid:cie:conference", "c");

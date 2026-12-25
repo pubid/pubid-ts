@@ -255,8 +255,18 @@ for (const face of fixture.faces) {
 // still refuses both (the boundary leg holds unchanged).
 const WAVE_RECLASSIFIED: readonly string[] = ["BS 2X 26:2001", "BS 1000[9]:1971"];
 
+// The Tranche A reclassification (pubid#912, pubid-grammar#201): the
+// catalogue's mixed-case letter editions ("BS 381Wd:1945") made `number`
+// admit a trailing lower-case run, so the fixture's negative row now
+// parses in the coded flavor exactly as Ruby Bsi parses it at v2.0.97
+// (PD 854a:1951, number "854a"), while the compiled composition still
+// refuses it.
+const TRANCHE_A_RECLASSIFIED: readonly string[] = ["PD 854a:1951"];
+
+const RECLASSIFIED: readonly string[] = [...WAVE_RECLASSIFIED, ...TRANCHE_A_RECLASSIFIED];
+
 for (const row of fixture.negatives) {
-  if (WAVE_RECLASSIFIED.includes(row.input)) continue;
+  if (RECLASSIFIED.includes(row.input)) continue;
   test(`both TS flavors reject ${row.input} like the Ruby flavors`, () => {
     assert.equal(row.ruby.bsi, "rejected");
     assert.equal(row.ruby.bsi_pfs, "rejected");
@@ -268,7 +278,7 @@ for (const row of fixture.negatives) {
   });
 }
 
-for (const input of WAVE_RECLASSIFIED) {
+for (const input of RECLASSIFIED) {
   test(`the wave reclassifies ${input}: coded parses, composed refuses`, () => {
     assert.ok(
       fixture.negatives.some((row) => row.input === input),

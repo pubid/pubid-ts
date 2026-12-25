@@ -55,13 +55,44 @@ import {
 } from "./model.js";
 import type { IdentifierStatic } from "../../model/identifier.js";
 
-/** Parser.parse normalization (parser.rb self.parse): the BSI Flex
- * spelling keeps its prefix, every other "BSI " rides as "BS ". A peel
- * is a judgment about inputs — the CODEGEN-SPEC section 3 residue. */
+/** The document series BSI cites with its `BSI` publisher prefix in front
+ * (`BSI PAS 2031:2019`). `BS` is the British Standard series itself and is
+ * never preceded by it — the prefix is not part of the identity, so it is
+ * dropped before the baked grammar runs. */
+const BSI_PREFIXED_SERIES = ["PAS", "PD", "DD", "BIP", "BS"] as const;
+
+/** `BSI PAS 2031:2019` is the external spelling of `PAS 2031:2019`; the
+ * prefix strip drops it. `BSI Flex` and a bare `BSI` stay. */
+const BSI_PREFIX = new RegExp(`^BSI\\s+(?=(?:${BSI_PREFIXED_SERIES.join("|")})\\b)`);
+
+/** Everything the gem does to the input before the baked grammar runs
+ * (`Pubid::Bsi::Identifier.preparse`, pubid#912 Tranche A): the prefix
+ * strip, then the spelling variants the grammar does not model. Each is the
+ * same document printed another way, so the identity is unchanged and the
+ * renderers print the canonical spelling.
+ *
+ * - `Bs 434:1931`: the lower-case series spelling of `BS`
+ * - `BS ENISO 14951-10:1999`: the glued `EN ISO` copublisher tokens
+ * - `NA TO BS EN 1990-2:2026`: the upper-case `TO` of the national annex
+ *   form (the grammar spells it `NA to BS EN …`)
+ * - `BS EN 13445‐3:2021`: a typographic hyphen (U+2010 …) in a part
+ *   separator
+ * - `BS 236 1929`: the year separated by a space, no colon
+ */
+const LOWER_CASE_SERIES = /^Bs\s+(?=\d)/;
+const GLUED_EN_ISO = /^BS ENISO\s+(?=\d)/;
+const UPPER_CASE_NA_TO = /^NA TO\s+(?=BS\b)/;
+const TYPOGRAPHIC_HYPHENS = /[‐‑‒–−]/gu;
+const SPACE_SEPARATED_YEAR = /^(BS\s+\d+)\s+(\d{4})$/;
+
+/** A peel is a judgment about inputs — the CODEGEN-SPEC section 3 residue. */
 export function preprocessBsi(input: string): string {
-  return input.startsWith("BSI Flex")
-    ? input
-    : input.replaceAll(/\bBSI\s+/g, "BS ");
+  let string = input.replace(BSI_PREFIX, "");
+  string = string.replace(LOWER_CASE_SERIES, "BS ");
+  string = string.replace(GLUED_EN_ISO, "BS EN ISO ");
+  string = string.replace(UPPER_CASE_NA_TO, "NA to ");
+  string = string.replace(TYPOGRAPHIC_HYPHENS, "-");
+  return string.replace(SPACE_SEPARATED_YEAR, "$1:$2");
 }
 
 const isObj = (v: unknown): v is TreeObject =>
@@ -81,6 +112,15 @@ const strv = (v: unknown): string | undefined => {
     return joined.length > 0 ? joined : undefined;
   }
   const s = String(v).trim();
+  return s.length > 0 ? s : undefined;
+};
+
+/** A captured separator is read RAW: strv() trims, so the space the
+ *  catalogue printed as its separator ("BS AU 159 CV:1974",
+ *  "BS 2782 Introduction:1975") would be lost. */
+const rawSep = (v: unknown): string | undefined => {
+  if (v === undefined || v === null) return undefined;
+  const s = Array.isArray(v) ? v.flat(Infinity as 10).map(String).join("") : String(v);
   return s.length > 0 ? s : undefined;
 };
 
@@ -245,6 +285,33 @@ function assignAttributes(data: TreeObject): Record<string, unknown> {
   const partsAttr = partsToAttrs(data["parts"]);
   if (partsAttr.part !== undefined) attrs["part"] = partsAttr.part;
   if (partsAttr.subpart !== undefined) attrs["subpart"] = partsAttr.subpart;
+  // A plain part arrives as the flat `part` string when the grammar bound no
+  // `parts` array — the dotted-part face (BS 6002.2:2007, BS 3L.65:1971) and
+  // the space-separated CECC second number (BS CECC 30201 001:1981). The
+  // `parts` array form wins when both are bound (pubid#912).
+  if (attrs["part"] === undefined && data["part"] !== undefined) {
+    const flatPart = isObj(data["part"]) ? strv((data["part"] as TreeObject)["part"]) : strv(data["part"]);
+    if (flatPart !== undefined) attrs["part"] = flatPart;
+  }
+  // pubid#912 — the printed facets the withdrawn catalogue carries between
+  // the number and the date. They are spellings, not components, so they
+  // pass through verbatim. A captured separator may be the space itself,
+  // which strv() would trim away — read those raw.
+  if (data["supplement_code"] !== undefined) attrs["supplement_code"] = strv(data["supplement_code"]);
+  if (data["print_code"] !== undefined) attrs["print_code"] = strv(data["print_code"]);
+  if (data["print_code_sep"] !== undefined) attrs["print_code_sep"] = rawSep(data["print_code_sep"]);
+  if (data["revision"] !== undefined) attrs["revision"] = strv(data["revision"]);
+  if (data["revision_sep"] !== undefined) attrs["revision_sep"] = rawSep(data["revision_sep"]);
+  // The dotted-part capture is the "." itself; the attribute is the flag,
+  // and the dotted tail the grammar bound as `part` keeps its place.
+  if (data["dotted_part"] !== undefined) attrs["dotted_part"] = true;
+  // The space-separated second number of the CECC series (BS CECC 30201
+  // 001:1981): the capture is the space, the attribute the flag.
+  if (data["space_sep_part"] !== undefined) attrs["space_separated_part"] = true;
+  // The grammar's `reaffirmed` capture holds the printed digits ("12" for
+  // (R12), "2002" for (R2002)); the model calls it `reaffirmation_year`,
+  // shared with the adoption wrappers.
+  if (data["reaffirmed"] !== undefined) attrs["reaffirmation_year"] = strv(data["reaffirmed"]);
   // The word forms of a division (grammar feat/index-gap-wave,
   // relaton/relaton#45): the ":Group 09" and ":Part 1" tails bind their
   // ids under their own names, so the model can tell ":Part 1" from
@@ -329,6 +396,9 @@ function buildTree(
   }
   if (data["aerospace_identifier"] !== undefined) {
     return buildAerospaceIdentifier(flatten(data["aerospace_identifier"] as Tree));
+  }
+  if (data["word_supplement_identifier"] !== undefined) {
+    return buildWordSupplement(data, resolveForeign, parseWire);
   }
   if (data["supplement_document"] !== undefined) {
     return buildSupplementDocument(flatten(data["supplement_document"] as Tree), resolveForeign, parseWire);
@@ -630,6 +700,34 @@ function iterationOf(v: unknown): string | undefined {
   return undefined;
 }
 
+/** pubid#912 — the word-form division supplements: the keyword BSI printed
+ *  in place of "Supplement", with an optional free-text ordinal and, for the
+ *  bracket notation, an iteration span ("BS 1000:Aux 1e [71+73]:2001"). The
+ *  base is built from the same publisher/prefix/number the plain path reads,
+ *  so an aerospace series ("BS AU 143c:Extract:1984") keeps its series. */
+function buildWordSupplement(
+  data: TreeObject,
+  resolveForeign: ForeignResolver,
+  parseWire: (body: string) => TreeObject,
+): Identifier {
+  const baseData: Record<string, unknown> = {};
+  if (data["publisher"] !== undefined) baseData["publisher"] = strv(data["publisher"]);
+  if (data["prefix"] !== undefined) baseData["prefix"] = strv(data["prefix"]);
+  if (data["number"] !== undefined) baseData["number"] = strv(data["number"]);
+  const baseId = buildTree(baseData as TreeObject, resolveForeign, parseWire);
+
+  const iterationVal = iterationOf(data["iteration"]);
+
+  return new (ctor(SupplementDocumentClass))({
+    base: baseId as BsiIdentifier,
+    supplement_word: strv(data["supplement_word"]),
+    supplement_number: strv(data["supplement_label"]),
+    supplement_year: data["year"] !== undefined ? Number(strv(data["year"])) : undefined,
+    separator: rawSep(data["supp_sep"]) ?? ":",
+    ...(iterationVal !== undefined ? { iteration: iterationVal } : {}),
+  }) as unknown as Identifier;
+}
+
 function buildSupplementDocument(
   data: TreeObject,
   resolveForeign: ForeignResolver,
@@ -673,7 +771,9 @@ function buildSupplementDocument(
     supplement_year: data["supplement_year"] !== undefined ? Number(strv(data["supplement_year"])) : undefined,
     supplement_type: suppType,
     reverse_format: reverseFormat,
-    separator: strv(data["supp_sep"]) ?? ":",
+    // strv() trims, so a captured space separator is read raw
+    // ("BS 1133 SUP1:1943" -> separator " ").
+    separator: rawSep(data["supp_sep"]) ?? ":",
   }) as unknown as Identifier;
 }
 
@@ -735,7 +835,16 @@ function buildBundleItem(itemData: unknown, defaultPublisher: string, defaultPre
     self["explicit_publisher"] = hasExplicitPublisher;
 
     const partsVal = d["parts"];
-    if (isObj(partsVal) && Array.isArray((partsVal as TreeObject)["parts"])) {
+    // The typed binding delivers the raw tree's `parts` as an Array of
+    // {part: …} hashes, the legacy engine as a {parts: […]}; both shapes are
+    // read (pubid#912 — the dashed number lists, BS 1035-40, 1172-74, …).
+    if (Array.isArray(partsVal)) {
+      if (partsVal.length > 0) {
+        const first = partsVal[0];
+        const val = isObj(first) ? strv((first as TreeObject)["part"]) : strv(first);
+        if (val !== undefined && val !== "") self["part"] = val;
+      }
+    } else if (isObj(partsVal) && Array.isArray((partsVal as TreeObject)["parts"])) {
       const partsArray = (partsVal as TreeObject)["parts"] as unknown[];
       const partStr = strv((partsArray[0] as TreeObject)?.["part"]);
       if (partStr !== undefined) self["part"] = partStr;
@@ -755,18 +864,31 @@ function buildBundledIdentifier(data: TreeObject, resolveForeign: ForeignResolve
     const baseNumber = strv(partsData["number"]) ?? "";
     const bundleType = strv(partsData["bundle_type"]) ?? "";
     const part1 = strv(partsData["part1"]) ?? "";
-    const part2 = strv(partsData["part2"]) ?? "";
+    // pubid#912: the word-form part expression may be a single range
+    // (BS 1748:Parts 1-5:1961) — the second member is optional.
+    const part2 = strv(partsData["part2"]);
     const yearVal = strv(partsData["year"]);
+    const sep = bundleWordSeparator(data);
 
     const baseId = new BsiIdentifier({ publisher: pub("BS"), number: baseNumber });
     const id1 = new BsiIdentifier({ publisher: pub("BS"), number: baseNumber, part: part1 });
-    const id2 = new BsiIdentifier({ publisher: pub("BS"), number: baseNumber, part: part2 });
 
-    return new (ctor(BundledIdentifierClass))({
-      identifiers: [baseId, id1, id2],
+    const members = [baseId, id1];
+    const hasPart2 = part2 !== undefined && part2 !== "";
+    if (hasPart2) {
+      members.push(new BsiIdentifier({ publisher: pub("BS"), number: baseNumber, part: part2 }));
+    }
+
+    // The default joining word " and " is not stored — the renderer and the
+    // URN schema both already print it, so an unchanged "BS 4048:Parts 1 and
+    // 2:1966" keeps its identity.
+    const attrs: Record<string, unknown> = {
+      identifiers: members,
       bundle_type: bundleType,
       common_year: yearVal !== undefined ? new PubidDate({ year: String(Number(yearVal)) }) : undefined,
-    }) as unknown as Identifier;
+    };
+    if (hasPart2 && sep !== " and ") attrs["separators"] = [sep];
+    return new (ctor(BundledIdentifierClass))(attrs) as unknown as Identifier;
   }
 
   const listArray = (Array.isArray(data["bundled_list"]) ? data["bundled_list"] : [data["bundled_list"]]) as TreeObject[];
@@ -792,7 +914,10 @@ function buildBundledIdentifier(data: TreeObject, resolveForeign: ForeignResolve
         sep = toCase === "TO" ? " TO " : " to ";
       } else if (elem["sep_ampersand"] !== undefined) sep = " & ";
       else if (elem["sep_semicolon"] !== undefined) sep = "; ";
-      else if (elem["sep_comma"] !== undefined) sep = ",";
+      // pubid#912: the grammar captures the comma WITH the space the
+      // catalogue printed after it (", " in "BS 602, 1085:1956", "," in
+      // "BS 2521,2522,2523").
+      else if (elem["sep_comma"] !== undefined) sep = rawSep(elem["sep_comma"]) ?? ",";
       separators.push(sep);
       items.push(buildBundleItem(elem["bundle_item"], publisherVal, prefixVal, resolveForeign));
     }
@@ -819,8 +944,19 @@ function buildBundledIdentifier(data: TreeObject, resolveForeign: ForeignResolve
   return bundledId as unknown as Identifier;
 }
 
-function buildSetData(
-  setRaw: unknown,
+/** The joining word of a word-form part expression, as the catalogue printed
+ *  it (pubid#912): "Parts 1 to 3", "Parts 1 & 2", "Parts 1 and 2". */
+function bundleWordSeparator(data: TreeObject): string {
+  if (data["sep_to"] !== undefined) {
+    const toCase = isObj(data["sep_to"]) ? strv((data["sep_to"] as TreeObject)["to_case"]) : undefined;
+    return toCase === "TO" ? " TO " : " to ";
+  }
+  if (data["sep_ampersand"] !== undefined) return " & ";
+  if (data["sep_comma"] !== undefined) return rawSep(data["sep_comma"]) ?? ",";
+  return " and ";
+}
+
+function buildSetData(  setRaw: unknown,
   resolveForeign: ForeignResolver,
   parseWire: (body: string) => TreeObject,
 ): Identifier {
@@ -940,12 +1076,32 @@ function buildAdoptedIdentifier(
   }
   const finalEdition = strv(data["edition"]) ?? extractedEdition;
 
-  // Extract reaffirmation "(R2004)".
-  const reaffirmationMatch = adoptedStr.match(/\s+\(R(\d{4})\)\s*$/);
+  // Extract reaffirmation "(R2004)" / "(R03)".
+  // pubid#912 — the catalogue also prints the two-digit reaffirmation year
+  // ("BS ISO 12640:1997 (R03)", "BS ISO/IEC 10918-1:1994 (R01)").
+  const reaffirmationMatch = adoptedStr.match(/\s+\(R(\d{2}|\d{4})\)\s*$/);
   if (reaffirmationMatch !== null) {
     data["reaffirmation_year"] = reaffirmationMatch[1];
-    adoptedStr = adoptedStr.replace(/\s+\(R\d{4}\)\s*$/, "");
+    adoptedStr = adoptedStr.replace(/\s+\(R(?:\d{2}|\d{4})\)\s*$/, "");
   }
+
+  // pubid#912 — the BSI printing variants of the adopted body, folded to the
+  // spelling the ISO/IEC/CEN grammars read: the month-name date, the
+  // space-separated parent chain, the parenthesised IEC part, the ISP
+  // profile series without its ISO/IEC parent.
+  adoptedStr = adoptedStr.replace(
+    /:(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/,
+    (_match, monthName, year) => {
+      const months = ["January", "February", "March", "April", "May", "June", "July",
+        "August", "September", "October", "November", "December"];
+      return `:${year}-${String(months.indexOf(monthName) + 1).padStart(2, "0")}`;
+    },
+  );
+  adoptedStr = adoptedStr
+    .replace(/^ISO\s+IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+    .replace(/^ISO\/IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+    .replace(/(\d)\((\d{1,3})\)/, "$1-$2")
+    .replace(/^EN\s+ISP\b/, "EN ISO/IEC ISP");
 
   // Extract BSI-style supplements from the adopted string.
   const extractedSupplements: SuppData[] = [];
@@ -961,6 +1117,28 @@ function buildAdoptedIdentifier(
         number: suppNumber,
         year: year !== undefined ? year : undefined,
         separator: sep,
+        amd_suffix_form: false,
+      });
+      return "";
+    },
+  ).trim();
+
+  // pubid#912 — the ISO slash amendment spelling ("BS ISO 5593:1997/A1:2007").
+  // END-anchored on purpose: a mid-string "/AMD1 FRAG2-6" is the CEN fragment
+  // form ("BS EN IEC 60335-1/AMD1 FRAG2-6") and has to reach the CEN parser
+  // untouched.
+  adoptedStr = adoptedStr.replace(
+    /\/(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?$/,
+    (_match, typeCode, _a, _amd, _c, _cor, year) => {
+      const suppType: "amendment" | "corrigendum" = typeCode.startsWith("A") ? "amendment" : "corrigendum";
+      const suppNumber = typeCode.startsWith("AMD")
+        ? typeCode.slice(3)
+        : typeCode.replace(/^[AC]/, "");
+      extractedSupplements.push({
+        type: suppType,
+        number: suppNumber,
+        year: year !== undefined ? year : undefined,
+        separator: "/",
         amd_suffix_form: false,
       });
       return "";
@@ -1008,6 +1186,10 @@ function buildAdoptedIdentifier(
   } else if (adoptedStr.startsWith("ISO/IEC") || adoptedStr.includes("ISO/IEC")) {
     adoptedId = tryForeign("iso", adoptedStr, resolveForeign);
   } else if (adoptedStr.startsWith("ISO")) {
+    adoptedId = tryForeign("iso", adoptedStr, resolveForeign);
+  } else if (adoptedStr.startsWith("IWA")) {
+    // pubid#912 — the IWA workshop agreements are an ISO series
+    // ("PD IWA 18:2016" wraps ISO IWA 18:2016).
     adoptedId = tryForeign("iso", adoptedStr, resolveForeign);
   } else if (adoptedStr.startsWith("IEC")) {
     adoptedId = tryForeign("iec", adoptedStr, resolveForeign);

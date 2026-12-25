@@ -4,6 +4,7 @@ import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { preprocessBsi } from "../src/flavors/bsi/implementation.js";
 
 // bsi — 1,500 corpus rows, clean: the port mirrors the gem's
 // typed-stage wire (the full registry trio on documents, the type
@@ -62,6 +63,88 @@ test("bsi parses open-ended beyond the corpus", () => {
 test("bsi rejects non-identifiers", () => {
   const impl = grammarImplementation("bsi")!;
   assert.throws(() => impl.parse("AMD"));
+});
+
+// The Ruby-side pre-parse (pubid#912 Tranche A): the `BSI` prefix strip,
+// then the spelling variants the baked grammar does not model. The printed
+// spelling differs, the document is the same, so toHuman() renders the
+// canonical spelling and the URN equals the canonical form's. Mirrors the
+// gem's spec/pubid/bsi/preparse_spec.rb.
+test("bsi folds the printed spelling variants the grammar does not model (pubid#912)", () => {
+  const impl = grammarImplementation("bsi")!;
+  const rows: readonly (readonly [string, string])[] = [
+    ["Bs 434:1931", "BS 434:1931"],
+    ["BS ENISO 14951-10:1999", "BS EN ISO 14951-10:1999"],
+    ["NA TO BS EN 1990-2:2026", "NA to BS EN 1990-2:2026"],
+    // A typographic hyphen (U+2010) in the part separator.
+    ["BS EN 13445‐3:2021+A1:2026", "BS EN 13445-3:2021+A1:2026"],
+    ["BS 236 1929", "BS 236:1929"],
+  ];
+  for (const [printed, canonical] of rows) {
+    const id = impl.parse(printed);
+    assert.equal(id.toHuman(), canonical, printed);
+    assert.equal(impl.parse(id.toHuman()).toHuman(), canonical, printed);
+    assert.equal(id.toUrn(), impl.parse(canonical).toUrn(), printed);
+  }
+  // The BSI publisher prefix still drops first (BSI Flex keeps it).
+  assert.equal(preprocessBsi("BSI PAS 2031:2019"), "PAS 2031:2019");
+  assert.equal(preprocessBsi("BSI Flex 1888:2024"), "BSI Flex 1888:2024");
+  // Only the leading tokens and the trailing year are rewritten.
+  assert.equal(preprocessBsi("BS 1198, 1199 and 1200:1955"), "BS 1198, 1199 and 1200:1955");
+  assert.equal(preprocessBsi("BS 1000 Auxiliaries I(e)-1:1980"), "BS 1000 Auxiliaries I(e)-1:1980");
+});
+
+// The Tranche A catalogue faces (pubid#912, pubid-grammar#201): the
+// printed facets between the number and the date, and the word-form
+// division supplements. One assertion per face, beyond the corpus rows.
+test("bsi reads the Tranche A printed facets and replays them verbatim", () => {
+  const impl = grammarImplementation("bsi")!;
+  const rows: readonly (readonly [string, string, string])[] = [
+    // The slash test-method / supplement code.
+    ["BS 1374/K:1972", "urn:bsi:bs:1374:1972", "K"],
+    // The colon and space print / edition codes before the date.
+    ["BS 1006:B02:1985", "urn:bsi:bs:1006:1985", "B02"],
+    ["BS 4114 CI:1967", "urn:bsi:bs:4114:1967", "CI"],
+    // The revision marker inside the number.
+    ["BS 1048-(1R):1942", "urn:bsi:bs:1048:1942", "1R"],
+    // The dotted part face and the CECC space-separated second number.
+    ["BS 6002.2:2007", "urn:bsi:bs:6002:-2:2007", "2"],
+    ["BS CECC 30201 001:1981", "urn:bsi:bs:cecc:30201:-001:1981", "001"],
+  ];
+  for (const [input, urn, facet] of rows) {
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), input, input);
+    assert.equal(id.toUrn(), urn, input);
+    assert.ok(JSON.stringify(id.toHash()).includes(facet), `${input} carries ${facet}`);
+  }
+  // The reaffirmation marker rides the plain BS series and the adoption
+  // wrappers alike (two or four printed digits).
+  for (const input of ["BS 499-2C:1999 (R12)", "BS ISO 12640:1997 (R03)"]) {
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), input, input);
+    assert.equal(id.toHash()["reaffirmation_year"], input.endsWith("(R12)") ? "12" : "03", input);
+  }
+  // The word-form division supplements, with and without an ordinal.
+  for (const input of [
+    "BS 2782 Introduction:1975",
+    "BS 1000:Auxiliaries:1974",
+    "BS 4657:Test Chart 2",
+    "BS AU 143c:Extract:1984",
+  ]) {
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), input, input);
+    assert.equal(id.toHash()["_type"], "pubid:bsi:supplement-document", input);
+  }
+  // The word-form part expressions join with the word the catalogue
+  // printed (" and " is the unstored default).
+  const andBundle = impl.parse("BS 1748:Parts 1-5:1961");
+  assert.equal(andBundle.toHuman(), "BS 1748:Parts 1-5:1961");
+  assert.equal(andBundle.toHash()["separators"], undefined);
+  const toBundle = impl.parse("BS 1133:Sections 1 to 3:1989");
+  assert.equal(toBundle.toHuman(), "BS 1133:Sections 1 to 3:1989");
+  assert.deepEqual(toBundle.toHash()["separators"], [" to "]);
+  // The comma lists carry the printed space.
+  assert.equal(impl.parse("BS 602, 1085:1956").toHuman(), "BS 602, 1085:1956");
 });
 
 test("bsi adopts the lettered CEN part (the wave-2 widening)", () => {

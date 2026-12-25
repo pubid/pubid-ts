@@ -209,6 +209,20 @@ export class BsiIdentifier extends BaseIdentifier {
     explicit_prefix: { type: "boolean", default: false },
     explicit_publisher: { type: "boolean", default: false },
     space_separated_part: { type: "boolean", default: false },
+    // pubid#912 — the facets the withdrawn catalogue prints between the
+    // number and the date. All are printed spellings the grammar captures
+    // verbatim and the renderers replay; none is an identity-bearing
+    // component (see the renderer bodies for the exact faces).
+    supplement_code: { type: "string" }, // BS 1374/K:1972 -> "K"
+    print_code: { type: "string" }, // BS 1006:B02:1985 -> "B02", BS 4114 CI:1967 -> "CI"
+    print_code_sep: { type: "string" }, // ":" or " "
+    revision: { type: "string" }, // BS 1048-(1R):1942 -> "1R"
+    revision_sep: { type: "string" }, // "-" or " "
+    dotted_part: { type: "boolean", default: false }, // BS 6002.2:2007
+    // The reaffirmation marker "(R2004)"/"(R12)" — the printed digits, kept
+    // verbatim. Declared here because the plain BS series carries it too
+    // (pubid#912); the adoption wrappers read the same attribute.
+    reaffirmation_year: { type: "string" },
     typedStage: { type: BsiTypedStageRef },
   });
 
@@ -243,6 +257,13 @@ export class BsiIdentifier extends BaseIdentifier {
     { wire: "explicit_prefix", to: "explicit_prefix" },
     { wire: "explicit_publisher", to: "explicit_publisher" },
     { wire: "space_separated_part", to: "space_separated_part" },
+    { wire: "supplement_code", to: "supplement_code" },
+    { wire: "print_code", to: "print_code" },
+    { wire: "print_code_sep", to: "print_code_sep" },
+    { wire: "revision", to: "revision" },
+    { wire: "revision_sep", to: "revision_sep" },
+    { wire: "dotted_part", to: "dotted_part" },
+    { wire: "reaffirmation_year", to: "reaffirmation_year" },
     {
       wire: "typed_stage",
       to: "typedStage",
@@ -289,6 +310,13 @@ export class BsiIdentifier extends BaseIdentifier {
   declare readonly explicit_prefix: boolean | undefined;
   declare readonly explicit_publisher: boolean | undefined;
   declare readonly space_separated_part: boolean | undefined;
+  declare readonly supplement_code: string | undefined;
+  declare readonly print_code: string | undefined;
+  declare readonly print_code_sep: string | undefined;
+  declare readonly revision: string | undefined;
+  declare readonly revision_sep: string | undefined;
+  declare readonly dotted_part: boolean | undefined;
+  declare readonly reaffirmation_year: string | undefined;
 
   constructor(attrs: Record<string, unknown> = {}) {
     super(attrs);
@@ -322,8 +350,18 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
     if (id.second_number !== undefined) {
       numberStr += `/${id.second_number.render()}`;
     }
+    // pubid#912 — the revision marker sits inside the number
+    // (BS 1048-(1R):1942, BS 866-(1R)-1:1940).
+    if (id.revision !== undefined) {
+      numberStr += `${id.revision_sep ?? "-"}(${id.revision})`;
+    }
     if (id.part !== undefined) {
-      numberStr += `${id.space_separated_part ? " " : "-"}${id.part.trim()}`;
+      const separator = id.space_separated_part
+        ? " "
+        : id.dotted_part === true
+          ? "."
+          : "-";
+      numberStr += `${separator}${id.part.trim()}`;
     }
     if (id.subpart !== undefined) {
       numberStr += `-${id.subpart.trim()}`;
@@ -331,6 +369,9 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
     if (id.iteration !== undefined && id.iteration !== "") {
       numberStr += `[${id.iteration}]`;
     }
+    // pubid#912 — the slash test-method / supplement code
+    // (BS 1374/K:1972, BS 2011-2.1Z/AD:1977).
+    if (id.supplement_code !== undefined) numberStr += `/${id.supplement_code}`;
     // The word forms of a division (grammar feat/index-gap-wave): the
     // ":Part 1" / ":Section 1.4" / ":Group 09" tails print after the
     // number, in the order BSI prints them ("BS 142:Part 1:Section
@@ -348,6 +389,11 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
   }
 
   let result = parts.join(" ");
+  // pubid#912 — the print / edition code before the date
+  // (BS 1006:B02:1985, BS 4114 CI:1967).
+  if (id.print_code !== undefined) {
+    result += `${id.print_code_sep ?? ":"}${id.print_code}`;
+  }
   if (id.date?.present()) {
     result += `:${id.date.render()}`;
     if (id.month !== undefined) result += `-${pad2(id.month)}`;
@@ -355,6 +401,9 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
   if (id.edition !== undefined) result += ` v${id.edition}`;
   if (id.translation_lang !== undefined) result += ` (${id.translation_lang})`;
   else if (id.translation_upper !== undefined) result += ` (${id.translation_upper})`;
+  // pubid#912 — the reaffirmation marker after the date
+  // (BS 499-2C:1999 (R12), BS 381C SET:1996 (R2002)).
+  if (id.reaffirmation_year !== undefined) result += ` (R${id.reaffirmation_year})`;
   return result;
 }
 
@@ -423,9 +472,21 @@ export const ElectronicBookClass = bsiClass({ kind: "electronic-book", typeCode:
 export const AerospaceStandardClass = bsiClass({ kind: "aerospace-standard", typeCode: "aerospace" }, (id) => {
   const parts = ["BS"];
   if (id.prefix !== undefined) parts.push(id.prefix);
-  if (id.number !== undefined) parts.push(renderNumberWithParts(id));
+  if (id.number !== undefined) {
+    let numberStr = id.number;
+    if (id.part !== undefined) {
+      // pubid#912 — the CECC two-number series prints the second number
+      // after a space (BS CECC 30201 001:1981).
+      numberStr += `${id.space_separated_part === true ? " " : "-"}${id.part}`;
+    }
+    if (id.subpart !== undefined) numberStr += `-${id.subpart}`;
+    parts.push(numberStr);
+  }
   let result = parts.join(" ");
   if (id.edition !== undefined && /^[a-zA-Z]$/.test(id.edition)) result += id.edition;
+  // pubid#912 — the print / edition code before the date
+  // (BS AU 159 CV:1974).
+  if (id.print_code !== undefined) result += `${id.print_code_sep ?? ":"}${id.print_code}`;
   if (id.date?.present()) {
     result += `:${id.date.render()}`;
     if (id.month !== undefined) result += `-${pad2(id.month)}`;
@@ -433,6 +494,9 @@ export const AerospaceStandardClass = bsiClass({ kind: "aerospace-standard", typ
   if (id.edition !== undefined && !/^[a-zA-Z]$/.test(id.edition)) result += ` v${id.edition}`;
   if (id.translation_lang !== undefined) result += ` (${id.translation_lang})`;
   else if (id.translation_upper !== undefined) result += ` (${id.translation_upper})`;
+  // pubid#912 — the reaffirmation marker after the date
+  // (BS 381C SET:1996 (R2002)).
+  if (id.reaffirmation_year !== undefined) result += ` (R${id.reaffirmation_year})`;
   return result;
 });
 export const FlexClass = bsiClass({ kind: "flex", typeCode: "flex" }, (id) => {
@@ -766,6 +830,7 @@ interface SuppDocLike extends BsiIdentifier {
   supplement_type: string | undefined;
   reverse_format: boolean | undefined;
   separator: string | undefined;
+  supplement_word: string | undefined;
 }
 
 export const SupplementDocumentClass = bsiClassWith(
@@ -777,15 +842,38 @@ export const SupplementDocumentClass = bsiClassWith(
     supplement_type: { type: "string", default: "No." },
     reverse_format: { type: "boolean", default: false },
     separator: { type: "string", default: ":" },
+    // pubid#912 — the word BSI prints in place of "Supplement" for a
+    // division-level document ("BS 2782 Introduction:1975", "BS 1000:Auxiliaries:1974",
+    // "BS 5012 Division XVII:1923", "BS 4657:Test Chart 2"). The free-text
+    // ordinal ("Auxiliaries I(e)-1", "Test Chart 2") rides `supplement_number`.
+    supplement_word: { type: "string" },
   },
   (id: SuppDocLike) => {
     const baseStr = id.base?.toHuman() ?? "";
+    // pubid#912 — the word-form division supplement. The ordinal, the
+    // iteration bracket and the year are each optional, and the separator
+    // is the printed ":" or " ".
+    if (id.supplement_word !== undefined && id.supplement_word !== "") {
+      let str = `${baseStr}${id.separator ?? ":"}${id.supplement_word}`;
+      if (id.supplement_number !== undefined && id.supplement_number !== "") {
+        str += ` ${id.supplement_number}`;
+      }
+      if (id.iteration !== undefined && id.iteration !== "") {
+        str += ` [${id.iteration}]`;
+      }
+      if (id.supplement_year !== undefined) str += `:${id.supplement_year}`;
+      return str;
+    }
     if (id.reverse_format) {
       const no = id.supplement_type === "No." ? "No. " : "";
       return `Supplement ${no}${id.supplement_number} (${id.supplement_year}) to ${baseStr}`;
     }
-    const no = id.supplement_type === "No." ? "No. " : "";
-    return `${baseStr}${id.separator ?? ":"}Supplement ${no}${id.supplement_number}:${id.supplement_year}`;
+    // pubid#912: the number-less Supplement face (BS 499-1:Supplement:1992)
+    // prints no ordinal at all.
+    const ordinal = id.supplement_number ?? "";
+    const word = id.supplement_type === "No." ? "Supplement No." : "Supplement";
+    const head = ordinal === "" ? word : `${word} ${ordinal}`;
+    return `${baseStr}${id.separator ?? ":"}${head}:${id.supplement_year}`;
   },
 );
 
@@ -843,9 +931,15 @@ export const BundledIdentifierClass = bsiClassWith(
     if (id.identifiers === undefined || id.identifiers.length === 0) return "";
     if (id.bundle_type !== undefined) {
       const baseId = id.identifiers[0]!;
+      // pubid#912: the word-form part expression joins with the word the
+      // catalogue printed ("Parts 1 to 3", "Parts 1 & 2", "Parts 1 and 2"),
+      // which the builder stores in `separators`; " and " is the default.
       const partsList = id.identifiers.slice(1)
-        .map((idd) => (idd as unknown as { part?: string }).part ?? idd.toHuman())
-        .join(" and ");
+        .map((idd, i) => {
+          const token = (idd as unknown as { part?: string }).part ?? idd.toHuman();
+          return i === 0 ? token : `${id.separators?.[i - 1] ?? " and "}${token}`;
+        })
+        .join("");
       let result = `${baseId.toHuman().replace(/:.*$/, "")}:${id.bundle_type} ${partsList}`;
       if (id.common_year?.present()) result += `:${id.common_year.render()}`;
       return result;
@@ -1017,7 +1111,8 @@ const adoptedAttrs: AttributeTable = {
   translation_lang: { type: "string" },
   translation_upper: { type: "string" },
   translation_suffix_type: { type: "string" },
-  reaffirmation_year: { type: "string" },
+  // `reaffirmation_year` is declared on the BSI base (pubid#912) so the
+  // plain BS series carries the same "(Rnn)" marker; the wrapper inherits it.
   expert_commentary: { type: "boolean" },
   expert_commentary_topic: { type: "string" },
 };

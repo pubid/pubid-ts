@@ -117,6 +117,11 @@ class CenBuilder {
         0,
       );
     }
+    // pubid#912 — a CEN technical specification may carry a dotted part
+    // ("DD CEN/TS 13001-3.1:2004"): 13001-3.1 is a real designation and the
+    // dot is that TS's own part face, not a harmonization document's. The
+    // sheet column above stays HD-only.
+    if (str(d["type"]) === "TS") return;
     const dotted =
       Array.isArray(d["parts"]) &&
       (d["parts"] as TreeObject[]).some((p) => str(p["part_separator"]) === ".");
