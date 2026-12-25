@@ -40,6 +40,14 @@ export const bsiSchema = define("bsi", (s) => {
   s.atom("common_year.year", "cyear");
   s.atom("supplement_number", "sup");
   s.atom("supplement_year", "supyear", "int");
+  s.atom("supplement_code", "supcode");
+  s.atom("supplement_word", "supword");
+  s.atom("print_code", "pcode");
+  s.atom("print_code_sep", "psep");
+  s.atom("revision", "rev");
+  s.atom("revision_sep", "revsep");
+  s.atom("dotted_part", "dotpart", "bool");
+  s.atom("reaffirmation_year", "reaffirm");
   s.atom("addendum_number", "addn");
   s.atom("addendum_year", "addy", "int");
   s.atom("method_code", "mcode");

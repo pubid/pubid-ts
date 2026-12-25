@@ -1,13 +1,18 @@
-# pubid-testsuite main c8c6b7c3 (pubid-testsuite#177): the cen_pfs
-# tail-facet round (gem pubid#882, pubid-grammar#198) — the #865/#866
-# sheet/dotted-part, interpretation-sheet and draft-amendment rows leave
-# the fail-closed debt ledger (tests/cen_pfs 190 -> 200 cases,
-# unabsorbed_debt 23 -> 18, README 129578 -> 129588). The bundled
-# corpus regenerates against this ref.
-testsuite_ref: c8c6b7c361c3a72419bd35861daefae587d8fe01
-# pubid-grammar main f3fbbbc8 (pubid-grammar#198): the PFS compiler
-# declares the cen_pfs tail facets — the HD sheet and dotted part, the
-# interpretation sheet, the draft amendment and the adopted ED edition
-# face (artifacts/cen_pfs.json re-baked). The vendored artifacts
+# pubid-testsuite main c7124a71 (pubid-testsuite#180, over the #178
+# freeze at pubid v2.0.88): the bsi + bsi_pfs Tranche A corpus round
+# (gem pubid#922/#924 = v2.0.97, pubid-grammar#201) — the withdrawn
+# catalogue faces the baked grammar now admits (range/list part
+# expressions, post-number code words, slash-letter supplement codes,
+# BS AU sub-parts, BSI Flex version/date forms, the reaffirmation
+# "(Rnn)", dotted parts, the "(1R)" revision, month-name dates and the
+# comma lists) move from the fail-closed ledgers into the pass rows
+# (tests/bsi 1,522 -> 1,620 cases, 72 -> 48 negatives; tests/bsi_pfs
+# 864 cases; README 129588 -> 129697). The bundled corpus regenerates
+# against this ref.
+testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
+# pubid-grammar main 1c8dc6ca (pubid-grammar#201): grammars/bsi.parg
+# admits the Tranche A catalogue faces and artifacts/bsi.json is
+# re-baked at that ref. Only the bsi artifact moved since f3fbbbc8, so
+# bsi is the one substrate that re-emits. The vendored artifacts
 # re-vendor this ref.
-grammar_ref: f3fbbbc8055a61badbe3a826c9d979bcb86cb3e3
+grammar_ref: 1c8dc6ca350a454a087df959d31105c299e381ea
