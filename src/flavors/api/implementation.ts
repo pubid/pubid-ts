@@ -87,7 +87,11 @@ function unflattenCombined(data: Record<string, unknown>): Record<string, unknow
 
 export function buildApiIdentifier(bound: TreeObject): Identifier {
   const unflattened = unflattenCombined(bound as Record<string, unknown>);
-  const typeStr = strv(unflattened["type"]);
+  // The type token selects the class in either face the catalogue prints it
+  // ("API STD 650", "API Std 650"): the flavor's builder owns the class, so
+  // the two spellings of one type are one document (the gem upcases the token
+  // before the lookup, pubid#937).
+  const typeStr = strv(unflattened["type"])?.toUpperCase();
   const klass = (typeStr !== undefined ? TYPE_CLASS_MAP[typeStr] : undefined)
     ?? TypelessStandardClass;
   const identifier = new (klass as unknown as Ctor)();

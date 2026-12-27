@@ -1,7 +1,7 @@
 //! GENERATED FILE — do not edit. Emitted by pubid-grammar
 //! `scripts/codegen` (pubid/pubid-grammar#158) from
 //! artifacts/api.json (checksum
-//! sha256:937be35d6ad1b9a6f1716ff5ba7ccd5f7dcf332f0ca57ff4bc3efc6a4d37a29c, source_hash f94cc7c1b827ba8d19ccc380e5a934ad69198f0eb1cab4bf2e56d063eaa03cdd,
+//! sha256:411aac490fdf89087645071d25609a465dee00c1201399faa667ce639c883b49, source_hash 4e769e8a08fb39c054c156e4393a9f0146dde15bcc04d7e1a6e4007b8980c697,
 //! compiler_version 1.5.1.0).
 //!
 //! The parse lane runs the baked artifact through the
@@ -16,8 +16,8 @@ export const GRAMMAR = "PubidApi";
 export const ENTRY = "identifier";
 export const SHAPE = "parsanol-tree/v2";
 export const EDITION = 2;
-export const ARTIFACT_CHECKSUM = "sha256:937be35d6ad1b9a6f1716ff5ba7ccd5f7dcf332f0ca57ff4bc3efc6a4d37a29c";
-export const SOURCE_HASH = "f94cc7c1b827ba8d19ccc380e5a934ad69198f0eb1cab4bf2e56d063eaa03cdd";
+export const ARTIFACT_CHECKSUM = "sha256:411aac490fdf89087645071d25609a465dee00c1201399faa667ce639c883b49";
+export const SOURCE_HASH = "4e769e8a08fb39c054c156e4393a9f0146dde15bcc04d7e1a6e4007b8980c697";
 export const COMPILER_VERSION = "1.5.1.0";
 
 /** The artifact's entries; ENTRY is the substrate's parse lane. */
@@ -50,7 +50,7 @@ export const DERIVE_DECLARED = [] as const;
 
 /** The artifact's ordered-choice advisories (lint), verbatim —
  * ordering is semantic in an ordered-choice grammar. */
-export const ORDER_WARNINGS = ["rule chapter_word: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule chapter_word: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule chapter_word: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule part_word: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 4 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 2 and 4 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 3 and 4 are order-dependent (shared first bytes; ordered choice is decisive)"] as const;
+export const ORDER_WARNINGS = ["rule chapter_word: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule chapter_word: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule chapter_word: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule part_word: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule part_word: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule part_word: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 2 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 1 and 4 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 2 and 3 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 2 and 4 are order-dependent (shared first bytes; ordered choice is decisive)","rule identifier: branches 3 and 4 are order-dependent (shared first bytes; ordered choice is decisive)"] as const;
 
 /** The engine surface the substrate drives (structurally the
  * parsanol runtime; declared here so the substrate carries no

@@ -131,6 +131,7 @@ export const MpmsClass = apiClass(
 
 export const TYPE_CLASS_MAP: Record<string, IdentifierStatic> = {
   BULL: BulletinClass,
+  "RECOMMENDED PRACTICE": RecommendedPracticeClass,
   MPMS: MpmsClass,
   RP: RecommendedPracticeClass,
   SPEC: SpecificationClass,
