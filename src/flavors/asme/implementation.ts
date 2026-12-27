@@ -89,6 +89,12 @@ function buildCode(parsed: Record<string, unknown>): string {
   designatorStr ??= "";
   // Normalize "V V" to "V&V".
   if (designatorStr === "V V") designatorStr = "V&V";
+  // The code-case binders and the PVHO programme print their designator in
+  // either case ("ASME NUC CODE CASES:2019" / "ASME NUC Code Cases:2019",
+  // "ASME PVHO-1:2007" / "ASME PvHO-1:2007"): one canonical spelling (the
+  // gem's build_code).
+  if (designatorStr.toUpperCase() === "PVHO") designatorStr = designatorStr.toUpperCase();
+  if (/code cases/i.test(designatorStr)) designatorStr = designatorStr.toUpperCase();
   const number = strv(parsed["number"]) ?? "";
   return `${designatorStr}${number}`;
 }
@@ -144,6 +150,17 @@ export function buildAsmeIdentifier(tree: Tree): Identifier {
   if (parsed["qualifier"] !== undefined) self["qualifier"] = strv(parsed["qualifier"]);
   if (parsed["addendum"] !== undefined) self["addendum"] = strv(parsed["addendum"]);
   if (parsed["errata"] !== undefined) self["errata"] = strv(parsed["errata"]);
+  // A storefront qualifier printed BEFORE the year ("ASME NC (Code Cases)-2021
+  // Supp1") is swallowed by the grammar's number; split the parenthesized
+  // group out into `qualifier` so the spelling normalizes in one parse (the
+  // gem's split_number_qualifier, pubid#955).
+  if (self["qualifier"] === undefined) {
+    const numberQualifier = /^(.+?)\s*\(([^()]+)\)$/.exec(strv(self["number"]) ?? "");
+    if (numberQualifier !== null) {
+      self["number"] = numberQualifier[1] ?? self["number"];
+      self["qualifier"] = numberQualifier[2] ?? "";
+    }
+  }
   if (parsed["revision_note"] !== undefined) {
     self["revision_note"] = `[${strv(parsed["revision_note"])}]`;
   }
