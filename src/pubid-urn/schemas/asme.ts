@@ -21,8 +21,12 @@ export const asmeSchema = define("asme", (s) => {
   s.atom("joint_publisher", "jointpublisher");
   s.atom("parenthetical_revision", "parentheticalrevision");
   s.atom("ptc_suffix", "ptcsuffix");
+  s.atom("reaffirmation", "reaff");
   s.atom("revision_note", "revisionnote");
   s.atom("second_publisher", "secondpublisher");
+  s.atom("qualifier", "qualifier");
+  s.atom("addendum", "addendum");
+  s.atom("errata", "errata");
 
   s.type("pubid:asme:base", "base");
   s.type("pubid:asme:identifier", "id");

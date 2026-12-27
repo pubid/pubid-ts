@@ -78,6 +78,7 @@ const EDITION_KEYS_BY_FLAVOR: Readonly<Record<string, readonly string[]>> = {
 };
 
 const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
+  aami: ["reaffirmation"],
   amca: ["reaffirmed"],
   ansi: ["date_separator"],
   api: ["reaffirmation"],
@@ -88,6 +89,7 @@ const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
   // clear_reaffirmation drops the (Ryyyy) spell on :year.
   csa: ["year_format", "year_prefix", "original_year_4digit", "french", "reaffirmation", "original_reaffirmation_4digit"],
   ieee: ["month", "day", "edition_month", "reaffirmed"],
+  sae: ["reaffirmation"],
 };
 
 const YEAR_WIRE_ALIASES_BY_TYPE: Readonly<Record<string, readonly string[]>> = {

@@ -1,13 +1,16 @@
 /**
- * The registry of all 48 flavor pubid-urn schema tables — the TS mirror
+ * The registry of all 57 flavor pubid-urn schema tables — the TS mirror
  * of lib/pubid.rb's autoloaded Pubid::<Flavor>::PubidUrnSchema chain.
  * Declared tables only: importing this module has no side effects; the
  * pubid-urn module builds its flavor lookup lazily from this array.
  */
 
 import type { FlavorSchema } from "../schema.js";
+import { aamiSchema } from "./aami.js";
 import { adobeSchema } from "./adobe.js";
+import { aiaSchema } from "./aia.js";
 import { arxivSchema } from "./arxiv.js";
+import { asdStanSchema } from "./asd_stan.js";
 import { amcaSchema } from "./amca.js";
 import { ansiSchema } from "./ansi.js";
 import { apiSchema } from "./api.js";
@@ -55,6 +58,7 @@ import { omgSchema } from "./omg.js";
 import { plateauSchema } from "./plateau.js";
 import { saeSchema } from "./sae.js";
 import { tgppSchema } from "./tgpp.js";
+import { ulSchema } from "./ul.js";
 import { unSchema } from "./un.js";
 import { w3cSchema } from "./w3c.js";
 import { wmoSchema } from "./wmo.js";
@@ -62,8 +66,11 @@ import { xsfSchema } from "./xsf.js";
 
 /** All flavor schemas, in the ruby registry order (alphabetical by module). */
 export const PUBID_URN_SCHEMAS: FlavorSchema[] = [
+  aamiSchema,
   adobeSchema,
+  aiaSchema,
   arxivSchema,
+  asdStanSchema,
   amcaSchema,
   ansiSchema,
   apiSchema,
@@ -111,6 +118,7 @@ export const PUBID_URN_SCHEMAS: FlavorSchema[] = [
   plateauSchema,
   saeSchema,
   tgppSchema,
+  ulSchema,
   unSchema,
   w3cSchema,
   wmoSchema,

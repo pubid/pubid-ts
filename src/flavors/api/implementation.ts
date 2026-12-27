@@ -45,7 +45,7 @@ function assignAttributes(identifier: Identifier, data: Record<string, unknown>)
   const self = identifier as unknown as Record<string, unknown>;
   const known = new Set([
     "publisher", "number", "part", "subpart", "year", "reaffirmation",
-    "section", "subsection",
+    "section", "subsection", "addendum", "errata",
   ]);
   for (const [key, value] of Object.entries(data)) {
     if (key === "type") continue;

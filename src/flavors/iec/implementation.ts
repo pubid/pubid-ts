@@ -485,9 +485,13 @@ class IecBuilder {
         number,
         ...(date !== undefined ? { date: new PubidDate({ year: date }) } : {}),
       };
-      const kind = type === "AMD" ? "amd" : "cor";
+      // The consolidated tail prints the type in full ("+AMD1:2009") or
+      // abbreviated ("+A1:2009", the IEC webstore's and BSI's spelling);
+      // both build an Amendment (pubid#933).
+      const amendment = type === "AMD" || type === "A";
+      const kind = amendment ? "amd" : "cor";
       const member = this.construct(
-        { kind: kind as Parsed["kind"], attrs, typedStage: locateStage(type)! },
+        { kind: kind as Parsed["kind"], attrs, typedStage: locateStage(amendment ? "AMD" : type)! },
         attrs,
       );
       members.push(member);

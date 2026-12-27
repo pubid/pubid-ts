@@ -14,6 +14,8 @@ export const apiSchema = define("api", (s) => {
   s.atom("section", "section");
   s.atom("subsection", "subsection");
   s.atom("year", "year");
+  s.atom("addendum", "addendum");
+  s.atom("errata", "errata");
 
   s.type("pubid:api:base", "base");
   s.type("pubid:api:bulletin", "bulletin");
