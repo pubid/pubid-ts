@@ -52,11 +52,11 @@ function distTestSrc(path: string): URL {
 // wave deleted the last hand-written grammar); nist and ieee ride
 // parg/worker.ts's named registry, the rest their own artifact module.
 const ARTIFACT_FLAVORS = [
-  "amca", "ansi", "api", "ashrae", "asme", "astm", "bipm", "bsi", "calconnect",
+  "aami", "amca", "ansi", "api", "ashrae", "asme", "astm", "bipm", "bsi", "calconnect",
   "ccsds", "cen_cenelec", "cie", "csa", "doi", "easc", "ecma", "etsi",
   "evs", "gb", "gost", "iala", "iana", "idf", "iec", "ietf", "iho",
   "isbn", "iso", "itu", "jcgm", "jis", "nema", "oasis", "ogc", "oiml", "omg",
-  "plateau", "sae", "tgpp", "un", "w3c", "xsf",
+  "plateau", "sae", "tgpp", "ul", "un", "w3c", "xsf",
 ];
 
 

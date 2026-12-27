@@ -15,4 +15,15 @@ testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
 # re-baked at that ref. Only the bsi artifact moved since f3fbbbc8, so
 # bsi is the one substrate that re-emits. The vendored artifacts
 # re-vendor this ref.
-grammar_ref: 1c8dc6ca350a454a087df959d31105c299e381ea
+# pubid-grammar main 1c2c4ac3 (pubid-grammar#204 + #216): the two new
+# flavors join the mirror. aami.parg reads the AAMI store's designations
+# (the TIR/CR/ST series, the AAMI/IEC and AAMI/ISO copublishing marks, the
+# ANSI accreditation chain, and the store's tails: the amendment chain, the
+# printing variant, the MOD adoption note, a named corrigendum, the prose
+# amendment annotation and the [HISTORICAL] tag — pubid#921); ul.parg reads
+# the bare UL designation and the UL Canada mark ULC (pubid#930). ONLY those
+# two artifacts re-vendor at this ref: artifacts/aami.json and
+# artifacts/ul.json are new here, and their substrates are the two new
+# generated modules. The other vendored artifacts stay at the refs their
+# last re-vendor recorded.
+grammar_ref: 1c2c4ac31699c468eb661e762526a23e8ea94ea4
