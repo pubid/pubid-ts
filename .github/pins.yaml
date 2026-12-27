@@ -24,7 +24,10 @@ testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
 # part (pubid#919), the BSI slash adoption (pubid#934), the AAMI ANSI-chain
 # joins (pubid#920) and the router's bare-designation fixes (pubid#938).
 # Ten artifacts re-vendor at this ref — api, asme, iso, iec, bsi, aami, ieee,
-# nist, gb and sae — and their substrates re-emit with them.
+# nist, gb and sae — and their substrates re-emit with them. pubid-grammar#220
+# re-bakes ieee: ASTM and ASHRAE lead only the adopted-member shape (a bare
+# number, "IEEE … (ASHRAE 21)"), so a bare "ASHRAE 15-2024" / "ASTM
+# D6973-14R24" is no longer claimed by the IEEE grammar.
 #
 # Previous pin — pubid-grammar main 1c2c4ac3: the mirror caught up with the BSI reseller
 # wave. Two flavors join it — aami.parg reads the AAMI store's designations
@@ -37,4 +40,4 @@ testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
 # (#206 #211), asme (#206), astm (#214), csa (#210), iec (#209) and sae —
 # and their substrates re-emit with them. The rest are byte-identical to the
 # previous pin.
-grammar_ref: 3a6c9c26c6234338b62faaa45b9cbd2c2e840a0c
+grammar_ref: cefb24136c4dae589cf01750ba34bfb9fc7e9978
