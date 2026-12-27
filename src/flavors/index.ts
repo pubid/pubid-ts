@@ -29,6 +29,8 @@ import { cieGrammarImplementation } from "./cie/index.js";
 import { bipmGrammarImplementation } from "./bipm/index.js";
 import { isoGrammarImplementation } from "./iso/index.js";
 import { nemaGrammarImplementation } from "./nema/index.js";
+import { aamiGrammarImplementation } from "./aami/index.js";
+import { ulGrammarImplementation } from "./ul/index.js";
 import { nistGrammarImplementation } from "./nist/index.js";
 import { ccsdsGrammarImplementation } from "./ccsds/index.js";
 import { ieeeGrammarImplementation } from "./ieee/index.js";
@@ -144,6 +146,10 @@ function grammarImplementationSwitch(flavor: string): FlavorImplementation | und
       return isoGrammarImplementation();
     case "nema":
       return nemaGrammarImplementation();
+    case "aami":
+      return aamiGrammarImplementation();
+    case "ul":
+      return ulGrammarImplementation();
     case "nist":
       return nistGrammarImplementation();
     case "ccsds":
