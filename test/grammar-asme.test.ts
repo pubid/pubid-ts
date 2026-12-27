@@ -66,4 +66,11 @@ test("asme parses open-ended beyond the corpus", () => {
   assert.equal(draft.toHash()["language"], "SPANISH");
   assert.equal(draft.toHash()["reaffirmation"], "R2020");
   assert.equal(draft.toUrn(), "urn:asme:asme:B31.8:2016:spanish:reaff.R2020");
+  // A storefront qualifier printed before the year splits out of the
+  // number in one parse (the gem's split_number_qualifier, pubid#955).
+  const codeCase = impl.parse("ASME NC (Code Cases)-2021 Supp1");
+  assert.equal(codeCase.toHash()["number"], "NC");
+  assert.equal(codeCase.toHash()["qualifier"], "CODE CASES");
+  assert.equal(codeCase.toHuman(), "ASME NC-2021 (CODE CASES) Supp1");
+  assert.equal(codeCase.toUrn(), "urn:asme:asme:NC:2021");
 });
