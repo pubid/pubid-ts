@@ -77,6 +77,9 @@ export class AsmeIdentifier extends BaseIdentifier {
     first_publisher: { type: "string" },
     first_code: { type: "string" },
     second_publisher: { type: "string" },
+    qualifier: { type: "string" },
+    addendum: { type: "string" },
+    errata: { type: "string" },
   });
   static mappings: FieldMapping[] = keyValue(
     { wire: "publisher", to: "publisher" },
@@ -94,6 +97,9 @@ export class AsmeIdentifier extends BaseIdentifier {
     { wire: "first_publisher", to: "first_publisher" },
     { wire: "first_code", to: "first_code" },
     { wire: "second_publisher", to: "second_publisher" },
+    { wire: "qualifier", to: "qualifier" },
+    { wire: "addendum", to: "addendum" },
+    { wire: "errata", to: "errata" },
   );
 
   declare readonly publisher: string | undefined;
@@ -111,6 +117,9 @@ export class AsmeIdentifier extends BaseIdentifier {
   declare readonly first_publisher: string | undefined;
   declare readonly first_code: string | undefined;
   declare readonly second_publisher: string | undefined;
+  declare readonly qualifier: string | undefined;
+  declare readonly addendum: string | undefined;
+  declare readonly errata: string | undefined;
 
   render(): string {
     const parts: string[] = [];
@@ -131,8 +140,16 @@ export class AsmeIdentifier extends BaseIdentifier {
     if (this.ptc_suffix !== undefined) result += ` ${this.ptc_suffix}`;
     if (this.csa_number !== undefined) result += `/CSA ${this.csa_number}`;
     if (this.handbook === true) result += " Handbook";
+    // A two-digit year is only reachable through the colon face — ASME prints
+    // the year of its older standards that way ("ASME B18.10:96(R00)"), and a
+    // dash-joined two-digit year would read back as a number segment.
     if (this.draft_year !== undefined) result += `-${this.draft_year}`;
-    else if (this.year !== undefined) result += `-${this.year}`;
+    else if (this.year !== undefined) {
+      result += `${this.year.length === 2 ? ":" : "-"}${this.year}`;
+    }
+    if (this.qualifier !== undefined) result += ` (${this.qualifier})`;
+    if (this.addendum !== undefined) result += ` ${this.addendum}`;
+    if (this.errata !== undefined) result += ` ${this.errata}`;
     if (this.parenthetical_revision !== undefined) result += ` ${this.parenthetical_revision}`;
     if (this.language !== undefined) result += ` (${this.language})`;
     if (this.reaffirmation !== undefined) result += ` (${this.reaffirmation})`;

@@ -15,7 +15,18 @@ testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
 # re-baked at that ref. Only the bsi artifact moved since f3fbbbc8, so
 # bsi is the one substrate that re-emits. The vendored artifacts
 # re-vendor this ref.
-# pubid-grammar main 1c2c4ac3: the mirror catches up with the BSI reseller
+# pubid-grammar main 3a6c9c26: the residual-faces wave (pubid-grammar#218 #219)
+# lands the catalogue rows each flavour's replay reported unparseable — the
+# API part words and supplement chains (pubid#917), the ASME interpretations
+# and report words, the ANS/ASME and ASSE joint faces, the glued translation
+# marker and the binder without BIND (pubid#947), the ISO "+"-joined
+# supplement chain (pubid#918), the IEC consolidated-edition range and double
+# part (pubid#919), the BSI slash adoption (pubid#934), the AAMI ANSI-chain
+# joins (pubid#920) and the router's bare-designation fixes (pubid#938).
+# Ten artifacts re-vendor at this ref — api, asme, iso, iec, bsi, aami, ieee,
+# nist, gb and sae — and their substrates re-emit with them.
+#
+# Previous pin — pubid-grammar main 1c2c4ac3: the mirror caught up with the BSI reseller
 # wave. Two flavors join it — aami.parg reads the AAMI store's designations
 # (the TIR/CR/ST series, the AAMI/IEC and AAMI/ISO copublishing marks, the
 # ANSI accreditation chain, and the store's tails: the amendment chain, the
@@ -26,4 +37,4 @@ testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
 # (#206 #211), asme (#206), astm (#214), csa (#210), iec (#209) and sae —
 # and their substrates re-emit with them. The rest are byte-identical to the
 # previous pin.
-grammar_ref: 1c2c4ac31699c468eb661e762526a23e8ea94ea4
+grammar_ref: 3a6c9c26c6234338b62faaa45b9cbd2c2e840a0c

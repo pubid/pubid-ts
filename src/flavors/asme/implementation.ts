@@ -44,7 +44,12 @@ function buildCode(parsed: Record<string, unknown>): string {
   if (isObj(designator)) {
     const bpvc = designator["bpvc_code"];
     if (isObj(bpvc)) {
-      if (bpvc["special"] !== undefined) return "BPVC COMPLETE CODE BIND";
+      // The binder product, with or without the BIND word the catalogue
+      // prints after it ("ASME BPVC COMPLETE CODE BIND-2019", "ASME BPVC
+      // COMPLETE CODE-2021"): the captured face IS the designation.
+      // The captured face carries its own leading space (" COMPLETE CODE"),
+      // so it is read untrimmed — trimming it would glue it onto BPVC.
+      if (bpvc["special"] !== undefined) return `BPVC${String(bpvc["special"])}`;
 
       const subdivision = isObj(bpvc["subdivision"]) ? (bpvc["subdivision"] as Record<string, unknown>) : undefined;
       if (subdivision !== undefined && subdivision["ssc_code"] !== undefined) {
@@ -124,8 +129,21 @@ export function buildAsmeIdentifier(tree: Tree): Identifier {
   } else if (parsed["lang_suffix"] !== undefined) {
     self["language"] = strv(parsed["lang_suffix"]);
   }
-  if (parsed["csa_number"] !== undefined) self["csa_number"] = strv(parsed["csa_number"]);
+  // The dual CSA designation prints the CSA member's own year inside its
+  // number ("ASME A112.19.1/CSA B45.2-2018", "ASME A17.1/CSA B44-16"). That
+  // year is the edition year of the pair, so when the ASME side printed none
+  // it is lifted into `year`; the CSA number keeps the rest of its face.
+  if (parsed["csa_number"] !== undefined) {
+    const [csaNumber, csaYear] = splitCsaYear(strv(parsed["csa_number"]) ?? "");
+    self["csa_number"] = csaNumber;
+    if (self["year"] === undefined && csaYear !== undefined) self["year"] = csaYear;
+  }
   if (parsed["handbook"] !== undefined) self["handbook"] = true;
+  // The storefront's product qualifier and its supplemental / errata tails:
+  // each names a different product of the standard, so they are identity.
+  if (parsed["qualifier"] !== undefined) self["qualifier"] = strv(parsed["qualifier"]);
+  if (parsed["addendum"] !== undefined) self["addendum"] = strv(parsed["addendum"]);
+  if (parsed["errata"] !== undefined) self["errata"] = strv(parsed["errata"]);
   if (parsed["revision_note"] !== undefined) {
     self["revision_note"] = `[${strv(parsed["revision_note"])}]`;
   }
@@ -140,6 +158,14 @@ export function buildAsmeIdentifier(tree: Tree): Identifier {
   }
 
   return new AsmeIdentifier(self) as unknown as Identifier;
+}
+
+// "B45.2-2018" -> ["B45.2", "2018"]; "B44-16" -> ["B44", "16"];
+// "B45.15-11:2011" -> ["B45.15-11", "2011"]; a designation with no year at
+// all comes back unchanged (the gem's split_csa_year).
+function splitCsaYear(number: string): [string, string | undefined] {
+  const match = /^(.*?)\s*[-:]\s*(\d{4}|\d{2})$/.exec(number);
+  return match === null ? [number, undefined] : [match[1] ?? number, match[2]];
 }
 
 /** The bound → wire lane is injected so the node entry (the generated

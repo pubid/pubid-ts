@@ -55,6 +55,11 @@ test("api rejects non-identifiers", () => {
   const impl = grammarImplementation("api")!;
   assert.throws(() => impl.parse("API"));
   assert.throws(() => impl.parse("ISO 1234:2015"));
-  // Mixed-case type tokens do not parse (the gem matches uppercase only).
-  assert.throws(() => impl.parse("API Std 650"));
+  // A mixed-case type token reads as the same document: the gem's builder
+  // upcases the token before the class lookup, so the store's spelling
+  // ("API Std 650", "API Spec 5L") is the canonical typed identifier.
+  assert.equal(impl.parse("API Std 650").toHuman(), "API STD 650");
+  assert.equal(impl.parse("API Std 650").toUrn(), "urn:api:std:650");
+  assert.equal(impl.parse("API Std 650").toHash()["_type"], "pubid:api:standard");
+  assert.equal(impl.parse("API Spec 5L").toHuman(), "API SPEC 5L");
 });
