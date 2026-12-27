@@ -29,6 +29,8 @@ const WORKER_ARTIFACT_GRAMMARS = [
   "bipm", "bsi", "cen_cenelec", "csa", "evs", "gost", "iso", "jis", "nema", "oiml",
   // The AAMI and UL flavors (pubid#921 #930).
   "aami", "ul",
+  // The ASD-STAN and AIA flavors (pubid#935 #936).
+  "asd_stan", "aia",
 ];
 
 const grammars = process.argv.slice(2).length > 0 ? process.argv.slice(2) : WORKER_ARTIFACT_GRAMMARS;

@@ -52,6 +52,8 @@ import { jisWorkerGrammarImplementation } from "./jis/worker.js";
 import { nemaWorkerGrammarImplementation } from "./nema/worker.js";
 import { aamiWorkerGrammarImplementation } from "./aami/worker.js";
 import { ulWorkerGrammarImplementation } from "./ul/worker.js";
+import { asdStanWorkerGrammarImplementation } from "./asd_stan/worker.js";
+import { aiaWorkerGrammarImplementation } from "./aia/worker.js";
 import { oasisWorkerGrammarImplementation } from "./oasis/worker.js";
 import { ogcWorkerGrammarImplementation } from "./ogc/worker.js";
 import { oimlWorkerGrammarImplementation } from "./oiml/worker.js";
@@ -107,6 +109,8 @@ export async function workerForeignResolver(
     ["nema", () => nemaWorkerGrammarImplementation(wasm)],
     ["aami", () => aamiWorkerGrammarImplementation(wasm)],
     ["ul", () => ulWorkerGrammarImplementation(wasm)],
+    ["asd_stan", () => asdStanWorkerGrammarImplementation(wasm)],
+    ["aia", () => aiaWorkerGrammarImplementation(wasm)],
     ["oasis", () => oasisWorkerGrammarImplementation(wasm)],
     ["ogc", () => ogcWorkerGrammarImplementation(wasm)],
     ["oiml", () => oimlWorkerGrammarImplementation(wasm, resolve)],

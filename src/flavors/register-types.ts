@@ -57,6 +57,8 @@ import "./iso/model.js";
 import "./nema/model.js";
 import "./aami/model.js";
 import "./ul/model.js";
+import "./asd_stan/model.js";
+import "./aia/model.js";
 import "./itu/model.js";
 import "./nist/model.js";
 import "./oiml/model.js";
