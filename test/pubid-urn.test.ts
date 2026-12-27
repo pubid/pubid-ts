@@ -265,8 +265,15 @@ test("the schema DSL validates names, kinds and uniqueness", () => {
 });
 
 test("every declared flavor schema carries its types", () => {
+  // The three flavor segments that spell their `_type` differently from
+  // their testsuite directory name.
+  const SEGMENT: Readonly<Record<string, string>> = {
+    asd_stan: "asdstan",
+    cen_cenelec: "cencenelec",
+    tgpp: "3gpp",
+  };
   for (const flavor of fixtureFlavors) {
-    const segment = flavorSegment(`pubid:${flavor === "cen_cenelec" ? "cencenelec" : flavor === "tgpp" ? "3gpp" : flavor}:x`);
+    const segment = flavorSegment(`pubid:${SEGMENT[flavor] ?? flavor}:x`);
     const schema = flavorSchema(segment ?? "");
     assert.notEqual(schema, undefined, `${flavor}: no schema for segment ${segment}`);
     assert.ok(schema!.types.size > 0, `${flavor}: no types`);

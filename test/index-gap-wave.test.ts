@@ -133,9 +133,11 @@ test("sae: the 0.3.0 families carry their wire keys into the model", () => {
   assert.equal(material.hash["material_part"], "1");
   assert.equal(material.hash["material_part_revision"], "A");
 
+  // The certified-power project code folds into the number, as in the gem
+  // (the corpus hash of "SAE CPGM1_19LT5CORV:2018" carries only the number).
   const certified = roundTrip("sae", "SAE CPCG1_13MYVIPER");
   assert.equal((certified.hash["type"] as Record<string, unknown>)["abbr"], "CPCG");
-  assert.equal(certified.hash["project_code"], "13MYVIPER");
+  assert.equal(certified.hash["number"], "1_13MYVIPER");
 
   const section = roundTrip("sae", "SAE ARP4102/5SECT1");
   assert.equal(section.hash["part"], "5");

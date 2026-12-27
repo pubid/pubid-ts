@@ -54,8 +54,13 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
     number: String(data["number"] ?? ""),
   };
 
+  // A certified-power programme code (CPGM1_07LH6_LC9): J1349 "Certified
+  // Power" data, one record per certified product, so the underscored
+  // code folds into `number` and every product keeps its own bucket
+  // (Builder#apply_programme_code — the gem declares no project_code
+  // attribute; the corpus hash carries only the folded number).
   const projectCode = s(data["project_code"]);
-  if (projectCode !== undefined) attrs["project_code"] = projectCode;
+  if (projectCode !== undefined) attrs["number"] = `${attrs["number"]}_${projectCode}`;
 
   // A dash is a USCAR revision (USCAR2-6); in every other family it is
   // part of the number (J1939-71, EIA649-2) (Builder#apply_dash).
@@ -142,6 +147,15 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
     }
     attrs["date"] = new SaeDate({ year, month });
   }
+
+  // The reaffirmation ("(R07)", "(R2022)") and the supersession
+  // ("(S2024)") each name another edition of the record, so each is
+  // identity (Builder#attributes_for).
+  const reaffirmation = s(data["reaffirmation"]);
+  if (reaffirmation !== undefined) attrs["reaffirmation"] = reaffirmation;
+
+  const supersession = s(data["supersession"]);
+  if (supersession !== undefined) attrs["supersession"] = supersession;
 
   return attrs;
 }

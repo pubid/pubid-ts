@@ -152,7 +152,13 @@ test("the worker entry's import graph is worker-safe", () => {
 // which the concrete leaf pubid:nema:standard lands its class (the
 // abstract pubid:nema:identifier stays undeclared as a class, like the
 // other flavors' abstract roots) — +1.
-const REGISTERED_TYPES = 341;
+// pubid#921 #930 #935 #936 (the corpus-refresh pins round): the aami, ul,
+// aia and asd_stan schema tables join the registry beside the classes
+// those flavors already landed, so their concrete declarations resolve
+// (aami standard, ul standard, the four aia leaves, the six asd_stan
+// leaves; each flavor's abstract "identifier" root stays undeclared, like
+// every other flavor's) — +12.
+const REGISTERED_TYPES = 353;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

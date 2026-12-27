@@ -306,7 +306,8 @@ describe("worker parse, the widened index-gap artifacts", () => {
         "SAE AMS03_28PT1A",
         { material_number: "28", material_part: "1", material_part_revision: "A" },
       ],
-      ["SAE CPCG1_13MYVIPER", { project_code: "13MYVIPER" }],
+      // The certified-power project code folds into the number, as in the gem.
+      ["SAE CPCG1_13MYVIPER", { number: "1_13MYVIPER" }],
       ["SAE ARP4102/5SECT1", { part: "5", section: "1" }],
       ["SAE ARP4102/7_APXA", { part: "7", mark: "APXA" }],
       ["SAE B-92.1/96", { number: "92.1", part: "96" }],

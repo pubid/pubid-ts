@@ -169,8 +169,9 @@ export class SaeIdentifier extends BaseIdentifier {
     // certified-power project code, the keyed supplement, the AMS
     // material part, the appendix of the parent, the part's section and
     // the non-date underscore mark. Each prints back in the grammar's
-    // own segment order through designation().
-    project_code: { type: "string" },
+    // own segment order through designation(). The project code has no
+    // attribute of its own — the gem folds it into `number`
+    // ("CPGM1_19LT5CORV" is number "1_19LT5CORV").
     supplement: { type: "string" },
     supplement_revision: { type: "string" },
     material_number: { type: "string" },
@@ -182,6 +183,12 @@ export class SaeIdentifier extends BaseIdentifier {
     mark: { type: "string" },
     // The wave-4 dot suffix (ISO/SAE21434.D1).
     dot_mark: { type: "string" },
+    // The reaffirmation mark ("SAE AMS 4676F:2017 (R2022)", "SAE AIR
+    // 1569A:1993 (R07)") and the supersession mark ("SAE AS7222B:1998
+    // (S2024)"). Each names another edition of the record, so each is
+    // identity.
+    reaffirmation: { type: "string" },
+    supersession: { type: "string" },
   });
   static urnGenerator = SaeUrnGenerator;
 
@@ -192,7 +199,6 @@ export class SaeIdentifier extends BaseIdentifier {
   declare readonly revision: string | undefined;
   declare readonly amendment: string | undefined;
   declare readonly date: SaeDate | undefined;
-  declare readonly project_code: string | undefined;
   declare readonly supplement: string | undefined;
   declare readonly supplement_revision: string | undefined;
   declare readonly material_number: string | undefined;
@@ -203,6 +209,8 @@ export class SaeIdentifier extends BaseIdentifier {
   declare readonly section: string | undefined;
   declare readonly mark: string | undefined;
   declare readonly dot_mark: string | undefined;
+  declare readonly reaffirmation: string | undefined;
+  declare readonly supersession: string | undefined;
 
   /** lutaml initializes attribute defaults on every instance (the Ruby
    * `default: -> { "SAE" }`); serialization still drops the default
@@ -224,7 +232,6 @@ export class SaeIdentifier extends BaseIdentifier {
   designation(): string {
     const dash = this.dashRevision();
     let code = this.number ?? "";
-    if (this.project_code !== undefined) code += `_${this.project_code}`;
     if (this.revision !== undefined && dash) code += `-${this.revision}`;
     if (this.material_number !== undefined) {
       code += `_${this.material_number}PT${this.material_part ?? ""}${this.material_part_revision ?? ""}`;
@@ -260,7 +267,17 @@ export class SaeIdentifier extends BaseIdentifier {
     const type = this.type;
     const code = type !== undefined ? `${type.abbr}${type.separator}` : "";
     const result = [this.publisher, code + this.designation()].join(" ");
-    return result + this.dateSuffix();
+    return result + this.dateSuffix() + this.affirmationSuffix();
+  }
+
+  /** A reaffirmation and a supersession each name another edition, so they
+   * print in the marks SAE itself uses: " (R07)" spaced, "(S2024)" glued
+   * (Renderer#affirmation_suffix). */
+  private affirmationSuffix(): string {
+    let suffix = "";
+    if (this.reaffirmation !== undefined) suffix += ` (R${this.reaffirmation})`;
+    if (this.supersession !== undefined) suffix += `(S${this.supersession})`;
+    return suffix;
   }
 
   /** A dated edition with a month renders SAE's native edition code

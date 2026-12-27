@@ -17,6 +17,8 @@ export const saeSchema = define("sae", (s) => {
   s.atom("date.year", "year", "int");
   s.atom("date.month", "month", "int");
   s.atom("year", "yearflat");
+  s.atom("reaffirmation", "reaff");
+  s.atom("supersession", "supersession");
 
   s.type("pubid:sae:identifier", "id");
 });
