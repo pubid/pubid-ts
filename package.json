@@ -11,7 +11,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test --test-concurrency=2 dist-test/test/*.test.js",
     "test:worker": "vitest run --config vitest.worker.config.mts",
     "conformance": "tsc -p tsconfig.json && node dist/conformance/cli.js",
     "probe:urn": "node scripts/probe-pubid-urn.mjs",
