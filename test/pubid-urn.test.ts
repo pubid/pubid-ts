@@ -265,8 +265,15 @@ test("the schema DSL validates names, kinds and uniqueness", () => {
 });
 
 test("every declared flavor schema carries its types", () => {
+  // Three corpus flavor names differ from their schema's declared flavor
+  // segment (the ruby module's own spelling).
+  const SEGMENT: Readonly<Record<string, string>> = {
+    cen_cenelec: "cencenelec",
+    asd_stan: "asdstan",
+    tgpp: "3gpp",
+  };
   for (const flavor of fixtureFlavors) {
-    const segment = flavorSegment(`pubid:${flavor === "cen_cenelec" ? "cencenelec" : flavor === "tgpp" ? "3gpp" : flavor}:x`);
+    const segment = flavorSegment(`pubid:${SEGMENT[flavor] ?? flavor}:x`);
     const schema = flavorSchema(segment ?? "");
     assert.notEqual(schema, undefined, `${flavor}: no schema for segment ${segment}`);
     assert.ok(schema!.types.size > 0, `${flavor}: no types`);

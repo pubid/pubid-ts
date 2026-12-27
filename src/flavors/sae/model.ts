@@ -165,12 +165,18 @@ export class SaeIdentifier extends BaseIdentifier {
     revision: { type: "string" },
     amendment: { type: "string" },
     date: { type: SaeDate },
-    // The 0.3.0 wire keys (grammar 0.3.0, relaton-data-sae#5): the
-    // certified-power project code, the keyed supplement, the AMS
-    // material part, the appendix of the parent, the part's section and
-    // the non-date underscore mark. Each prints back in the grammar's
-    // own segment order through designation().
-    project_code: { type: "string" },
+    // A reaffirmation ("(R07)", "(R2022)") and a supersession
+    // ("(S2024)") each name another edition, so each is identity
+    // (lib/pubid/sae/identifiers/base.rb; the sae corpus round pubid#915).
+    reaffirmation: { type: "string" },
+    supersession: { type: "string" },
+    // The 0.3.0 wire keys (grammar 0.3.0, relaton-data-sae#5): the keyed
+    // supplement, the AMS material part, the appendix of the parent, the
+    // part's section and the non-date underscore mark. Each prints back
+    // in the grammar's own segment order through designation(). The
+    // certified-power programme code is NOT one of them: it folds into
+    // `number` (Builder#apply_programme_code — one bucket per certified
+    // product), the way the ruby and rust ports read it.
     supplement: { type: "string" },
     supplement_revision: { type: "string" },
     material_number: { type: "string" },
@@ -192,7 +198,8 @@ export class SaeIdentifier extends BaseIdentifier {
   declare readonly revision: string | undefined;
   declare readonly amendment: string | undefined;
   declare readonly date: SaeDate | undefined;
-  declare readonly project_code: string | undefined;
+  declare readonly reaffirmation: string | undefined;
+  declare readonly supersession: string | undefined;
   declare readonly supplement: string | undefined;
   declare readonly supplement_revision: string | undefined;
   declare readonly material_number: string | undefined;
@@ -224,7 +231,6 @@ export class SaeIdentifier extends BaseIdentifier {
   designation(): string {
     const dash = this.dashRevision();
     let code = this.number ?? "";
-    if (this.project_code !== undefined) code += `_${this.project_code}`;
     if (this.revision !== undefined && dash) code += `-${this.revision}`;
     if (this.material_number !== undefined) {
       code += `_${this.material_number}PT${this.material_part ?? ""}${this.material_part_revision ?? ""}`;
@@ -260,7 +266,17 @@ export class SaeIdentifier extends BaseIdentifier {
     const type = this.type;
     const code = type !== undefined ? `${type.abbr}${type.separator}` : "";
     const result = [this.publisher, code + this.designation()].join(" ");
-    return result + this.dateSuffix();
+    return result + this.dateSuffix() + this.affirmationSuffix();
+  }
+
+  /** A reaffirmation and a supersession each name another edition, so
+   * they print in the marks SAE itself uses (Renderer#affirmation_suffix):
+   * " (R07)" with its space, "(S2024)" without one. */
+  private affirmationSuffix(): string {
+    let suffix = "";
+    if (this.reaffirmation !== undefined) suffix += ` (R${this.reaffirmation})`;
+    if (this.supersession !== undefined) suffix += `(S${this.supersession})`;
+    return suffix;
   }
 
   /** A dated edition with a month renders SAE's native edition code

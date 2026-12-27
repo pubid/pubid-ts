@@ -1,15 +1,12 @@
-# pubid-testsuite main c7124a71 (pubid-testsuite#180, over the #178
-# freeze at pubid v2.0.88): the bsi + bsi_pfs Tranche A corpus round
-# (gem pubid#922/#924 = v2.0.97, pubid-grammar#201) — the withdrawn
-# catalogue faces the baked grammar now admits (range/list part
-# expressions, post-number code words, slash-letter supplement codes,
-# BS AU sub-parts, BSI Flex version/date forms, the reaffirmation
-# "(Rnn)", dotted parts, the "(1R)" revision, month-name dates and the
-# comma lists) move from the fail-closed ledgers into the pass rows
-# (tests/bsi 1,522 -> 1,620 cases, 72 -> 48 negatives; tests/bsi_pfs
-# 864 cases; README 129588 -> 129697). The bundled corpus regenerates
-# against this ref.
-testsuite_ref: c7124a71ff5e8b8ec999adec946b6f565e8092d8
+# pubid-testsuite main 75414e6 (the corpus freeze at pubid v2.0.102):
+# the eleven-flavour sync at 301049e (amca, api, asme, astm, bsi,
+# bsi_pfs, csa, iec, sae, plus the NEW aami and ul corpora — pubid#916
+# #921 #930 #933 #934 #937 #939 #940 #946) and the 2.0.102 re-sync of
+# api and asme in 75414e6 (pubid#917 #947). tests/bsi 1,620 -> 1,644
+# cases, tests/api 193 -> 252, tests/asme 961, tests/sae 42; the two new
+# flavours gate 69 (aami) and 12 (ul) cases. The bundled corpus and the
+# corpus-derived parity fixtures regenerate against this ref.
+testsuite_ref: 75414e6a523129c0575d52148a5089172e85df25
 # pubid-grammar main 1c8dc6ca (pubid-grammar#201): grammars/bsi.parg
 # admits the Tranche A catalogue faces and artifacts/bsi.json is
 # re-baked at that ref. Only the bsi artifact moved since f3fbbbc8, so

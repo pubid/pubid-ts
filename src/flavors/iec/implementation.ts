@@ -485,9 +485,15 @@ class IecBuilder {
         number,
         ...(date !== undefined ? { date: new PubidDate({ year: date }) } : {}),
       };
-      const kind = type === "AMD" ? "amd" : "cor";
+      // The consolidated tail prints the type in full ("+AMD1:2009") or
+      // abbreviated ("+A1:2009", the IEC webstore's and BSI's spelling);
+      // both build an Amendment (Builder#wrap_with_consolidated, pubid#933).
+      // A token the gem's own filter_map drops is dropped here too — never
+      // read as a corrigendum.
+      if (type !== "AMD" && type !== "A" && type !== "COR") continue;
+      const kind = type === "COR" ? "cor" : "amd";
       const member = this.construct(
-        { kind: kind as Parsed["kind"], attrs, typedStage: locateStage(type)! },
+        { kind: kind as Parsed["kind"], attrs, typedStage: locateStage(type === "COR" ? "COR" : "AMD")! },
         attrs,
       );
       members.push(member);

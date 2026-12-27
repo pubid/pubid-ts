@@ -55,7 +55,13 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   };
 
   const projectCode = s(data["project_code"]);
-  if (projectCode !== undefined) attrs["project_code"] = projectCode;
+  if (projectCode !== undefined) {
+    // A certified-power programme code (CPGM1_07LH6_LC9): J1349 "Certified
+    // Power" data, one record per certified product, so the underscored
+    // code folds into `number` and every product keeps its own bucket
+    // (Builder#apply_programme_code).
+    attrs["number"] = `${attrs["number"]}_${projectCode}`;
+  }
 
   // A dash is a USCAR revision (USCAR2-6); in every other family it is
   // part of the number (J1939-71, EIA649-2) (Builder#apply_dash).
@@ -142,6 +148,14 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
     }
     attrs["date"] = new SaeDate({ year, month });
   }
+
+  // A reaffirmation ("(R07)") and a supersession ("(S2024)") each name
+  // another edition, so each is its own attribute (the sae corpus round,
+  // pubid#915).
+  const reaffirmation = s(data["reaffirmation"]);
+  if (reaffirmation !== undefined) attrs["reaffirmation"] = reaffirmation;
+  const supersession = s(data["supersession"]);
+  if (supersession !== undefined) attrs["supersession"] = supersession;
 
   return attrs;
 }

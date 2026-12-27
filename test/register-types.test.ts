@@ -152,7 +152,12 @@ test("the worker entry's import graph is worker-safe", () => {
 // which the concrete leaf pubid:nema:standard lands its class (the
 // abstract pubid:nema:identifier stays undeclared as a class, like the
 // other flavors' abstract roots) — +1.
-const REGISTERED_TYPES = 341;
+// the v2.0.102 corpus freeze (pubid#916 #921 #930): the four schema
+// tables whose corpora landed with the pin join the registry — aami
+// (pubid:aami:standard; its abstract root stays undeclared), ul
+// (pubid:ul:standard, same), aia (its five concrete classes) and
+// asd_stan (its seven concrete classes) — +12.
+const REGISTERED_TYPES = 353;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

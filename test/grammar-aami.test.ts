@@ -1,13 +1,41 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { loadCorpus } from "../src/corpus/loader.js";
+import { runFlavor } from "../src/conformance/runner.js";
+import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
 
 // aami — the AAMI flavor (pubid#921): the AAMI store's designations as the
 // BSI storefront resells them, the ANSI accreditation chain, and the store's
 // tails (the amendment chain, the printing variant, the MOD adoption note, a
 // named corrigendum, the prose amendment annotation, the [HISTORICAL] tag).
-// The pubid-testsuite corpus for this flavor does not exist yet — it is
-// generated against a released gem — so this file pins the observed faces.
+// The corpus landed with the pubid v2.0.102 freeze (tests/aami, 69 gated
+// cases), so the observed faces below ride beside the corpus gate.
+
+const TESTSUITE_DIR =
+  process.env["TESTSUITE_DIR"] ?? "../pubid-testsuite/tests";
+
+test("every aami corpus case passes through the grammar", (t) => {
+  if (!existsSync(join(TESTSUITE_DIR, "aami"))) {
+    // tests/aami lands with the pubid v2.0.102 corpus freeze (75414e6);
+    // an older pinned ref carries no aami rows.
+    t.skip("tests/aami is not in the pinned pubid-testsuite ref");
+    return;
+  }
+  const corpus = loadCorpus(TESTSUITE_DIR);
+  const payloads = corpus.flavors.get("aami")!;
+  const impl = grammarImplementation("aami")!;
+  assert.ok(impl, "aami is grammar-backed");
+  const pending = PendingRegistry.load("conformance/pending.yaml");
+  const report = runFlavor("aami", payloads, impl, pending);
+  assert.equal(report.failures.length, 0, report.failures.slice(0, 10).join("; "));
+  assert.equal(report.outcome, "pass");
+  assert.equal(report.cases + report.pending, payloads.cases.length - report.errors);
+  assert.equal(report.pending, 0);
+  assert.equal(report.pendingSatisfied.length, 0, report.pendingSatisfied.join("; "));
+});
 
 test("aami parses the observed designations", () => {
   const impl = grammarImplementation("aami")!;

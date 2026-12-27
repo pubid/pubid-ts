@@ -135,7 +135,11 @@ test("sae: the 0.3.0 families carry their wire keys into the model", () => {
 
   const certified = roundTrip("sae", "SAE CPCG1_13MYVIPER");
   assert.equal((certified.hash["type"] as Record<string, unknown>)["abbr"], "CPCG");
-  assert.equal(certified.hash["project_code"], "13MYVIPER");
+  // The certified-power programme code folds into `number` — one bucket
+  // per certified product (Builder#apply_programme_code; the sae corpus
+  // round pubid#915 records the folded shape, "1_19LT5CORV").
+  assert.equal(certified.hash["number"], "1_13MYVIPER");
+  assert.equal("project_code" in certified.hash, false);
 
   const section = roundTrip("sae", "SAE ARP4102/5SECT1");
   assert.equal(section.hash["part"], "5");

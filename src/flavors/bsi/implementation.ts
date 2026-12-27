@@ -1097,9 +1097,14 @@ function buildAdoptedIdentifier(
       return `:${year}-${String(months.indexOf(monthName) + 1).padStart(2, "0")}`;
     },
   );
+  // pubid#934 — the two-publisher chains the catalogue prints with spaces
+  // ("BS ISO IEC 80079-34:2020", "BS EN IEC IEEE 60534-1:2016"), which the
+  // ISO and CEN/CENELEC grammars read with the slash.
   adoptedStr = adoptedStr
     .replace(/^ISO\s+IEC\s+IEEE\b/, "ISO/IEC/IEEE")
     .replace(/^ISO\/IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+    .replace(/^ISO\s+IEC\b/, "ISO/IEC")
+    .replace(/^EN\s+IEC\s+IEEE\b/, "EN IEC/IEEE")
     .replace(/(\d)\((\d{1,3})\)/, "$1-$2")
     .replace(/^EN\s+ISP\b/, "EN ISO/IEC ISP");
 
