@@ -110,6 +110,13 @@ describe("worker parse, shared builders (pubid-ts#236)", () => {
       .toBe("BS HD 629.1 S3:2019");
   });
 
+  it("keeps the slash supplement of a bare foreign designation in bsi", async () => {
+    const bsi = (await workerForeignResolver(parsanolWasm))("bsi")!;
+    const id = bsi.parse("IEC 62841-4-1:2017/AMD1:2024");
+    expect(id.toHash()["_type"]).toBe("pubid:iec:amendment");
+    expect(id.toHuman()).toBe("IEC 62841-4-1:2017/AMD1:2024");
+  });
+
   it("parses cen_cenelec plain and adopted identifiers (artifact lane)", async () => {
     const cen = (await workerForeignResolver(parsanolWasm))("cen_cenelec")!;
     expect(cen.parse("EN 10160:1999").toHuman()).toBe("EN 10160:1999");

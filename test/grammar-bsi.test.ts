@@ -175,3 +175,35 @@ test("bsi adopts an AAMI designation (pubid#934, pubid-ts#329)", () => {
   const base = adopted.toHash()["base"] as Record<string, unknown>;
   assert.equal(base["_type"], "pubid:aami:standard");
 });
+
+test("bsi keeps the slash supplement of a bare foreign designation", () => {
+  const impl = grammarImplementation("bsi")!;
+  for (const [input, flavor, type, human] of [
+    ["IEC 62841-4-1:2017/AMD1:2024", "iec", "pubid:iec:amendment", "IEC 62841-4-1:2017/AMD1:2024"],
+    ["IEC 60079-0:2017/COR1:2020", "iec", "pubid:iec:corrigendum", "IEC 60079-0:2017/COR1:2020"],
+    ["IEC 62841-2-3:2020/AMD1:2024/COR1:2024", "iec", "pubid:iec:corrigendum", "IEC 62841-2-3:2020/AMD1:2024/COR1:2024"],
+    ["ISO 9001:2015/AMD1:2024", "iso", "pubid:iso:amendment", "ISO 9001:2015/AMD 1:2024"],
+    ["ISO/IEC 7816-3:2006/COR1:2010", "iso", "pubid:iso:corrigendum", "ISO/IEC 7816-3:2006/COR 1:2010"],
+    ["CISPR 11:2015/AMD1:2016", "iec", "pubid:iec:amendment", "CISPR 11:2015/AMD1:2016"],
+  ] as const) {
+    const id = impl.parse(input);
+    assert.equal(id.toHash()["_type"], type, input);
+    assert.equal(id.toHuman(), human, input);
+    assert.deepEqual(id.toHash(), grammarImplementation(flavor)!.parse(input).toHash(), input);
+  }
+});
+
+test("bsi rejects a bare slash supplement the foreign grammar does not read", () => {
+  const impl = grammarImplementation("bsi")!;
+  assert.throws(() => impl.parse("EN 60335-1/AMD1"));
+  assert.throws(() => impl.parse("BS EN IEC 60335-1/AMD1 FRAG2-6"));
+});
+
+test("bsi keeps the supplement of a prefixed adoption on the BSI wrapper", () => {
+  const impl = grammarImplementation("bsi")!;
+  for (const input of ["BS ISO 5593:1997/A1:2007", "BS EN 13250:2000+A1:2005"]) {
+    const id = impl.parse(input);
+    assert.equal(id.toHash()["_type"], "pubid:bsi:consolidated-identifier", input);
+    assert.equal(id.toHuman(), input, input);
+  }
+});
