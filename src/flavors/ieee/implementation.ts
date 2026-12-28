@@ -454,6 +454,7 @@ class IeeeBuilder {
     }
     delete attributes["__code"];
     this.renameSupplementKeys(attributes);
+    this.foldWdIterationYear(attributes, klass);
     // The parse path carries the freshly parsed Code (per-part
     // separators — the reference's `code:` string → Components::Code.parse
     // in base #initialize); the column-only rebuild stays the from_hash
@@ -463,6 +464,28 @@ class IeeeBuilder {
       built["__code_obj"] = attributes["__code_obj"];
     }
     return built as unknown as Identifier;
+  }
+
+  // The glued WD iteration ("ISO/IEC/IEEE P42010.WD4:2019(E)"): UpdateCodes
+  // re-spells it to the ".YYYY/Dn" joint face, which parses to a project
+  // draft carrying `year` and a bare D-ordinal beside the draft-derived
+  // stage. The canonical identity — the plainer "P42010/D4, 2019"
+  // spelling's — folds the year into the draft designator ("D4, 2019")
+  // and carries neither year nor stage. Fold here so the spelling
+  // normalizes in one parse (the gem's fold_wd_iteration_year, pubid#955).
+  foldWdIterationYear(
+    attributes: Record<string, unknown>,
+    klass: (new (attrs?: Record<string, unknown>) => unknown) & { polymorphicName: string },
+  ): void {
+    if ((klass as unknown as IdentifierStatic) !== ProjectDraftIdentifierClass) return;
+    if (!/\.WD\d+(?:\.\d+)?:\d{4}\(E\)$/i.test(this.originalInput)) return;
+    const year = attributes["year"];
+    const draft = String(attributes["draft"] ?? "").replace(/^\//, "");
+    if (typeof year !== "string" || !/^D\d+(?:\.\d+)?$/.test(draft)) return;
+    attributes["draft"] = `/${draft}, ${year}`;
+    delete attributes["year"];
+    delete attributes["typed_stage"];
+    delete attributes["type"];
   }
 
   renameSupplementKeys(attributes: Record<string, unknown>): void {
@@ -1114,8 +1137,39 @@ class IeeeBuilder {
     const baseHash = { ...parsedHash };
     delete baseHash["corrigendum"];
     const base = this.buildSingleIdentifier(baseHash, false);
+    // The adopted-project corrigendum spelling ("IEEE Unapproved Draft Std
+    // P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009"): UpdateCodes moves the
+    // parenthetical to the tail and the grammar binds it as the base's
+    // parenthetical_content. Its identity is the adopted standard its
+    // render re-parses to — the parenthetical names the adopted project
+    // draft and no corrigendum layer survives (pubid#955). Build that
+    // identity here so the spelling normalizes in one parse.
+    const adopted = this.adoptedStandardFromParenthetical(base);
+    if (adopted !== undefined) return adopted;
     return new CorrigendumClass({
       base, number: corNumber, year: corYear, month: corMonth,
+    } as unknown as Record<string, unknown>) as unknown as Identifier;
+  }
+
+  // Build the adopted-standard identity when a corrigendum's base carries
+  // a parenthetical naming a project draft (see buildFlatCorrigendum).
+  // Returns undefined when there is no such adoption.
+  adoptedStandardFromParenthetical(base: unknown): Identifier | undefined {
+    if (!(base instanceof IeeeIdentifier)) return undefined;
+    const content = base.parenthetical_content;
+    const draft = base.draft;
+    if (content === undefined || draft === undefined) return undefined;
+    let adopted: Identifier;
+    try {
+      adopted = ieeeParseImpl(this.env, content);
+    } catch {
+      return undefined;
+    }
+    if (!(adopted instanceof ProjectDraftIdentifierClass)) return undefined;
+    (base as unknown as Record<string, unknown>)["parenthetical_content"] = undefined;
+    return new AdoptedStandardClass({
+      ieee_identifier: base,
+      adopted_identifiers: [adopted],
     } as unknown as Record<string, unknown>) as unknown as Identifier;
   }
 

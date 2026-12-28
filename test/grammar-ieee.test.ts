@@ -186,10 +186,35 @@ test("ieee joint stage-draft notation (docs/IEEE-DRAFT-STAGES.md)", () => {
     impl.parse("ISO/IEC/IEEE 8802-1AC-2018(E)").toHuman(),
     "ISO/IEC/IEEE 8802-1AC-2018",
   );
-  assert.equal(
-    impl.parse("ISO/IEC/IEEE P42010.WD4:2019(E)").toHuman(),
-    "ISO/IEC/IEEE P42010/D4, 2019",
-  );
+  // The glued WD iteration folds its year into the draft designator in
+  // one parse (the gem's fold_wd_iteration_year, pubid#955).
+  const wdIteration = impl.parse("ISO/IEC/IEEE P42010.WD4:2019(E)");
+  assert.equal(wdIteration.toHuman(), "ISO/IEC/IEEE Draft P42010/D4, 2019");
+  assert.equal(wdIteration.toHash()["draft"], "D4, 2019");
+  assert.equal(wdIteration.toHash()["stage"], undefined);
+  assert.equal(wdIteration.toHash()["year"], undefined);
+});
+
+test("ieee one-shot normalization: adopted-project corrigendum spellings (pubid#955)", () => {
+  const impl = grammarImplementation("ieee")!;
+  const pairs: [string, string][] = [
+    [
+      "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009",
+      "IEEE Unapproved P802.3-2008/D1.1-2009-01 (IEEE P802.3bb)",
+    ],
+    [
+      "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/Cor 1/D2.0, Jul 2009",
+      "IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)",
+    ],
+  ];
+  for (const [spelling, canonical] of pairs) {
+    const id = impl.parse(spelling);
+    assert.equal(id.toHash()["_type"], "pubid:ieee:adopted-standard");
+    assert.equal(id.toHuman(), canonical);
+    assert.equal(id.toUrn(), "urn:ieee:ieee:P802.3:2008");
+    // One parse reaches the canonical identity itself.
+    assert.deepEqual(id.toHash(), impl.parse(canonical).toHash());
+  }
 });
 
 test("ieee joint draft external stage round-trip (pubid#846)", () => {
