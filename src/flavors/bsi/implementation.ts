@@ -1200,6 +1200,11 @@ function buildAdoptedIdentifier(
     adoptedId = tryForeign("iso", adoptedStr, resolveForeign);
   } else if (adoptedStr.startsWith("IEC")) {
     adoptedId = tryForeign("iec", adoptedStr, resolveForeign);
+  } else if (adoptedStr.startsWith("AAMI")) {
+    // pubid#934 — the catalogue adopts an AAMI standard with the slash
+    // joiner ("BS/AAMI ST79:2017"); the adopted string is the AAMI
+    // flavour's own designation.
+    adoptedId = tryForeign("aami", adoptedStr, resolveForeign);
   } else if (/^(EN|CEN|CLC|CR|ES|ENV|HD|CWA)/.test(adoptedStr)) {
     adoptedId = tryForeign("cen_cenelec", adoptedStr, resolveForeign);
   } else if (adoptedStr.startsWith("CISPR")) {
