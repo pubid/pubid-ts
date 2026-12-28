@@ -162,3 +162,16 @@ test("bsi adopts the CEN HD sheet face (pubid#826)", () => {
   assert.equal(impl.parse("BS HD 629.1 S3:2019").toHuman(), "BS HD 629.1 S3:2019");
   assert.equal(impl.parse("BS HD 629.2 S3:2024").toHuman(), "BS HD 629.2 S3:2024");
 });
+
+test("bsi adopts an AAMI designation (pubid#934, pubid-ts#329)", () => {
+  const impl = grammarImplementation("bsi")!;
+  // A bare AAMI designation routes to the AAMI flavour's own identifier.
+  const bare = impl.parse("AAMI RT3:2020");
+  assert.equal(bare.toHuman(), "AAMI RT3:2020");
+  assert.equal(bare.toHash()["_type"], "pubid:aami:standard");
+  // The slash-adopted face wraps the AAMI identifier.
+  const adopted = impl.parse("BS/AAMI ST79:2017");
+  assert.equal(adopted.toHuman(), "BS AAMI ST79:2017");
+  const base = adopted.toHash()["base"] as Record<string, unknown>;
+  assert.equal(base["_type"], "pubid:aami:standard");
+});
