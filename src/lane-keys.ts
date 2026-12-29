@@ -89,6 +89,8 @@ const YEAR_COMPANION_KEYS: Readonly<Record<string, readonly string[]>> = {
   // clear_reaffirmation drops the (Ryyyy) spell on :year.
   csa: ["year_format", "year_prefix", "original_year_4digit", "french", "reaffirmation", "original_reaffirmation_4digit"],
   ieee: ["month", "day", "edition_month", "reaffirmed"],
+  // The ISO reaffirmation marker ("(R07)"): reaffirmation_attributes.
+  iso: ["reaffirmation_year"],
   sae: ["reaffirmation"],
 };
 

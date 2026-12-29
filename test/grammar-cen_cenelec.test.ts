@@ -4,6 +4,7 @@ import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { preprocessCenCenelec } from "../src/flavors/cen_cenelec/implementation.js";
 
 // cen_cenelec — 187 corpus rows, CLEAN since pubid#416 taught the
 // reference (and this port) the compact fragment spelling
@@ -140,4 +141,26 @@ test("cen_cenelec parses the interpretation sheet and the FprAB suffix (pubid#86
     impl.parse("EN 55013:2013/FprAB:2015").toUrn(),
     "urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal",
   );
+});
+
+test("cen_cenelec folds the catalogue source-designation tail onto the adoption (pubid#920)", () => {
+  const impl = grammarImplementation("cen_cenelec")!;
+  const input = "CEN ISO/TS 15694 (ISO/TS 15694:2004) AS";
+  const id = impl.parse(input);
+  assert.equal(id.toHuman(), "CEN ISO/TS 15694:2004");
+  assert.deepEqual(id.toHash(), impl.parse("CEN ISO/TS 15694:2004").toHash());
+  const hash = id.toHash();
+  assert.equal(hash["_type"], "pubid:cencenelec:adopted-european-norm");
+  assert.equal((hash["adopted"] as Record<string, unknown>)["_type"], "pubid:iso:technical-specification");
+  assert.equal((hash["adopted"] as Record<string, unknown>)["year"], "2004");
+  assert.equal(id.toUrn(), "urn:cen:cen:iso:ts:15694:2004");
+  // A designation that already carries its year keeps it; a year-less
+  // source drops its tail alone.
+  assert.equal(
+    impl.parse("CEN ISO/TS 15694:2004 (ISO/TS 15694:2004) AS").toHuman(),
+    "CEN ISO/TS 15694:2004",
+  );
+  assert.equal(impl.parse("CEN ISO/TS 15694 (ISO/TS 15694) AS").toHuman(), "CEN ISO/TS 15694");
+  // An unrelated parenthetical tail is left to the grammar.
+  assert.equal(preprocessCenCenelec("HD 60364-8-82 (AS BS 7671)"), "HD 60364-8-82 (AS BS 7671)");
 });

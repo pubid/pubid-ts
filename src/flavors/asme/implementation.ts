@@ -185,6 +185,34 @@ function splitCsaYear(number: string): [string, string | undefined] {
   return match === null ? [number, undefined] : [match[1] ?? number, match[2]];
 }
 
+// The asme.org store prints a BPVC subdivision in words — "ASME BPVC
+// Section VIII Div. 1:2023" — where the catalogue designation is dotted
+// ("ASME BPVC.VIII.1-2023", the docidentifier relaton-data-asme records).
+// The product URL prints the same subdivision with dashes
+// ("BPVC-VIII-1"). Both normalize to the dotted spell the grammar reads
+// (the gem's Parser.normalize_input, pubid#916).
+const ROMAN_SECTION = "XIII|XII|XI|VIII|VII|VI|IV|IX|X|III|II|V|I";
+
+const VERBOSE_SECTION = new RegExp(
+  `^(?<head>ASME\\s+BPVC)\\s+[Ss][Ee][Cc][Tt][Ii][Oo][Nn]\\s+` +
+    `(?<section>${ROMAN_SECTION})\\b` +
+    `(?:\\s*,?\\s*(?:[Dd][Ii][Vv][Ii][Ss][Ii][Oo][Nn]|[Dd][Ii][Vv]\\.?)\\s*(?<division>\\d)\\b)?`,
+);
+
+const SUBDIVISION = new RegExp(
+  `^(?<head>ASME\\s+BPVC)[.-](?<section>${ROMAN_SECTION})[.-](?<division>\\d)\\b`,
+);
+
+/** Pre-parse ingestion normalization: every parse path feeds the grammar
+ *  the same normalized string. */
+export function normalizeAsmeInput(input: string): string {
+  const match = VERBOSE_SECTION.exec(input) ?? SUBDIVISION.exec(input);
+  if (match === null) return input;
+  const groups = match.groups ?? {};
+  const division = groups["division"] !== undefined ? `.${groups["division"]}` : "";
+  return `${groups["head"]}.${groups["section"]}${division}${input.slice(match[0].length)}`;
+}
+
 /** The bound → wire lane is injected so the node entry (the generated
  * substrate over the wasm artifact runtime) and the worker entry (the
  * pure-TS worker engine) share this delta byte for byte. */
@@ -193,7 +221,7 @@ export function makeAsmeGrammarImplementation(
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      return buildAsmeIdentifier(parseWire(input));
+      return buildAsmeIdentifier(parseWire(normalizeAsmeInput(input)));
     },
   };
 }

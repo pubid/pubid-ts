@@ -36,6 +36,39 @@ function revisionLetter(abbr: string, tail: string): boolean {
   return !(tail === "M" && SaeType.METRIC_SUFFIX.has(abbr));
 }
 
+/** The spellings the baked 0.3.0 grammar cannot read, rewritten to the
+ * canonical spelling it does (lib/pubid/sae/identifiers/base.rb
+ * self.preparse, pubid#941). Every one is the same document printed
+ * another way, so the identity is unchanged and the canonical spelling
+ * is what `to_s` renders:
+ *
+ * - The joint ANSI Z26.1 spelling of the J3097 glazing standard: SAE's
+ *   own product code is `SAEJ3097/ANSIZ26.1_202604`, where the code's
+ *   canonical form is J3097Z26_202604 (both sit in MOBILUS's codes[]).
+ * - The numeric series: `SAE1007A` (the MOBILUS product code) and the
+ *   storefront's `SAE 1007A:2024` print the number with no family
+ *   token. The canonical spelling carries the "SAE" family token the
+ *   way the DOI-derived `SAE SAE1007A` does (the wave-4 TYPES row).
+ * - The welded publisher mark of the BSI storefront's alternate
+ *   designators (`SAEJ1349_202511:2025`, `SAEAS 1007M:2022`,
+ *   `SAEAMS C27725E:2025`): the grammar requires the space after the
+ *   SAE mark.
+ * - The AS Amendment Record tail `AS12810AR-6`: the grammar's capture
+ *   order (number, dash, tail) cannot print a dash after a tail, so
+ *   the two segments are swapped (`AS12810-6AR`) and the builder puts
+ *   them back in printed order (attributesFor). */
+const JOINT_J3097_ANSI = /^SAE ?J3097\/ANSIZ26\.1/;
+const GLUED_NUMERIC = /^SAE ?(?=\d)/;
+const GLUED_MARK = /^SAE(?=[A-Z])/;
+const AMENDMENT_RECORD = /^(SAE )AS ?(\d+)AR-(\d+)(?=[_:]|$)/;
+
+export function preparseSae(input: string): string {
+  let string = input.replace(JOINT_J3097_ANSI, "SAE J3097Z26");
+  string = string.replace(GLUED_NUMERIC, "SAE SAE");
+  string = string.replace(GLUED_MARK, "SAE ");
+  return string.replace(AMENDMENT_RECORD, "$1AS$2-$3AR");
+}
+
 /** attributes_for: type/number, then dash, tail, part, amendment, date —
  * each decision depends on the family. The 0.3.0 wire keys (grammar
  * 0.3.0, relaton-data-sae#5) ride beside them: the certified-power
@@ -62,10 +95,21 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   const projectCode = s(data["project_code"]);
   if (projectCode !== undefined) attrs["number"] = `${attrs["number"]}_${projectCode}`;
 
-  // A dash is a USCAR revision (USCAR2-6); in every other family it is
-  // part of the number (J1939-71, EIA649-2) (Builder#apply_dash).
+  // An AS Amendment Record (AS12810AR-6, AS12840AR-5): the AR suffix
+  // prints before the dash number, where the grammar's capture order
+  // (number, dash, tail) cannot reach. The pre-parse hands it over as
+  // AS12810-6AR; put the printed order back — number "12810AR-6", which
+  // the renderer prints verbatim, so the designation is its own fixed
+  // point and every record keeps its own index bucket
+  // (Builder#amendment_record?).
   const dash = s(data["dash"]);
-  if (dash !== undefined) {
+  const tail = s(data["tail"]);
+  const amendmentRecord = abbr === "AS" && tail === "AR" && dash !== undefined;
+  if (amendmentRecord) {
+    attrs["number"] = `${attrs["number"]}${tail}-${dash}`;
+  } else if (dash !== undefined) {
+    // A dash is a USCAR revision (USCAR2-6); in every other family it is
+    // part of the number (J1939-71, EIA649-2) (Builder#apply_dash).
     if (SaeType.DASH_REVISION.has(abbr ?? "")) attrs["revision"] = dash;
     else attrs["number"] = `${attrs["number"]}-${dash}`;
   }
@@ -91,7 +135,7 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   // A supplement keyed on its parent (AS1339SUP1A); a bare SUP with no
   // number stays a tail, as before.
   const supplement = s(data["supplement"]);
-  if (supplement !== undefined) {
+  if (!amendmentRecord && supplement !== undefined) {
     attrs["supplement"] = supplement;
     const supplementRevision = s(data["supplement_revision"]);
     if (supplementRevision !== undefined) attrs["supplement_revision"] = supplementRevision;
@@ -100,8 +144,7 @@ function attributesFor(data: Record<string, unknown>): Record<string, unknown> {
   // A longer tail names another document (J1939DA, J2735SET) and stays
   // in the number; a revision letter before a part or after a dash
   // revision is refused (Builder#apply_tail).
-  const tail = s(data["tail"]);
-  if (tail !== undefined) {
+  if (!amendmentRecord && tail !== undefined) {
     if (!revisionLetter(abbr ?? "", tail)) {
       attrs["number"] = `${attrs["number"]}${tail}`;
     } else if (s(data["part"]) !== undefined || attrs["revision"] !== undefined) {
@@ -178,7 +221,7 @@ export function makeSaeGrammarImplementation(
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      return buildSaeIdentifier(parseWire(input));
+      return buildSaeIdentifier(parseWire(preparseSae(input)));
     },
   };
 }

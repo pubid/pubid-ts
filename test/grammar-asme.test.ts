@@ -74,3 +74,30 @@ test("asme parses open-ended beyond the corpus", () => {
   assert.equal(codeCase.toHuman(), "ASME NC-2021 (CODE CASES) Supp1");
   assert.equal(codeCase.toUrn(), "urn:asme:asme:NC:2021");
 });
+
+test("asme reads the BPVC Section/Div and dash subdivision spellings (pubid#916)", () => {
+  const impl = grammarImplementation("asme")!;
+  const catalogue = impl.parse("ASME BPVC.VIII.1-2023");
+  const verbose = impl.parse("ASME BPVC Section VIII Div. 1:2023");
+  assert.equal(verbose.toHash()["number"], "BPVC.VIII.1");
+  assert.equal(verbose.toHash()["year"], "2023");
+  assert.equal(verbose.toHuman(), "ASME BPVC.VIII.1-2023");
+  assert.equal(verbose.toUrn(), "urn:asme:asme:BPVC.VIII.1:2023");
+  assert.deepEqual(verbose.toHash(), catalogue.toHash());
+  for (const input of [
+    "ASME BPVC Section VIII, Division 1:2023",
+    "ASME BPVC Section VIII Division 1:2023",
+    "ASME BPVC Section VIII Div 1:2023",
+    "ASME BPVC SECTION VIII DIV. 1:2023",
+    "ASME BPVC-VIII-1:2023",
+    "ASME BPVC.VIII-1:2023",
+  ]) {
+    assert.deepEqual(impl.parse(input).toHash(), catalogue.toHash(), input);
+  }
+  assert.equal(impl.parse("ASME BPVC Section XI:2023").toHuman(), "ASME BPVC.XI-2023");
+  assert.equal(impl.parse("ASME BPVC Section VIII Div. 1").toHuman(), "ASME BPVC.VIII.1");
+  // A dash after the section, not a division, stays a year ("BPVC.I-2021")
+  // and the dash-spelled code-case binder is untouched.
+  assert.equal(impl.parse("ASME BPVC.I-2021").toHuman(), "ASME BPVC.I-2021");
+  assert.equal(impl.parse("ASME BPVC-CC-BPV-2019").toHuman(), "ASME BPVC-CC-BPV-2019");
+});

@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "7ce093d579cdde727dd6dfac9884afa9733eaabb",
+  "pubid_ref": "67bc74fd4253de0785fbac205f51bcc495fbd3f0",
   "rows_per_flavor": 20,
   "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },
@@ -1114,136 +1114,136 @@
   },
   {
    "flavor": "asme",
-   "input": "ASME 3977-1-2000",
-   "dated": "ASME3977-1-2000",
-   "undated": "ASME3977-1",
-   "all_parts": "ASME3977-1"
+   "input": "ASME 3 Div2-2021",
+   "dated": "ASME3DIV2-2021",
+   "undated": "ASME3DIV2",
+   "all_parts": "ASME3DIV2"
   },
   {
    "flavor": "asme",
-   "input": "ASME 8 Div 2 Errata 1 (01/15)",
-   "dated": "ASME8DIV2ERRATA1(01/15)",
-   "undated": "ASME8DIV2ERRATA1(01/15)",
-   "all_parts": "ASME8DIV2ERRATA1(01/15)"
+   "input": "ASME 4-2023",
+   "dated": "ASME4-2023",
+   "undated": "ASME4",
+   "all_parts": "ASME4"
   },
   {
    "flavor": "asme",
-   "input": "ASME A17.2-2010",
-   "dated": "ASMEA17.2-2010",
-   "undated": "ASMEA17.2",
-   "all_parts": "ASMEA17.2"
+   "input": "ASME A17.1A-2005 Addenda",
+   "dated": "ASMEA17.1A-2005ADDENDA",
+   "undated": "ASMEA17.1AADDENDA",
+   "all_parts": "ASMEA17.1AADDENDA"
   },
   {
    "flavor": "asme",
-   "input": "ASME B1.1-2019",
-   "dated": "ASMEB1.1-2019",
-   "undated": "ASMEB1.1",
-   "all_parts": "ASMEB1.1"
+   "input": "ASME AG-1A-2004 Addenda",
+   "dated": "ASMEAG-1A-2004ADDENDA",
+   "undated": "ASMEAG-1AADDENDA",
+   "all_parts": "ASMEAG-1AADDENDA"
   },
   {
    "flavor": "asme",
-   "input": "ASME B16.22-2001",
-   "dated": "ASMEB16.22-2001",
-   "undated": "ASMEB16.22",
-   "all_parts": "ASMEB16.22"
+   "input": "ASME B16.20-2017",
+   "dated": "ASMEB16.20-2017",
+   "undated": "ASMEB16.20",
+   "all_parts": "ASMEB16.20"
   },
   {
    "flavor": "asme",
-   "input": "ASME B16.47-2017",
-   "dated": "ASMEB16.47-2017",
-   "undated": "ASMEB16.47",
-   "all_parts": "ASMEB16.47"
+   "input": "ASME B16.44-2002",
+   "dated": "ASMEB16.44-2002",
+   "undated": "ASMEB16.44",
+   "all_parts": "ASMEB16.44"
   },
   {
    "flavor": "asme",
-   "input": "ASME B18.6.3-2024",
-   "dated": "ASMEB18.6.3-2024",
-   "undated": "ASMEB18.6.3",
-   "all_parts": "ASMEB18.6.3"
+   "input": "ASME B18.21.1-2009",
+   "dated": "ASMEB18.21.1-2009",
+   "undated": "ASMEB18.21.1",
+   "all_parts": "ASMEB18.21.1"
   },
   {
    "flavor": "asme",
-   "input": "ASME B30.22-2016",
-   "dated": "ASMEB30.22-2016",
-   "undated": "ASMEB30.22",
-   "all_parts": "ASMEB30.22"
+   "input": "ASME B30.20-2013",
+   "dated": "ASMEB30.20-2013",
+   "undated": "ASMEB30.20",
+   "all_parts": "ASMEB30.20"
   },
   {
    "flavor": "asme",
-   "input": "ASME B30.9-2025",
-   "dated": "ASMEB30.9-2025",
-   "undated": "ASMEB30.9",
-   "all_parts": "ASMEB30.9"
+   "input": "ASME B30.7-2021",
+   "dated": "ASMEB30.7-2021",
+   "undated": "ASMEB30.7",
+   "all_parts": "ASMEB30.7"
   },
   {
    "flavor": "asme",
-   "input": "ASME B31.8S-2016",
-   "dated": "ASMEB31.8S-2016",
-   "undated": "ASMEB31.8S",
-   "all_parts": "ASMEB31.8S"
+   "input": "ASME B31.8-2016",
+   "dated": "ASMEB31.8-2016",
+   "undated": "ASMEB31.8",
+   "all_parts": "ASMEB31.8"
   },
   {
    "flavor": "asme",
-   "input": "ASME B56.1B-2003 Erratum",
-   "dated": "ASMEB56.1B-2003ERRATUM",
-   "undated": "ASMEB56.1BERRATUM",
-   "all_parts": "ASMEB56.1BERRATUM"
+   "input": "ASME B5.35-1983 (+ Errata) (R02)",
+   "dated": "ASMEB5.35-1983(+ERRATA)(R02)",
+   "undated": "ASMEB5.35(+ERRATA)",
+   "all_parts": "ASMEB5.35(+ERRATA)"
   },
   {
    "flavor": "asme",
-   "input": "ASME BPVC.CC.BPV.IV-2021",
-   "dated": "ASMEBPVC.CC.BPV.IV-2021",
-   "undated": "ASMEBPVC.CC.BPV.IV",
-   "all_parts": "ASMEBPVC.CC.BPV.IV"
+   "input": "ASME BPVC COMPLETE CODE BIND-2021",
+   "dated": "ASMEBPVCCOMPLETECODEBIND-2021",
+   "undated": "ASMEBPVCCOMPLETECODEBIND",
+   "all_parts": "ASMEBPVCCOMPLETECODEBIND"
   },
   {
    "flavor": "asme",
-   "input": "ASME BPVC.III.1.NCD-2023",
-   "dated": "ASMEBPVC.III.1.NCD-2023",
-   "undated": "ASMEBPVC.III.1.NCD",
-   "all_parts": "ASMEBPVC.III.1.NCD"
+   "input": "ASME BPVC.II.D.M-2023",
+   "dated": "ASMEBPVC.II.D.M-2023",
+   "undated": "ASMEBPVC.II.D.M",
+   "all_parts": "ASMEBPVC.II.D.M"
   },
   {
    "flavor": "asme",
-   "input": "ASME BPVC.IV-2021",
-   "dated": "ASMEBPVC.IV-2021",
-   "undated": "ASMEBPVC.IV",
-   "all_parts": "ASMEBPVC.IV"
+   "input": "ASME BPVC.III.5-2025",
+   "dated": "ASMEBPVC.III.5-2025",
+   "undated": "ASMEBPVC.III.5",
+   "all_parts": "ASMEBPVC.III.5"
   },
   {
    "flavor": "asme",
-   "input": "ASME BTH-1-2008",
-   "dated": "ASMEBTH-1-2008",
-   "undated": "ASMEBTH-1",
-   "all_parts": "ASMEBTH-1"
+   "input": "ASME BPVC.XI.1-2019",
+   "dated": "ASMEBPVC.XI.1-2019",
+   "undated": "ASMEBPVC.XI.1",
+   "all_parts": "ASMEBPVC.XI.1"
   },
   {
    "flavor": "asme",
-   "input": "ASME NML-1-2019",
-   "dated": "ASMENML-1-2019",
-   "undated": "ASMENML-1",
-   "all_parts": "ASMENML-1"
+   "input": "ASME NM.1-2018",
+   "dated": "ASMENM.1-2018",
+   "undated": "ASMENM.1",
+   "all_parts": "ASMENM.1"
   },
   {
    "flavor": "asme",
-   "input": "ASME PDS-1.1-2013",
-   "dated": "ASMEPDS-1.1-2013",
-   "undated": "ASMEPDS-1.1",
-   "all_parts": "ASMEPDS-1.1"
+   "input": "ASME P30.1-2014",
+   "dated": "ASMEP30.1-2014",
+   "undated": "ASMEP30.1",
+   "all_parts": "ASMEP30.1"
   },
   {
    "flavor": "asme",
-   "input": "ASME PVHO-2-2012",
-   "dated": "ASMEPVHO-2-2012",
-   "undated": "ASMEPVHO-2",
-   "all_parts": "ASMEPVHO-2"
+   "input": "ASME PTC4.3-2017",
+   "dated": "ASMEPTC4.3-2017",
+   "undated": "ASMEPTC4.3",
+   "all_parts": "ASMEPTC4.3"
   },
   {
    "flavor": "asme",
-   "input": "ASME TRA17.1-8.4-2013",
-   "dated": "ASMETRA17.1-8.4-2013",
-   "undated": "ASMETRA17.1-8.4",
-   "all_parts": "ASMETRA17.1-8.4"
+   "input": "ASME RTP-1-2025",
+   "dated": "ASMERTP-1-2025",
+   "undated": "ASMERTP-1",
+   "all_parts": "ASMERTP-1"
   },
   {
    "flavor": "astm",
@@ -1947,143 +1947,143 @@
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CEN ISO/TS 21003-7",
-   "dated": "CENISO/TS21003-7",
-   "undated": "CENISO/TS21003-7",
-   "all_parts": "CENISO/TS21003"
+   "input": "CEN ISO/TS 15694:2004",
+   "dated": "CENISO/TS15694:2004",
+   "undated": "CENISO/TS15694",
+   "all_parts": "CENISO/TS15694"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN ISO 13408-2:2018",
-   "dated": "ENISO13408-2:2018",
-   "undated": "ENISO13408-2",
-   "all_parts": "ENISO13408"
+   "input": "EN ISO 12100:2010",
+   "dated": "ENISO12100:2010",
+   "undated": "ENISO12100",
+   "all_parts": "ENISO12100"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13251:2000/A1:2005",
-   "dated": "EN13251:2000/A1:2005",
-   "undated": "EN13251/A1:2005",
-   "all_parts": "EN13251/A1:2005"
+   "input": "EN 13250:2000/A1:2005",
+   "dated": "EN13250:2000/A1:2005",
+   "undated": "EN13250/A1:2005",
+   "all_parts": "EN13250/A1:2005"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 60335-1:2012/A2:2019",
-   "dated": "EN60335-1:2012/A2:2019",
-   "undated": "EN60335-1/A2:2019",
-   "all_parts": "EN60335/A2:2019"
+   "input": "EN 60335-1:2012/A15",
+   "dated": "EN60335-1:2012/A15",
+   "undated": "EN60335-1/A15",
+   "all_parts": "EN60335/A15"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CR 13445-7:2002",
-   "dated": "CR13445-7:2002",
-   "undated": "CR13445-7",
-   "all_parts": "CR13445"
+   "input": "CR 13436:1999",
+   "dated": "CR13436:1999",
+   "undated": "CR13436",
+   "all_parts": "CR13436"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CR 14376:2002",
-   "dated": "CR14376:2002",
-   "undated": "CR14376",
-   "all_parts": "CR14376"
+   "input": "CR 14311:2002",
+   "dated": "CR14311:2002",
+   "undated": "CR14311",
+   "all_parts": "CR14311"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13254:2014+A1:2015",
-   "dated": "EN13254:2014+A1:2015",
-   "undated": "EN13254+A1:2015",
-   "all_parts": "EN13254+A1:2015"
+   "input": "EN 13253:2014+A1:2015",
+   "dated": "EN13253:2014+A1:2015",
+   "undated": "EN13253+A1:2015",
+   "all_parts": "EN13253+A1:2015"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN ISO 10077-1:2006+AC:2009+AC2:2009",
-   "dated": "ENISO10077-1:2006+AC:2009+AC2:2009",
-   "undated": "ENISO10077-1+AC:2009+AC2:2009",
-   "all_parts": "ENISO10077+AC:2009+AC2:2009"
+   "input": "EN IEC 62368-1:2020+A11:2020",
+   "dated": "ENIEC62368-1:2020+A11:2020",
+   "undated": "ENIEC62368-1+A11:2020",
+   "all_parts": "ENIEC62368+A11:2020"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 196-1:1987/AC2:1989",
-   "dated": "EN196-1:1987/AC2:1989",
-   "undated": "EN196-1/AC2:1989",
-   "all_parts": "EN196/AC2:1989"
+   "input": "EN 14891:2012/AC:2012",
+   "dated": "EN14891:2012/AC:2012",
+   "undated": "EN14891/AC:2012",
+   "all_parts": "EN14891/AC:2012"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 1177:2018",
-   "dated": "EN1177:2018",
+   "input": "EN 1177:2008",
+   "dated": "EN1177:2008",
    "undated": "EN1177",
    "all_parts": "EN1177"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13251:2016",
-   "dated": "EN13251:2016",
+   "input": "EN 13251:2014",
+   "dated": "EN13251:2014",
    "undated": "EN13251",
    "all_parts": "EN13251"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 13255:2000",
-   "dated": "EN13255:2000",
-   "undated": "EN13255",
-   "all_parts": "EN13255"
+   "input": "EN 13254:2016",
+   "dated": "EN13254:2016",
+   "undated": "EN13254",
+   "all_parts": "EN13254"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 1325:2014",
-   "dated": "EN1325:2014",
-   "undated": "EN1325",
-   "all_parts": "EN1325"
+   "input": "EN 13258:2003",
+   "dated": "EN13258:2003",
+   "undated": "EN13258",
+   "all_parts": "EN13258"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 16602-60-15:2014",
-   "dated": "EN16602-60-15:2014",
-   "undated": "EN16602-60-15",
-   "all_parts": "EN16602"
+   "input": "EN 15038",
+   "dated": "EN15038",
+   "undated": "EN15038",
+   "all_parts": "EN15038"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "EN 455-2:2015",
-   "dated": "EN455-2:2015",
-   "undated": "EN455-2",
-   "all_parts": "EN455"
+   "input": "EN 302 326-2 V2.2.1:2026",
+   "dated": "EN302326-2V2.2.1:2026",
+   "undated": "EN302326-2V2.2.1",
+   "all_parts": "EN302326"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "FprEN 50600-2-4",
-   "dated": "FPREN50600-2-4",
-   "undated": "FPREN50600-2-4",
-   "all_parts": "FPREN50600"
+   "input": "FprEN 16798-3",
+   "dated": "FPREN16798-3",
+   "undated": "FPREN16798-3",
+   "all_parts": "FPREN16798"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "ENV 41112:1991",
-   "dated": "ENV41112:1991",
-   "undated": "ENV41112",
-   "all_parts": "ENV41112"
+   "input": "ENV 206:1992",
+   "dated": "ENV206:1992",
+   "undated": "ENV206",
+   "all_parts": "ENV206"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CEN Guide 18:2021",
-   "dated": "CENGUIDE18:2021",
-   "undated": "CENGUIDE18",
-   "all_parts": "CENGUIDE18"
+   "input": "CEN Guide 15",
+   "dated": "CENGUIDE15",
+   "undated": "CENGUIDE15",
+   "all_parts": "CENGUIDE15"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "HD 384.7.711 S1:2003",
-   "dated": "HD384.7.711S1:2003",
-   "undated": "HD384.7.711S1",
-   "all_parts": "HD384S1"
+   "input": "HD 1215-2:1988",
+   "dated": "HD1215-2:1988",
+   "undated": "HD1215-2",
+   "all_parts": "HD1215"
   },
   {
    "flavor": "cen_cenelec",
-   "input": "CEN/TR 17654:2021",
-   "dated": "CEN/TR17654:2021",
-   "undated": "CEN/TR17654",
-   "all_parts": "CEN/TR17654"
+   "input": "CEN/TR 16411:2022",
+   "dated": "CEN/TR16411:2022",
+   "undated": "CEN/TR16411",
+   "all_parts": "CEN/TR16411"
   },
   {
    "flavor": "cie",
@@ -3830,10 +3830,10 @@
   },
   {
    "flavor": "ieee",
-   "input": "IEEE PC57.12.10-2010/D1-2012-09/Cor. 1",
-   "dated": "IEEEPC57.12.10-2010/D1-2012-09/COR.1",
-   "undated": "IEEEPC57.12.10/D1-2012-09/COR.1",
-   "all_parts": "IEEEPC57/D1-2012-09/COR.1"
+   "input": "IEEE PC62.41.2-2002/D2-2012-06/Cor. 1",
+   "dated": "IEEEPC62.41.2-2002/D2-2012-06/COR.1",
+   "undated": "IEEEPC62.41.2/D2-2012-06/COR.1",
+   "all_parts": "IEEEPC62/D2-2012-06/COR.1"
   },
   {
    "flavor": "ieee",
@@ -4271,136 +4271,136 @@
   },
   {
    "flavor": "iso",
-   "input": "ISO 10155:1995",
-   "dated": "ISO10155:1995",
-   "undated": "ISO10155",
-   "all_parts": "ISO10155"
+   "input": "ISO 10109-8:2005",
+   "dated": "ISO10109-8:2005",
+   "undated": "ISO10109-8",
+   "all_parts": "ISO10109"
   },
   {
    "flavor": "iso",
-   "input": "ISO 10993-5:1999",
-   "dated": "ISO10993-5:1999",
-   "undated": "ISO10993-5",
+   "input": "ISO 10993-1:2018",
+   "dated": "ISO10993-1:2018",
+   "undated": "ISO10993-1",
    "all_parts": "ISO10993"
   },
   {
    "flavor": "iso",
-   "input": "ISO 11979-8:1999",
-   "dated": "ISO11979-8:1999",
-   "undated": "ISO11979-8",
-   "all_parts": "ISO11979"
+   "input": "ISO 11909:2007",
+   "dated": "ISO11909:2007",
+   "undated": "ISO11909",
+   "all_parts": "ISO11909"
   },
   {
    "flavor": "iso",
-   "input": "ISO 13584",
-   "dated": "ISO13584",
-   "undated": "ISO13584",
-   "all_parts": "ISO13584"
+   "input": "ISO 13562-1:2000",
+   "dated": "ISO13562-1:2000",
+   "undated": "ISO13562-1",
+   "all_parts": "ISO13562"
   },
   {
    "flavor": "iso",
-   "input": "ISO 14817:2002",
-   "dated": "ISO14817:2002",
-   "undated": "ISO14817",
-   "all_parts": "ISO14817"
+   "input": "ISO 148-2:2016",
+   "dated": "ISO148-2:2016",
+   "undated": "ISO148-2",
+   "all_parts": "ISO148"
   },
   {
    "flavor": "iso",
-   "input": "ISO 16000-11",
-   "dated": "ISO16000-11",
-   "undated": "ISO16000-11",
-   "all_parts": "ISO16000"
+   "input": "ISO 15926-10",
+   "dated": "ISO15926-10",
+   "undated": "ISO15926-10",
+   "all_parts": "ISO15926"
   },
   {
    "flavor": "iso",
-   "input": "ISO 17168-2:2018",
-   "dated": "ISO17168-2:2018",
-   "undated": "ISO17168-2",
-   "all_parts": "ISO17168"
+   "input": "ISO 17130",
+   "dated": "ISO17130",
+   "undated": "ISO17130",
+   "all_parts": "ISO17130"
   },
   {
    "flavor": "iso",
-   "input": "ISO 18592:2019",
-   "dated": "ISO18592:2019",
-   "undated": "ISO18592",
-   "all_parts": "ISO18592"
+   "input": "ISO 18566-4:2017",
+   "dated": "ISO18566-4:2017",
+   "undated": "ISO18566-4",
+   "all_parts": "ISO18566"
   },
   {
    "flavor": "iso",
-   "input": "ISO 20407:2017",
-   "dated": "ISO20407:2017",
-   "undated": "ISO20407",
-   "all_parts": "ISO20407"
+   "input": "ISO 20361:2019",
+   "dated": "ISO20361:2019",
+   "undated": "ISO20361",
+   "all_parts": "ISO20361"
   },
   {
    "flavor": "iso",
-   "input": "ISO 21326:2019",
-   "dated": "ISO21326:2019",
-   "undated": "ISO21326",
-   "all_parts": "ISO21326"
+   "input": "ISO 21302-2:2019",
+   "dated": "ISO21302-2:2019",
+   "undated": "ISO21302-2",
+   "all_parts": "ISO21302"
   },
   {
    "flavor": "iso",
-   "input": "ISO 22915-8:2018",
-   "dated": "ISO22915-8:2018",
-   "undated": "ISO22915-8",
-   "all_parts": "ISO22915"
+   "input": "ISO 22908",
+   "dated": "ISO22908",
+   "undated": "ISO22908",
+   "all_parts": "ISO22908"
   },
   {
    "flavor": "iso",
-   "input": "ISO 2685:1998",
-   "dated": "ISO2685:1998",
-   "undated": "ISO2685",
-   "all_parts": "ISO2685"
+   "input": "ISO 26842-1:2013",
+   "dated": "ISO26842-1:2013",
+   "undated": "ISO26842-1",
+   "all_parts": "ISO26842"
   },
   {
    "flavor": "iso",
-   "input": "ISO 3834-2:2005",
-   "dated": "ISO3834-2:2005",
-   "undated": "ISO3834-2",
-   "all_parts": "ISO3834"
+   "input": "ISO 3822-3:1997",
+   "dated": "ISO3822-3:1997",
+   "undated": "ISO3822-3",
+   "all_parts": "ISO3822"
   },
   {
    "flavor": "iso",
-   "input": "ISO 6025:2000",
-   "dated": "ISO6025:2000",
-   "undated": "ISO6025",
-   "all_parts": "ISO6025"
+   "input": "ISO 5922",
+   "dated": "ISO5922",
+   "undated": "ISO5922",
+   "all_parts": "ISO5922"
   },
   {
    "flavor": "iso",
-   "input": "ISO 789-12:2000",
-   "dated": "ISO789-12:2000",
-   "undated": "ISO789-12",
-   "all_parts": "ISO789"
+   "input": "ISO 787-28:2019",
+   "dated": "ISO787-28:2019",
+   "undated": "ISO787-28",
+   "all_parts": "ISO787"
   },
   {
    "flavor": "iso",
-   "input": "ISO 9084:2000",
-   "dated": "ISO9084:2000",
-   "undated": "ISO9084",
-   "all_parts": "ISO9084"
+   "input": "ISO 9073-18:2007",
+   "dated": "ISO9073-18:2007",
+   "undated": "ISO9073-18",
+   "all_parts": "ISO9073"
   },
   {
    "flavor": "iso",
-   "input": "ISO/IEC 15457:2008",
-   "dated": "ISO/IEC15457:2008",
-   "undated": "ISO/IEC15457",
-   "all_parts": "ISO/IEC15457"
+   "input": "ISO/IEC 15423:2010",
+   "dated": "ISO/IEC15423:2010",
+   "undated": "ISO/IEC15423",
+   "all_parts": "ISO/IEC15423"
   },
   {
    "flavor": "iso",
-   "input": "ISO/IEC/IEEE 24765",
-   "dated": "ISO/IEC/IEEE24765",
-   "undated": "ISO/IEC/IEEE24765",
-   "all_parts": "ISO/IEC/IEEE24765"
+   "input": "ISO/IEC/IEEE 24748-3",
+   "dated": "ISO/IEC/IEEE24748-3",
+   "undated": "ISO/IEC/IEEE24748-3",
+   "all_parts": "ISO/IEC/IEEE24748"
   },
   {
    "flavor": "iso",
-   "input": "ISO/TR 15931",
-   "dated": "ISO/TR15931",
-   "undated": "ISO/TR15931",
-   "all_parts": "ISO/TR15931"
+   "input": "ISO/TR 15462:2006",
+   "dated": "ISO/TR15462:2006",
+   "undated": "ISO/TR15462",
+   "all_parts": "ISO/TR15462"
   },
   {
    "flavor": "itu",
@@ -5006,10 +5006,10 @@
   },
   {
    "flavor": "nist",
-   "input": "NBS TN 813",
-   "dated": "NBSTN813",
-   "undated": "NBSTN813",
-   "all_parts": "NBSTN813"
+   "input": "NBS TN 812",
+   "dated": "NBSTN812",
+   "undated": "NBSTN812",
+   "all_parts": "NBSTN812"
   },
   {
    "flavor": "oasis",
@@ -5790,6 +5790,13 @@
   },
   {
    "flavor": "sae",
+   "input": "SAE AS12840AR-5",
+   "dated": "SAEAS12840AR-5",
+   "undated": "SAEAS12840AR-5",
+   "all_parts": "SAEAS12840AR-5"
+  },
+  {
+   "flavor": "sae",
    "input": "SAE AS5259/7A_A1",
    "dated": "SAEAS5259/7A_A1",
    "undated": "SAEAS5259/7A_A1",
@@ -5843,13 +5850,6 @@
    "dated": "SAEJ3016",
    "undated": "SAEJ3016",
    "all_parts": "SAEJ3016"
-  },
-  {
-   "flavor": "sae",
-   "input": "SAE J3117/2_202209",
-   "dated": "SAEJ3117/2_202209",
-   "undated": "SAEJ3117/2",
-   "all_parts": "SAEJ3117"
   },
   {
    "flavor": "tgpp",

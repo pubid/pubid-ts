@@ -22,6 +22,7 @@ import { BaseIdentifier } from "../../model/identifier.js";
 import { PubidDate, Language, Iteration } from "../../model/component.js";
 import {
   IsoBundledIdentifier,
+  IsoConsolidatedIdentifier,
   IsoDirectives,
   IsoDirectivesSupplement,
   IsoEdition,
@@ -60,6 +61,38 @@ function flatten(data: Tree): TreeObject {
 // --- Normalizer (lib/pubid/iso/normalizer.rb) --------------------------------
 
 const DAD_PATTERN = /^(.+?)\/(F?DAD)\s+(\d+)(?::(\d{4}))?$/;
+
+// ---- The reseller print tails (pubid#918) -----------------------------------
+
+// "(R07)" / "(R2004)" reaffirmation tail, with the edition it can follow
+// or be followed by ("ISO 10086-1:2000 (R05) Ed 1", "ISO 15605:2000
+// Ed 1 (R10)", "ISO/IEC GUIDE28:2004 (R10)Ed 2"). The digits are the
+// printed ones, kept verbatim (the BSI precedent).
+const REAFFIRMATION_PATTERN =
+  /^(?<base>.+?)\s*\(R(?<year>\d{2}|\d{4})\)\s*(?<tail>(?:Ed\.?|ED|Edition)\s*\d+)?\s*$/;
+
+// The consolidated-amendment tail: "+A1:2017" (the reseller's
+// abbreviation of the IEC "+AMD1:2017" convention), one or more layers;
+// "+AMD1:2017" and "+C1:2018" are accepted beside it.
+const CONSOLIDATED_PATTERN =
+  /^(?<base>.+?)(?<tail>(?:\+[AC](?:MD|OR)?\s*\d+(?::\d{4})?)+)$/;
+
+// The reseller's space-attached supplement chain with a parenthesised
+// month/year: "ISO/IEC 14443-2 AMD 1 CORR 1 (11/07)" and "ISO/IEC Guide
+// 98-3 SUPP1 (11/08)". The chain tokens map onto the grammar's
+// supplement abbreviations (AMD -> Amd, CORR -> Cor, SUPP -> Suppl) and
+// the half-date onto the month+year date the grammar already reads.
+const HALF_DATE_CHAIN_PATTERN =
+  /^(?<base>.+?)\s+(?<chain>(?:(?:AMD|CORR|COR|SUPP|SUP|ADD)\s*\d+\s*)+)\((?<month>0[1-9]|1[0-2])\/(?<year>\d{2})\)\s*$/i;
+
+const CHAIN_TOKENS: Record<string, string> = {
+  AMD: "Amd",
+  CORR: "Cor",
+  COR: "Cor",
+  SUPP: "Suppl",
+  SUP: "Suppl",
+  ADD: "Add",
+};
 
 const UPDATE_CODE_LINES: Record<string, string> = {
   "ISO/R 657/IV": "ISO/R 657-4:1969",
@@ -936,9 +969,71 @@ export function makeIsoGrammarImplementation(
         const klass = isoClassForType("add")!;
         return new (klass as unknown as new (a?: Record<string, unknown>) => BaseIdentifier)(attrs) as unknown as Identifier;
       }
+      // The reseller print tails (pubid#918) ahead of the ordinary route.
+      const reaffirmed = REAFFIRMATION_PATTERN.exec(input);
+      if (reaffirmed !== null) return parseReaffirmed(reaffirmed, parseWire) as unknown as Identifier;
+      const consolidated = CONSOLIDATED_PATTERN.exec(input);
+      if (consolidated !== null) return parseConsolidated(consolidated, parseWire) as unknown as Identifier;
+      const halfDate = HALF_DATE_CHAIN_PATTERN.exec(input);
+      if (halfDate !== null) return parseHalfDateChain(halfDate, parseWire) as unknown as Identifier;
       return parseHuman(input, parseWire) as unknown as Identifier;
     },
   };
+}
+
+/** "(R07)": parse the designation without the marker, then carry the
+ * printed digits on the `reaffirmation_year` attribute. */
+function parseReaffirmed(
+  match: RegExpExecArray,
+  parseWire: (body: string) => TreeObject,
+): BaseIdentifier {
+  const base = (match.groups?.["base"] ?? "").trim();
+  const tail = (match.groups?.["tail"] ?? "").trim();
+  const string = tail === "" ? base : `${base} ${tail}`;
+  const identifier = parseHuman(string, parseWire);
+  (identifier as unknown as Record<string, unknown>)["reaffirmation_year"] = match.groups?.["year"];
+  return identifier;
+}
+
+/** "+A1:2017": parse the base designation, then build the consolidated
+ * identifier from the base member and the amendment/corrigendum members
+ * the tail names. */
+function parseConsolidated(
+  match: RegExpExecArray,
+  parseWire: (body: string) => TreeObject,
+): BaseIdentifier {
+  const base = parseHuman((match.groups?.["base"] ?? "").trim(), parseWire);
+  const tail = match.groups?.["tail"] ?? "";
+  const members: BaseIdentifier[] = [];
+  for (const m of tail.matchAll(/\+([AC])(?:MD|OR)?\s*(\d+)(?::(\d{4}))?/g)) {
+    const klass = isoClassForType(m[1] === "A" ? "amd" : "cor")!;
+    const attrs: Record<string, unknown> = { number: m[2] };
+    if (m[3] !== undefined) attrs["date"] = new PubidDate({ year: m[3] });
+    members.push(new (klass as unknown as new (a?: Record<string, unknown>) => BaseIdentifier)(attrs));
+  }
+  return new IsoConsolidatedIdentifier({ identifiers: [base, ...members] });
+}
+
+/** A two-digit year in the reseller's "(MM/YY)" print: 00-30 are the
+ * 2000s (the current catalogue's span), 31-99 the 1900s. */
+function expandTwoDigitYear(year: string): number {
+  const yy = Number(year);
+  return (yy <= 30 ? 2000 : 1900) + yy;
+}
+
+/** "ISO/IEC 14443-2 AMD 1 CORR 1 (11/07)": rewrite the space-attached
+ * chain as the grammar's slash chain and the half-date as the grammar's
+ * month+year date, then parse the canonical form. */
+function parseHalfDateChain(
+  match: RegExpExecArray,
+  parseWire: (body: string) => TreeObject,
+): BaseIdentifier {
+  const chain = [...(match.groups?.["chain"] ?? "").matchAll(/(AMD|CORR|COR|SUPP|SUP|ADD)\s*(\d+)/gi)]
+    .map((token) => `${CHAIN_TOKENS[(token[1] ?? "").toUpperCase()] ?? token[1]} ${token[2]}`)
+    .join("/");
+  const year = expandTwoDigitYear(match.groups?.["year"] ?? "");
+  const normalized = `${(match.groups?.["base"] ?? "").trim()}/${chain}:${year}-${match.groups?.["month"] ?? ""}`;
+  return parseHuman(normalized, parseWire);
 }
 
 function parseHuman(input: string, parseWire: (body: string) => TreeObject): BaseIdentifier {

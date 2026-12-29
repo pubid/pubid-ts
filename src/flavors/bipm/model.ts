@@ -90,6 +90,10 @@ const BIPM_MAPPINGS = keyValue(
   { wire: "appendix", to: "appendix" },
   { wire: "annex", to: "annex" },
   { wire: "part", to: "part" },
+  // The standoc bibdata <subpart> component (pubid#960): the second half
+  // of the part-subpart dash form of `number`, the explicit counterpart
+  // the bibdata structured identifier names.
+  { wire: "subpart", to: "subpart" },
 );
 
 /** Naive source-data ordinals: 1→st, 2→nd, 3→rd, else→th (11→"11st"). */
@@ -137,6 +141,7 @@ export abstract class BipmIdentifier extends BaseIdentifier {
   declare readonly appendix: string | undefined;
   declare readonly annex: string | undefined;
   declare readonly part: string | undefined;
+  declare readonly subpart: string | undefined;
 
   numberSegment(): string {
     return this.number === undefined ? "" : ` ${this.number}`;

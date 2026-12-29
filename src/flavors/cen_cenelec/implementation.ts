@@ -37,6 +37,27 @@ import {
   locateTypeClass,
 } from "./model.js";
 
+/** The catalogue's source-designation tail: the BSI storefront prints an
+ * adopted norm's origin designation in parentheses and marks the row
+ * "AS": "CEN ISO/TS 15694 (ISO/TS 15694:2004) AS". The source repeats
+ * the adopted document, so the canonical designation is the adoption
+ * itself, with the source's year ("CEN ISO/TS 15694:2004", pubid#920). */
+const SOURCE_DESIGNATION_TAIL = /\s*\((?<source>(?:ISO|IEC|CISPR)[^()]*)\)\s+AS$/;
+
+/** "CEN ISO/TS 15694 (ISO/TS 15694:2004) AS" -> "CEN ISO/TS 15694:2004":
+ * the parenthesised source is the adopted document
+ * ("ISO/TS 15694:2004"), and its year is the adoption's own when the
+ * designation does not already carry one. */
+export function stripSourceDesignationTail(input: string): string {
+  const match = SOURCE_DESIGNATION_TAIL.exec(input);
+  if (match === null) return input;
+
+  const prefix = input.slice(0, match.index);
+  const year = /:(\d{4})$/.exec(match.groups?.["source"] ?? "")?.[1];
+  if (year === undefined || /:\d{4}$/.test(prefix)) return prefix;
+  return `${prefix}:${year}`;
+}
+
 /** Parser.parse normalization (parser.rb self.parse): applied before
  * the grammar runs (the peel is a judgment about inputs, not a fact
  * about the grammar — the CODEGEN-SPEC section 3 residue). */
@@ -48,7 +69,7 @@ export function preprocessCenCenelec(input: string): string {
     .replaceAll("CEN-CLC", "CEN/CLC")
     .replaceAll("CLC-CEN", "CLC/CEN")
     .replaceAll("GUIDE", "Guide");
-  return normalized;
+  return stripSourceDesignationTail(normalized);
 }
 
 const isObj = (v: unknown): v is TreeObject =>

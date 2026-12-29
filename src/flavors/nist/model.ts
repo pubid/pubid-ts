@@ -531,7 +531,7 @@ export abstract class NistIdentifier extends BaseIdentifier {
       result += `${this.volume.render()}n${this.issue_number.number}`;
     }
 
-    if (this.edition !== undefined) {
+    if (this.edition !== undefined && !this.deferredDashEdition()) {
       if (this.edition.original_prefix !== undefined && this.edition.original_prefix !== "") {
         result += this.edition.render();
       } else if (this.number !== undefined) {
@@ -562,6 +562,13 @@ export abstract class NistIdentifier extends BaseIdentifier {
       result += `-upd${this.update.number ?? ""}`;
     }
 
+    // A historical dash edition ("-N") deferred from the edition slot:
+    // the grammar reads the "-N" after the update, not after the number,
+    // so it re-parses to the same edition (pubid#954).
+    if (this.deferredDashEdition() && this.edition !== undefined) {
+      result += this.edition.render();
+    }
+
     if (this.draft_number !== undefined) {
       result += ` ${this.draft_number}pd`;
     } else if (this.draft !== undefined && this.draft.includes("draft") && !this.draft.includes("Draft)")) {
@@ -580,6 +587,18 @@ export abstract class NistIdentifier extends BaseIdentifier {
     }
 
     return result;
+  }
+
+  // A historical dash edition ("-1") glued to the number reads back as
+  // part of the report number ("NBS TN 7C-1" -> number "7C-1"), not as
+  // an edition — so with an update also present the render/parse
+  // closure breaks. The grammar reads the "-N" after the update
+  // ("NBS TN 7C/Upd89-1"), so render it there instead (pubid#954).
+  deferredDashEdition(): boolean {
+    return this.edition !== undefined &&
+      this.edition.type === "-" &&
+      (this.edition.additional_text ?? "") === "" &&
+      (this.update_component !== undefined || this.update !== undefined);
   }
 
   appendMrComponents(skipPart = false): string {

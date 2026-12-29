@@ -25,6 +25,7 @@ export const isoSchema = define("iso", (s) => {
   s.atom("languages.*.code", "lang");
   s.atom("locality.value", "loc");
   s.atom("relations", "edges", "edges");
+  s.atom("reaffirmation_year", "reaffirm");
 
   s.facet("languages.*.original_code", "langsrc");
   s.facet("edition.original_text", "edsrc");
@@ -49,4 +50,8 @@ export const isoSchema = define("iso", (s) => {
   s.type("pubid:iso:supplement", "sup");
   s.type("pubid:iso:all-parts", "all", { atoms: [["identifiers", "ids", "ids"]] });
   s.type("pubid:iso:bundled-identifier", "bundle", { atoms: [["supplements", "sups", "ids"]] });
+  s.type("pubid:iso:consolidated-identifier", "consol", {
+    core: [],
+    atoms: [["identifiers", "ids", "ids"]],
+  });
 });
