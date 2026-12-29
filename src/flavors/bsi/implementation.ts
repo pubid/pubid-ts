@@ -1134,7 +1134,7 @@ function buildAdoptedIdentifier(
   // END-anchored on purpose: a mid-string "/AMD1 FRAG2-6" is the CEN fragment
   // form ("BS EN IEC 60335-1/AMD1 FRAG2-6") and has to reach the CEN parser
   // untouched.
-  adoptedStr = adoptedStr.replace(
+  if (!isBare) adoptedStr = adoptedStr.replace(
     /\/(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?$/,
     (_match, typeCode, _a, _amd, _c, _cor, year) => {
       const suppType: "amendment" | "corrigendum" = typeCode.startsWith("A") ? "amendment" : "corrigendum";
