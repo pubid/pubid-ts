@@ -207,3 +207,31 @@ test("bsi keeps the supplement of a prefixed adoption on the BSI wrapper", () =>
     assert.equal(id.toHuman(), input, input);
   }
 });
+
+// The bare abbreviated NA token (pubid#951): the grammar's bare `na`
+// type followed by a number parses into a base-less NationalAnnex, which
+// is not a BSI designation — a BSI national annex is always "NA to BS …"
+// carrying the standard it annotates.
+test("bsi rejects the bare abbreviated NA token (pubid#951)", () => {
+  const impl = grammarImplementation("bsi")!;
+  for (const input of [
+    "NA0008",
+    "NA 0008",
+    "NA0001-NA0006",
+    "NA 0132",
+    "NA0132",
+    "NA 0008 Expert Commentary",
+    "NA0008+A1:2012",
+  ]) {
+    assert.throws(() => impl.parse(input), /not a BSI designation/, input);
+  }
+  // The all-parts wrapper rejects at the grammar (before the base-less
+  // annex walk) — still rejected, never parsed.
+  assert.throws(() => impl.parse("NA0008 (all parts)"));
+  // The NA-to-BS national annex forms keep parsing.
+  for (const input of ["NA to BS 0008", "NA to BS EN 1991-1-1:2002", "NA+A1:2012 to BS EN 1991-1-1:2002"]) {
+    const id = impl.parse(input);
+    assert.equal(id.toHash()["_type"], "pubid:bsi:national-annex", input);
+    assert.equal(id.toHuman(), input, input);
+  }
+});

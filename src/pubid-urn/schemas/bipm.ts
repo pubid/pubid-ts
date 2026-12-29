@@ -11,6 +11,7 @@ import { define } from "../index.js";
 
 export const bipmSchema = define("bipm", (s) => {
   s.atom("part", "part");
+  s.atom("subpart", "subpart");
   s.atom("issue", "issue");
   s.atom("year", "year", "int");
   s.atom("edition", "ed");

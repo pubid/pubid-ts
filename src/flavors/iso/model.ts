@@ -3,7 +3,7 @@ import type { IdentifierStatic } from "../../model/identifier.js";
 import { extendAttributes, keyValue, type FieldMapping } from "../../model/attribute.js";
 import { PubidDate, Language, Iteration } from "../../model/component.js";
 import { Component } from "../../model/component.js";
-import { Relation, AMENDS } from "../../model/relation.js";
+import { Relation, AMENDS, CONSOLIDATES } from "../../model/relation.js";
 import { BaseUrnGenerator } from "../../model/urn-generator.js";
 import { ISO_TYPED_STAGES, type IsoTypedStage } from "./stages.generated.js";
 
@@ -96,6 +96,10 @@ export abstract class IsoIdentifier extends BaseIdentifier {
     edition: { type: IsoEdition },
     languages: { type: Language, collection: true, initializeEmpty: true },
     all_parts: { type: "boolean", default: false },
+    // The printed reaffirmation marker "(Rnn)" the BSI catalogue appends
+    // ("ISO 1628-5:1998 (R07)", "ISO 10086-1:2000 (R05) Ed 1") — the
+    // printed digits kept verbatim, the BSI precedence (pubid#918).
+    reaffirmation_year: { type: "string" },
   });
 
   declare readonly number: string | undefined;
@@ -107,6 +111,7 @@ export abstract class IsoIdentifier extends BaseIdentifier {
   declare readonly languages: Language[] | undefined;
   declare readonly all_parts: boolean | undefined;
   declare readonly typedStageState: TypedStageState | undefined;
+  declare readonly reaffirmation_year: string | undefined;
 
   constructor(attrs: Record<string, unknown> = {}) {
     super(attrs);
@@ -184,6 +189,12 @@ export abstract class IsoIdentifier extends BaseIdentifier {
     }
     const num = this.numberPortion(true);
     if (num !== "") result += result === "" ? num : ` ${num}`;
+    // The printed reaffirmation marker after the date and before the
+    // edition ("ISO 10086-1:2000 (R05) Ed 1", pubid#918).
+    if (this.reaffirmation_year !== undefined && this.reaffirmation_year !== "") {
+      const reaffirmation = `(R${this.reaffirmation_year})`;
+      result += result === "" ? reaffirmation : ` ${reaffirmation}`;
+    }
     if (withLanguages) result += this.languagePortion(this.languageSingle());
     if (this.all_parts === true) result += " (all parts)";
     return result;
@@ -265,6 +276,9 @@ export const ISO_MAPPINGS = keyValue(
   { wire: "edition", to: "edition" },
   { wire: "languages", to: "languages" },
   { wire: "all_parts", to: "all_parts" },
+  // The printed reaffirmation digits ("(R07)" of "ISO 1628-5:1998
+  // (R07)"), omitted when absent (pubid#918).
+  { wire: "reaffirmation_year", to: "reaffirmation_year" },
 );
 
 /** publisher/copublishers for publisher-carrying leaves. */
@@ -388,6 +402,10 @@ export abstract class IsoSingleIdentifier extends IsoIdentifier {
     }
     const num = this.numberPortion(true);
     if (num !== "") result += result === "" ? num : ` ${num}`;
+    if (this.reaffirmation_year !== undefined && this.reaffirmation_year !== "") {
+      const reaffirmation = `(R${this.reaffirmation_year})`;
+      result += result === "" ? reaffirmation : ` ${reaffirmation}`;
+    }
     result += this.languagePortion(this.languageSingle());
     if (this.all_parts === true) result += " (all parts)";
     return result;
@@ -460,6 +478,7 @@ function isoClass(spec: LeafSpec): IdentifierStatic {
 class IsoUrnGenerator extends BaseUrnGenerator<IsoIdentifier> {
   generate(): string {
     const id = this.identifier;
+    if (id instanceof IsoConsolidatedIdentifier) return this.generateConsolidatedUrn(id);
     if (id instanceof IsoDirectivesSupplement) {
       if (id.base === undefined) {
         const parts = ["urn", "iso", "doc"];
@@ -572,6 +591,25 @@ class IsoUrnGenerator extends BaseUrnGenerator<IsoIdentifier> {
     }
     if (id.all_parts === true) parts.push("ser");
     return parts.join(":");
+  }
+
+  /** "ISO 23233:2016+A1:2017": the official urn:iso:std: form carries the
+   * supplement chain the way the slash form does
+   * ("…:23233:amd:1:2017:v1") — ISO publishes one record for the
+   * publication, and RFC 5141 has no separate consolidated spelling.
+   * Rebuild the chain the members state (base document first, then the
+   * amendment/corrigendum layers) and let the supplement generator emit
+   * it. */
+  private generateConsolidatedUrn(id: IsoConsolidatedIdentifier): string {
+    const [base, ...members] = id.identifiers;
+    let chain: IsoIdentifier | undefined = base;
+    for (const member of members) {
+      const MemberCtor = member.constructor as unknown as
+        new (attrs?: Record<string, unknown>) => IsoIdentifier;
+      chain = new MemberCtor({ base: chain, number: member.number, date: member.date });
+    }
+    if (chain === undefined) return "";
+    return new IsoUrnGenerator(chain).generate();
   }
 
   private generateSupplementUrn(id: IsoSupplementIdentifier): string {
@@ -913,6 +951,79 @@ export class IsoBundledIdentifier extends IsoIdentifier {
   }
 }
 registerType(IsoBundledIdentifier as unknown as IdentifierStatic);
+
+// --- Consolidated identifier (+An:year) -----------------------------------------
+
+/** Consolidated identifier — the "base+A<n>:<year>" publication of a
+ * standard together with its amendment (pubid#918):
+ *
+ *   ISO 23233:2016+A1:2017  ->  ISO 23233:2016+AMD1:2017
+ *
+ * The reseller prints the IEC consolidated convention with an `A` token
+ * (`+A1:2017`); the canonical render is the IEC/ISO glued form
+ * (`+AMD1:2017`). Members live in `identifiers` (base document first,
+ * then the amendment/corrigendum layers) — the IEC/BSI/CEN shape; the
+ * consolidates edge rides the additive `relations` wire key. */
+export class IsoConsolidatedIdentifier extends IsoIdentifier {
+  static polymorphicName = "pubid:iso:consolidated-identifier";
+  static typeKey = "consolidated";
+  static attributes = extendAttributes(IsoIdentifier, {
+    relations: { type: Relation, collection: true, initializeEmpty: true, equalityIgnored: true },
+    identifiers: { type: IsoIdentifier as unknown as IdentifierStatic, collection: true, initializeEmpty: true },
+  });
+  static mappings = keyValue(
+    { wire: "relations", to: "relations" },
+    { wire: "identifiers", to: "identifiers" },
+  );
+  static urnGenerator = IsoUrnGenerator;
+
+  declare readonly identifiers: IsoIdentifier[];
+
+  /** Components::Relation::ConsolidatedEdge: the bundle consolidates its
+   * first member. */
+  protected deriveRelations(): Relation[] {
+    const member = this.identifiers[0];
+    return member === undefined ? [] : [new Relation({ type: CONSOLIDATES, targets: [member] })];
+  }
+
+  /** The origin document: members live in `identifiers` (not `base`), so
+   * walk the first member to its root. */
+  root(): IsoIdentifier {
+    const first = this.identifiers[0];
+    return first !== undefined ? first.root() : this;
+  }
+
+  /** Dropping the supplement layer yields the base standard alone. */
+  dropSupplements(): IsoIdentifier {
+    return this.identifiers[0] ?? this;
+  }
+
+  /** "ISO 23233:2016+AMD1:2017": the base member, then each supplement
+   * member behind the glued IEC/ISO canonical tail. */
+  render(): string {
+    const [base, ...supplements] = this.identifiers;
+    const head = base?.render() ?? "";
+    const tail = supplements.map((member) => this.consolidatedSuffix(member));
+    return [head, ...tail].join("");
+  }
+
+  private consolidatedSuffix(member: IsoIdentifier): string {
+    const kind = member.constructor.polymorphicName;
+    const token = kind === "pubid:iso:amendment"
+      ? "AMD"
+      : kind === "pubid:iso:corrigendum"
+        ? "COR"
+        : undefined;
+    if (token === undefined) return `+${member.render()}`;
+
+    let suffix = `+${token}${member.number ?? ""}`;
+    if (member.date !== undefined && member.date.present()) {
+      suffix += `:${member.date.render()}`;
+    }
+    return suffix;
+  }
+}
+registerType(IsoConsolidatedIdentifier as unknown as IdentifierStatic);
 
 // ---------------------------------------------------------------------------
 // URN generation (lib/pubid/iso/urn_generator.rb).

@@ -90,6 +90,17 @@ function adoptionPattern(input: string): boolean {
   const adoptionMatch = /\(([^)]+)\)/.exec(input);
   const adoptionPart = adoptionMatch?.[1];
   if (mainPart === undefined || mainPart === "" || adoptionPart === undefined) return false;
+
+  // A corrigendum suffix riding after the parenthetical ("… (IEEE
+  // P802.3bb)/Cor. 1") is a corrigendum on a parenthetical-tagged base,
+  // not an adoption — the adoption split would drop the suffix
+  // (pubid#963). Let the :standard route read it; preprocessIeee
+  // re-spells the suffix before the paren.
+  if (adoptionMatch !== null) {
+    const after = input.slice(adoptionMatch.index + adoptionMatch[0].length);
+    if (/^\s*\/Cor/i.test(after)) return false;
+  }
+
   if (nonAdoptionKeyword(adoptionPart)) return false;
 
   const prefixes = ADOPTION_PREFIXES.join("|");
@@ -341,6 +352,16 @@ function normalizeRevisionNotation(input: string): string {
       const month = COR_MONTHS[mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase()];
       return month === undefined ? _m : `/${draft}-${year}-${month}/Cor. ${cor}`;
     },
+  );
+  // The corrigendum suffix rides after the base's parenthetical in the
+  // rendered face ("IEEE Unapproved P802.3-2008/D2.0-2009-07
+  // (IEEE P802.3bb)/Cor. 1"): the grammar reads a parenthetical as the
+  // base's parenthetical_content only after the corrigendum clause, so
+  // re-spell the suffix before it — the shape the raw spelling's
+  // UpdateCodes rewrite already produces (pubid#963).
+  cleaned = cleaned.replace(
+    /\s*(\([^()]+\))\s*(\/Cor(?:rigendum|\.)?\s*\d[^()]*)$/,
+    "$2 $1",
   );
   // Lettered inline revisions are IDENTITY (pubid ruling 2026-10-14):
   // the grammar captures them natively with their separator; the former

@@ -1,4 +1,20 @@
-# pubid-testsuite main 75414e6 (the corpus refresh, over pubid v2.0.102):
+# pubid-testsuite main cc7b78c (the 2026-12-29 wave, over pubid 67bc74fd =
+# gem 2.0.106): the corpus rounds sync the wave's rows — iso (pubid#918:
+# the (Rnn) reaffirmation, the (MM/YY) half-date chain and the +A1:year
+# consolidated cases), ieee (pubid#963: the two parenthetical-adoption
+# spellings reclassify from adopted-standard to corrigendum cases), sae
+# (pubid#941: the glued numeric series, the AS amendment record tail, the
+# glued ANSI Z26.1 joint), cen_cenelec (pubid#920: the source-designation
+# tail), asme (pubid#916: the verbose Section/Div and dash BPVC
+# subdivision spellings), bsi (pubid#951: eight bare abbreviated NA-token
+# negatives) and nist (pubid#954: the NBS TN 7C/Upd89-1 render-closure
+# row); bsi_pfs and cen_pfs re-mirror their coded parents. The bundled
+# corpus regenerates against this ref. grammar_ref does not move with it:
+# every artifact is byte-identical at this corpus ref, so vendor/parg and
+# the generated substrates re-emit unchanged.
+testsuite_ref: cc7b78ce163b16e4901ccbde7376d64e227bf92f
+#
+# Previous pin — pubid-testsuite main 75414e6 (the corpus refresh, over pubid v2.0.102):
 # the fleet sync round — four flavors join the corpus (aami 69, aia 274,
 # asd_stan 142, ul 12 cases) and the catalogue rounds re-sync amca (39 ->
 # 42), api (193 -> 252), asme (727 -> 961), astm (248 -> 320), bsi (1,620
@@ -8,7 +24,6 @@
 # The bundled corpus regenerates against this ref. grammar_ref does not
 # move with it: every artifact is byte-identical at this corpus ref, so
 # vendor/parg and the generated substrates re-emit unchanged.
-testsuite_ref: 75414e6a523129c0575d52148a5089172e85df25
 #
 # Previous pin — pubid-testsuite main c7124a71 (pubid-testsuite#180, over the #178
 # freeze at pubid v2.0.88): the bsi + bsi_pfs Tranche A corpus round

@@ -16,9 +16,11 @@
 //! re-spelling.
 
 import type { Tree, TreeObject } from "../../grammar/engine.js";
+import { ParseFailed } from "../../grammar/engine.js";
 import type { FlavorImplementation, Identifier } from "../../conformance/implementation.js";
 import type { ForeignResolver } from "../foreign-resolver.js";
 import { PubidDate, Publisher } from "../../model/component.js";
+import { BaseIdentifier } from "../../model/identifier.js";
 import { AdoptedEuropeanNormClass as CenAdoptedEuropeanNormClass } from "../cen_cenelec/model.js";
 import {
   AddendumDocumentClass,
@@ -1245,6 +1247,50 @@ function buildAdoptedIdentifier(
 
 // --- The parse entry -------------------------------------------------------------------
 
+const BASE_LESS_NATIONAL_ANNEX_MESSAGE =
+  'the bare NA token with a number (e.g. "NA0008", "NA 0008") is ' +
+  "not a BSI designation: a BSI national annex is always \"NA to " +
+  "BS …\" (the standard it annotates), and the bare NA<n> spelling " +
+  "is the AIA metric-series National Aerospace Standard";
+
+/** `NA0008` / `NA 0008` / `NA0001-NA0006` — the grammar's bare `na` type
+ * token followed by a number — parses into a NationalAnnex with no base
+ * document. That abbreviated face is NOT a BSI designation: a BSI
+ * national annex is always "NA to BS …" / "NA to BS EN …", carrying
+ * the standard it annotates in `base`. The bare `NA<n>` token is the
+ * AIA metric-series National Aerospace Standard ("NA0008", "NA 0132",
+ * "NA0001-NA0006", pubid#936), owned by the aia flavour.
+ *
+ * Left building, a base-less annex rendered "NA to BS 0008", which
+ * re-parses as a DIFFERENT identifier (an annex with base BS 0008) —
+ * `parse(render(x)).to_hash != x.to_hash` (pubid#951). Rejected at
+ * parse (the #727 shape ruling); the walk reaches a base-less annex
+ * under the wrappers too ("NA0008 (all parts)", "NA 0008 Expert
+ * Commentary", "NA0008+A1:2012"). */
+function rejectBaseLessNationalAnnex(id: Identifier): void {
+  const stack: unknown[] = [id];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    if (!(node instanceof BaseIdentifier)) continue;
+
+    if (node instanceof NationalAnnexClass && (node as unknown as { base?: unknown }).base === undefined) {
+      throw new ParseFailed(BASE_LESS_NATIONAL_ANNEX_MESSAGE, 0);
+    }
+
+    // A wrapper's `base` and the members of an `identifiers` collection
+    // (ConsolidatedIdentifier, AllParts); both slots are declared
+    // attributes on the wrapper classes, and a leaf resolves neither.
+    const attributes = (node.constructor as IdentifierStatic).attributes;
+    if (attributes !== undefined && attributes["base"] !== undefined) {
+      stack.push((node as unknown as Record<string, unknown>)["base"]);
+    }
+    if (attributes !== undefined && attributes["identifiers"] !== undefined) {
+      const ids = (node as unknown as Record<string, unknown>)["identifiers"];
+      if (Array.isArray(ids)) stack.push(...ids);
+    }
+  }
+}
+
 function parseBsi(
   input: string,
   resolveForeign: ForeignResolver,
@@ -1282,6 +1328,7 @@ export function makeBsiGrammarImplementation(
       if (parsed === undefined) {
         throw new Error("Failed to parse BSI identifier");
       }
+      rejectBaseLessNationalAnnex(parsed);
       return parsed;
     },
   };

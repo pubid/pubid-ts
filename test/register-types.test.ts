@@ -158,7 +158,9 @@ test("the worker entry's import graph is worker-safe", () => {
 // (aami standard, ul standard, the four aia leaves, the six asd_stan
 // leaves; each flavor's abstract "identifier" root stays undeclared, like
 // every other flavor's) — +12.
-const REGISTERED_TYPES = 353;
+// pubid#918: the ISO schema declares the consolidated bundle
+// (pubid:iso:consolidated-identifier) and its class lands with it — +1.
+const REGISTERED_TYPES = 354;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

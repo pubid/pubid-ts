@@ -102,6 +102,9 @@ const SI_STAGES: TypedStageRecord[] = [
 
 class IeeeBuilder {
   originalInput = "";
+  /** Parser.normalize_input(UpdateCodes(input)) — the cleaned spelling
+   *  the artifact parses (the gem's `parser_input`). */
+  parserInput = "";
 
   // The injected parse environment (the artifact runtime + the
   // co-publisher routing): the builder's supplement and relationship
@@ -570,7 +573,11 @@ class IeeeBuilder {
     let typeValue = extractValue(parsed["type"]);
     const draftStatusValue = extractValue(parsed["draft_status"]);
 
-    if (typeValue === undefined && this.originalInput !== "" && /IEEE\s+P/.test(this.originalInput)) {
+    if (
+      typeValue === undefined &&
+      this.parserInput !== "" &&
+      /IEEE\s+P/.test(this.parserInput.replace(/\([^)]*\)/g, ""))
+    ) {
       typeValue = "P";
     }
     if (typeValue === undefined && this.originalInput !== "" && /ANSI\s+P/.test(this.originalInput)) {
@@ -1137,39 +1144,8 @@ class IeeeBuilder {
     const baseHash = { ...parsedHash };
     delete baseHash["corrigendum"];
     const base = this.buildSingleIdentifier(baseHash, false);
-    // The adopted-project corrigendum spelling ("IEEE Unapproved Draft Std
-    // P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009"): UpdateCodes moves the
-    // parenthetical to the tail and the grammar binds it as the base's
-    // parenthetical_content. Its identity is the adopted standard its
-    // render re-parses to — the parenthetical names the adopted project
-    // draft and no corrigendum layer survives (pubid#955). Build that
-    // identity here so the spelling normalizes in one parse.
-    const adopted = this.adoptedStandardFromParenthetical(base);
-    if (adopted !== undefined) return adopted;
     return new CorrigendumClass({
       base, number: corNumber, year: corYear, month: corMonth,
-    } as unknown as Record<string, unknown>) as unknown as Identifier;
-  }
-
-  // Build the adopted-standard identity when a corrigendum's base carries
-  // a parenthetical naming a project draft (see buildFlatCorrigendum).
-  // Returns undefined when there is no such adoption.
-  adoptedStandardFromParenthetical(base: unknown): Identifier | undefined {
-    if (!(base instanceof IeeeIdentifier)) return undefined;
-    const content = base.parenthetical_content;
-    const draft = base.draft;
-    if (content === undefined || draft === undefined) return undefined;
-    let adopted: Identifier;
-    try {
-      adopted = ieeeParseImpl(this.env, content);
-    } catch {
-      return undefined;
-    }
-    if (!(adopted instanceof ProjectDraftIdentifierClass)) return undefined;
-    (base as unknown as Record<string, unknown>)["parenthetical_content"] = undefined;
-    return new AdoptedStandardClass({
-      ieee_identifier: base,
-      adopted_identifiers: [adopted],
     } as unknown as Record<string, unknown>) as unknown as Identifier;
   }
 
@@ -2159,6 +2135,7 @@ function ieeeParseSingle(env: IeeeParseEngine, input: string): Identifier {
   const tree = env.parseSource(cleaned);
   const builder = new IeeeBuilder(env);
   builder.originalInput = input;
+  builder.parserInput = cleaned;
   return builder.build(tree);
 }
 
@@ -2167,9 +2144,11 @@ function ieeeParseSingle(env: IeeeParseEngine, input: string): Identifier {
 // update-codes rewrite (e.g. "AIEE Nos 72 and 73 - 1932") must not make
 // a line parse that the reference rejects.
 function ieeeParseSingleNoCodes(env: IeeeParseEngine, input: string): Identifier {
-  const tree = env.parseSource(preprocessIeee(input));
+  const cleaned = preprocessIeee(input);
+  const tree = env.parseSource(cleaned);
   const builder = new IeeeBuilder(env);
   builder.originalInput = input;
+  builder.parserInput = cleaned;
   return builder.build(tree);
 }
 

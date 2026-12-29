@@ -195,26 +195,48 @@ test("ieee joint stage-draft notation (docs/IEEE-DRAFT-STAGES.md)", () => {
   assert.equal(wdIteration.toHash()["year"], undefined);
 });
 
-test("ieee one-shot normalization: adopted-project corrigendum spellings (pubid#955)", () => {
+// pubid#963: the adopted-project corrigendum spellings ("IEEE Unapproved
+// Draft Std P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009") are corrigenda —
+// IEEE's own title names the document Corrigendum 1. The raw spelling and
+// its rendered face must both parse to the same Corrigendum in one parse:
+// the render puts the corrigendum suffix after the base's parenthetical
+// ("… (IEEE P802.3bb)/Cor. 1"), a shape the PreParser used to read as an
+// adoption and drop the suffix from.
+test("ieee parenthetical-project corrigendum spellings (pubid#963)", () => {
   const impl = grammarImplementation("ieee")!;
-  const pairs: [string, string][] = [
+  const pairs: [string, string, string][] = [
     [
       "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009",
-      "IEEE Unapproved P802.3-2008/D1.1-2009-01 (IEEE P802.3bb)",
+      "IEEE Unapproved P802.3-2008/D1.1-2009-01 (IEEE P802.3bb)/Cor. 1",
+      "D1.1-2009-01",
     ],
     [
       "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/Cor 1/D2.0, Jul 2009",
-      "IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)",
+      "IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)/Cor. 1",
+      "D2.0-2009-07",
     ],
   ];
-  for (const [spelling, canonical] of pairs) {
+  for (const [spelling, canonical, draft] of pairs) {
     const id = impl.parse(spelling);
-    assert.equal(id.toHash()["_type"], "pubid:ieee:adopted-standard");
+    assert.equal(id.toHash()["_type"], "pubid:ieee:corrigendum");
+    assert.equal(id.toHash()["number"], "1");
+    const base = id.toHash()["base"] as Record<string, unknown>;
+    assert.equal(base["_type"], "pubid:ieee:standard");
+    assert.equal(base["draft"], draft);
+    assert.equal(base["parenthetical_content"], "IEEE P802.3bb");
     assert.equal(id.toHuman(), canonical);
-    assert.equal(id.toUrn(), "urn:ieee:ieee:P802.3:2008");
-    // One parse reaches the canonical identity itself.
-    assert.deepEqual(id.toHash(), impl.parse(canonical).toHash());
+    assert.equal(id.toUrn(), "urn:ieee:ieee:2008");
+    // One parse reaches the canonical identity itself, and the rendered
+    // face re-parses to the same corrigendum.
+    const reparsed = impl.parse(canonical);
+    assert.equal(reparsed.toHash()["_type"], "pubid:ieee:corrigendum");
+    assert.equal(reparsed.toHuman(), canonical);
+    assert.deepEqual(id.toHash(), reparsed.toHash());
   }
+  const reported = "IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)/Cor. 1";
+  const parsed = impl.parse(reported);
+  assert.equal(parsed.toHash()["_type"], "pubid:ieee:corrigendum");
+  assert.equal(parsed.toHuman(), reported);
 });
 
 test("ieee joint draft external stage round-trip (pubid#846)", () => {
