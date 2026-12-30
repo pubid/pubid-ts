@@ -24,6 +24,7 @@ export interface IeeeParseDeps {
 }
 
 import { preParse, preprocessIeee } from "./preprocessor.js";
+import type { PreParseResult } from "./preprocessor.js";
 import { applyUpdateCodes } from "./update_codes.js";
 import {
   AdoptedStandardClass,
@@ -2210,15 +2211,56 @@ function parseAdoptedPart(env: IeeeParseEngine, part: string): Identifier {
   return ieeeParseSingle(env, part);
 }
 
-function buildAdopted(env: IeeeParseEngine, parts: string[]): Identifier {
+function buildAdopted(env: IeeeParseEngine, result: PreParseResult): Identifier {
+  const parts = result.parts;
   const ieeeId = ieeeParseSingle(env, parts[0]!);
   const adoptedParts = parts[1]!.split(",").map((p) => p.trim());
   const adoptedIds = adoptedParts.map((part) => parseAdoptedPart(env, part));
-  const AdoptedClass = AdoptedStandardClass;
-  return new AdoptedClass({
+  const attributes: Record<string, unknown> = {
     ieee_identifier: ieeeId,
     adopted_identifiers: adoptedIds,
-  } as unknown as Record<string, unknown>) as unknown as Identifier;
+  };
+  if (result.metadata["redline"] === "true") attributes["redline"] = true;
+  const trailing = result.metadata["trailing_parenthetical"];
+  if (trailing !== undefined && trailing !== "") {
+    Object.assign(attributes, trailingRelationAttributes(env, parts[0]!, trailing));
+  }
+  const AdoptedClass = AdoptedStandardClass;
+  return new AdoptedClass(attributes) as unknown as Identifier;
+}
+
+// The text after an adoption parenthetical ("(Revision of …)", "(Revision
+// to …)", a printed "(IPCEA …)" token) is read by the standard grammar —
+// the parenthetical is NOT a second adoption. Whatever that parse keeps
+// (relationships, revision_of, parenthetical_content) rides on the
+// AdoptedStandard; text the grammar cannot read raises ParseFailed rather
+// than vanishing (pubid#981).
+function trailingRelationAttributes(
+  env: IeeeParseEngine,
+  mainPart: string,
+  trailingParenthetical: string,
+): Record<string, unknown> {
+  const residual = ieeeParseSingle(env, `${mainPart} ${trailingParenthetical}`) as unknown as Record<string, unknown>;
+  const attributes: Record<string, unknown> = {};
+  const relationships = residual["relationships"];
+  if (Array.isArray(relationships) && relationships.length > 0) {
+    attributes["relationships"] = relationships;
+  }
+  const revisionOf = residual["revision_of"];
+  if (revisionOf !== undefined && revisionOf !== null && revisionOf !== "") {
+    attributes["revision_of"] = revisionOf;
+  }
+  const parenthetical = residual["parenthetical_content"];
+  if (parenthetical !== undefined && parenthetical !== null && parenthetical !== "") {
+    attributes["parenthetical_content"] = parenthetical;
+  }
+  if (Object.keys(attributes).length === 0) {
+    throw new ParseFailed(
+      `unable to read text after adoption parenthetical: ${trailingParenthetical}`,
+      0,
+    );
+  }
+  return attributes;
 }
 
 // A sentinel for "the reference rejects this line outright" - distinct from
@@ -2283,7 +2325,7 @@ function ieeeParseDispatched(env: IeeeParseEngine, input: string): Identifier {
       } as unknown as Record<string, unknown>) as unknown as Identifier;
     }
     case "adopted":
-      return buildAdopted(env, result.parts);
+      return buildAdopted(env, result);
     default:
       try {
         return ieeeParseSingle(env, result.input);

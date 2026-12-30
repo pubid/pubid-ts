@@ -1,4 +1,14 @@
-# pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
+# pubid-testsuite main d420a709 (pubid-testsuite#195, the ieee corpus
+# round over gem 0d5552cc = pubid#992, the #981 fix): text after an ieee
+# adoption parenthetical is kept or rejected — the C37.111 redline
+# adoption keeps its " - Redline" marker (a new canonical case, urn
+# ...:redline) and a "/FOO" tail is a new negative. The bundled corpus
+# (132,706 identified rows) regenerates against this ref; the grammar
+# artifacts are unchanged at pubid-grammar main faeb435c, so vendor/parg
+# does not move.
+testsuite_ref: d420a7093d8dca6d3ee5990c6472206c443bb007
+#
+# Previous pin — pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
 # corpus round for ansi, iso, ieee, itu and wmo; #194 re-pins the
 # testsuite provenance oracle to grammar main faeb435c): the bsi_pfs
@@ -22,7 +32,6 @@
 # print_code_sep, reaffirmation_year, addendum_number, addendum_year,
 # index_format, issue_number, test_id, test_series; new types: the
 # addendum-document wrapper, flex, index, test-method).
-testsuite_ref: e3f2e6ea7d51da0e2332ce462d42f57f81f47c64
 #
 # Previous pin — pubid-testsuite main ff738992 (pubid-testsuite#193, the
 # bsi_pfs corpus round): superseded by #194's provenance re-pin (same
