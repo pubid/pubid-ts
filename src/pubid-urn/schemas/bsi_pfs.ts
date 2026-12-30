@@ -13,6 +13,7 @@ export const bsiPfsSchema = define("bsi_pfs", (s) => {
   s.atom("publisher.body", "pubbody");
   s.atom("part", "part");
   s.atom("year", "year");
+  s.atom("month", "month", "int");
   s.atom("edition", "ed");
   s.atom("type.abbr", "typeabbr");
   s.atom("type.name", "typename");
@@ -27,15 +28,30 @@ export const bsiPfsSchema = define("bsi_pfs", (s) => {
   s.atom("typed_stage.stage_code", "tsstagecode");
   s.atom("typed_stage.type_code", "tstypecode");
   s.atom("typed_stage.harmonized_stages", "tshs", "list");
+  s.atom("separator", "sep");
+  s.atom("supplement_code", "supcode");
+  s.atom("print_code", "pcode");
+  s.atom("print_code_sep", "psep");
+  s.atom("reaffirmation_year", "reaffirm");
+  s.atom("addendum_number", "addn");
+  s.atom("addendum_year", "addy", "int");
+  s.atom("index_format", "idxfmt");
+  s.atom("issue_number", "issue");
+  s.atom("test_id", "testid");
+  s.atom("test_series", "testseries");
   s.atom("identifiers", "ids", "ids");
   s.atom("relations", "edges", "edges");
 
+  s.type("pubid:bsi:addendum-document", "ad", { core: [] });
   s.type("pubid:bsi:adopted-european-norm", "aen", { core: [] });
   s.type("pubid:bsi:adopted-international-standard", "ais", { core: [] });
   s.type("pubid:bsi:amendment", "amd");
   s.type("pubid:bsi:british-standard", "bs");
   s.type("pubid:bsi:consolidated-identifier", "consol", { core: [] });
   s.type("pubid:bsi:corrigendum", "cor");
+  s.type("pubid:bsi:flex", "flex");
+  s.type("pubid:bsi:index", "index");
+  s.type("pubid:bsi:test-method", "tm");
   s.type("pubid:bsi:draft-document", "dd");
   s.type("pubid:bsi:published-document", "pd");
   s.type("pubid:bsi:publicly-available-specification", "pas");

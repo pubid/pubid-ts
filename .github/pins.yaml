@@ -1,4 +1,28 @@
-# pubid-testsuite main cc7b78c (the 2026-12-29 wave, over pubid 67bc74fd =
+# pubid-testsuite main ff738992 (pubid-testsuite#193, the bsi_pfs corpus
+# round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
+# corpus round for ansi, iso, ieee, itu and wmo): the bsi_pfs corpus
+# grows 873 -> 1,041 cases (the #190 AddendumDocument / Flex / Index /
+# TestMethod families join as new payload files) and the coded bsi
+# corpus is 1,644 rows (the parity ledger: 1,040 absorbed, 1 classified,
+# 603 unabsorbed, 57 negatives). The bundled corpus (132,705 identified
+# rows), the pubid-urn parity fixture, the vendored bsi/bsi_pfs
+# artifacts and the bsi_pfs parity fixture regenerate against this ref.
+# The thin-flavor rows carry a publisher with copublishers on an ISO
+# document ("IEC/ISO AWI 63712"), which surfaced an iso fromHash
+# round-trip bug (the copublishers mapping read the Publisher object the
+# publisher mapping had just assigned) — fixed here.
+# pubid-grammar main faeb435c (pubid-grammar#222, the #190 PFS faces;
+# after #221, the spaced adopted chain pinned in grammars/bsi.parg):
+# two artifacts move — bsi_pfs (the new faces) and bsi (#221) — so
+# vendor/parg re-vendors both and the bsi worker artifact re-emits.
+# The generated bsi_pfs pubid-urn schema table is regenerated from gem
+# 654f6e20 (new atoms: month, separator, supplement_code, print_code,
+# print_code_sep, reaffirmation_year, addendum_number, addendum_year,
+# index_format, issue_number, test_id, test_series; new types: the
+# addendum-document wrapper, flex, index, test-method).
+testsuite_ref: ff738992fdd47cbc6e0b31b1e3ad8957c267b5f6
+#
+# Previous pin — pubid-testsuite main cc7b78c (the 2026-12-29 wave, over pubid 67bc74fd =
 # gem 2.0.106): the corpus rounds sync the wave's rows — iso (pubid#918:
 # the (Rnn) reaffirmation, the (MM/YY) half-date chain and the +A1:year
 # consolidated cases), ieee (pubid#963: the two parenthetical-adoption
@@ -12,7 +36,7 @@
 # corpus regenerates against this ref. grammar_ref does not move with it:
 # every artifact is byte-identical at this corpus ref, so vendor/parg and
 # the generated substrates re-emit unchanged.
-testsuite_ref: cc7b78ce163b16e4901ccbde7376d64e227bf92f
+# Previous testsuite_ref: cc7b78ce163b16e4901ccbde7376d64e227bf92f
 #
 # Previous pin — pubid-testsuite main 75414e6 (the corpus refresh, over pubid v2.0.102):
 # the fleet sync round — four flavors join the corpus (aami 69, aia 274,
@@ -65,4 +89,12 @@ testsuite_ref: cc7b78ce163b16e4901ccbde7376d64e227bf92f
 # (#206 #211), asme (#206), astm (#214), csa (#210), iec (#209) and sae —
 # and their substrates re-emit with them. The rest are byte-identical to the
 # previous pin.
-grammar_ref: cefb24136c4dae589cf01750ba34bfb9fc7e9978
+# Previous grammar_ref: cefb24136c4dae589cf01750ba34bfb9fc7e9978
+# pubid-grammar main faeb435c (pubid-grammar#221 #222, the bsi spaced
+# adopted chain and the bsi_pfs #190 faces): artifacts bsi.json and
+# bsi_pfs.json re-bake; vendor/parg re-vendors both, and the bsi worker
+# artifact module re-emits. pubid-testsuite main ff738992 (pubid-testsuite#193)
+# regenerates the bundled corpus and the bsi_pfs parity fixture (1,040
+# absorbed / 603 unabsorbed); the bsi_pfs pubid-urn schema table is
+# regenerated from gem 654f6e20.
+grammar_ref: faeb435c02066e057aa897f707fd24fb27701b2d

@@ -281,6 +281,18 @@ export const ISO_MAPPINGS = keyValue(
   { wire: "reaffirmation_year", to: "reaffirmation_year" },
 );
 
+/** The wire publisher name for a from_hash: the raw scalar when present,
+ *  the already-built IsoPublisher when the earlier `publisher` mapping
+ *  ran on the same hash (apply_mappings hands the mutated hash to each
+ *  converter, so the `copublishers` mapping sees the object the
+ *  `publisher` mapping just assigned), or the ISO default. */
+const wirePublisher = (h: Record<string, unknown>): string => {
+  const value = h["publisher"];
+  if (value instanceof IsoPublisher) return value.publisher;
+  if (value === undefined || value === null) return "ISO";
+  return String(value);
+};
+
 /** publisher/copublishers for publisher-carrying leaves. */
 const publisherMappings = (): FieldMapping[] => [
   {
@@ -295,7 +307,7 @@ const publisherMappings = (): FieldMapping[] => [
     fromWire: (h) => {
       if ((h["publisher"] === undefined || h["publisher"] === null) && h["copublishers"] === undefined) return undefined;
       const cps = Array.isArray(h["copublishers"]) ? h["copublishers"].map(String) : [];
-      return new IsoPublisher({ publisher: h["publisher"] === undefined || h["publisher"] === null ? "ISO" : String(h["publisher"]), copublisher: cps });
+      return new IsoPublisher({ publisher: wirePublisher(h), copublisher: cps });
     },
   },
   {
@@ -312,7 +324,7 @@ const publisherMappings = (): FieldMapping[] => [
     fromWire: (h) => {
       if (h["copublishers"] === undefined || h["copublishers"] === null) return undefined;
       const cps = Array.isArray(h["copublishers"]) ? h["copublishers"].map(String) : [];
-      return new IsoPublisher({ publisher: h["publisher"] === undefined || h["publisher"] === null ? "ISO" : String(h["publisher"]), copublisher: cps });
+      return new IsoPublisher({ publisher: wirePublisher(h), copublisher: cps });
     },
   },
 ];
@@ -690,7 +702,7 @@ const supplementPublisherMappings = (): FieldMapping[] => [
     fromWire: (h) => {
       if ((h["publisher"] === undefined || h["publisher"] === null) && h["copublishers"] === undefined) return undefined;
       const cps = Array.isArray(h["copublishers"]) ? h["copublishers"].map(String) : [];
-      return new IsoPublisher({ publisher: h["publisher"] === undefined || h["publisher"] === null ? "ISO" : String(h["publisher"]), copublisher: cps });
+      return new IsoPublisher({ publisher: wirePublisher(h), copublisher: cps });
     },
   },
   {
@@ -705,7 +717,7 @@ const supplementPublisherMappings = (): FieldMapping[] => [
     fromWire: (h) => {
       if (h["copublishers"] === undefined || h["copublishers"] === null) return undefined;
       const cps = Array.isArray(h["copublishers"]) ? h["copublishers"].map(String) : [];
-      return new IsoPublisher({ publisher: h["publisher"] === undefined || h["publisher"] === null ? "ISO" : String(h["publisher"]), copublisher: cps });
+      return new IsoPublisher({ publisher: wirePublisher(h), copublisher: cps });
     },
   },
 ];

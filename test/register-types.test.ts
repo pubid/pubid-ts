@@ -160,7 +160,11 @@ test("the worker entry's import graph is worker-safe", () => {
 // every other flavor's) — +12.
 // pubid#918: the ISO schema declares the consolidated bundle
 // (pubid:iso:consolidated-identifier) and its class lands with it — +1.
-const REGISTERED_TYPES = 354;
+// bsi_pfs #190 (pubid-grammar#222, pubid-testsuite#193): the bsi_pfs
+// schema declares the AddendumDocument wrapper, the Flex designation
+// face and the Index / TestMethod select leaves, all of which resolve
+// through the coded bsi classes — +4.
+const REGISTERED_TYPES = 358;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

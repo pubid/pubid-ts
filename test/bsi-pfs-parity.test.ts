@@ -16,7 +16,7 @@ import { flavorSchema } from "../src/pubid-urn/index.js";
 // The bsi_pfs parity gate (pubid/pubid#706 §4, the module-composition
 // proof flavor; pubid-ts#227): the PFS-compiled TS bsi_pfs flavor and
 // the coded TS bsi flavor must agree BYTE-FOR-BYTE over the absorbed
-// 847-row corpus inventory the Ruby harness
+// 1,040-row corpus inventory the Ruby harness
 // (spec/pubid/bsi_pfs/parity_spec.rb) measures, its constructed
 // composition faces and its declared negatives, together with the
 // reference outputs both Ruby flavors produce for it (the fixture is
@@ -24,7 +24,7 @@ import { flavorSchema } from "../src/pubid-urn/index.js";
 // conformance set, both engines.
 //
 // THE LEDGER IS THE CONTRACT: the fixture also carries the harness's
-// 653-row unabsorbed boundary — every row the bsi_pfs composition does
+// 603-row unabsorbed boundary — every row the bsi_pfs composition does
 // NOT absorb must stay a parse rejection in the TS engine, never a
 // wrong class. No loosening: a compiled acceptance over a ledger row
 // fails this gate exactly as it fails the Ruby spec.
@@ -81,10 +81,10 @@ const fixture: ParityFixture = JSON.parse(
 );
 
 // The gate is the FULL inventory (the harness ledger pins the split:
-// 847 absorbed / 653 unabsorbed over the 1,500 corpus rows — the
-// standalone-AMD family joined the composition surface, issue #151).
-const ABSORBED_SIZE = 847;
-const LEDGER_SIZE = 653;
+// 1,040 absorbed / 603 unabsorbed over the 1,644 corpus rows — the
+// #190 faces joined the composition surface, pubid-grammar#222).
+const ABSORBED_SIZE = 1040;
+const LEDGER_SIZE = 603;
 assert.equal(fixture.inventory.length, ABSORBED_SIZE, "the committed inventory must be the full absorbed gate");
 assert.equal(fixture.ledger.length, LEDGER_SIZE, "the committed ledger must be the full unabsorbed boundary");
 assert.equal(fixture.provenance.pubid_dirty_tree, false, "the fixture must come from a clean pubid tree");
@@ -111,32 +111,32 @@ const read = (id: BaseIdentifier, method: (typeof METHODS)[number]): unknown => 
 // regression turns the fixture regeneration red, and a TS port that
 // loosens the boundary turns THIS gate red.
 const LEDGER: Record<string, { absorbed: number; unabsorbed: number }> = {
-  addendum_document: { absorbed: 0, unabsorbed: 22 },
-  adopted_european_norm: { absorbed: 267, unabsorbed: 0 },
-  adopted_international_standard: { absorbed: 74, unabsorbed: 7 },
-  aerospace_standard: { absorbed: 0, unabsorbed: 339 },
-  british_standard: { absorbed: 304, unabsorbed: 42 },
-  bundled_identifier: { absorbed: 0, unabsorbed: 27 },
+  addendum_document: { absorbed: 21, unabsorbed: 1 },
+  adopted_european_norm: { absorbed: 280, unabsorbed: 0 },
+  adopted_international_standard: { absorbed: 95, unabsorbed: 0 },
+  aerospace_standard: { absorbed: 0, unabsorbed: 373 },
+  british_standard: { absorbed: 359, unabsorbed: 20 },
+  bundled_identifier: { absorbed: 0, unabsorbed: 38 },
   committee_document: { absorbed: 0, unabsorbed: 6 },
-  consolidated_identifier: { absorbed: 52, unabsorbed: 46 },
+  consolidated_identifier: { absorbed: 86, unabsorbed: 27 },
   detailed_specification: { absorbed: 0, unabsorbed: 16 },
   disc: { absorbed: 0, unabsorbed: 9 },
   draft_document: { absorbed: 13, unabsorbed: 0 },
   expert_commentary: { absorbed: 0, unabsorbed: 25 },
   explanatory_supplement: { absorbed: 0, unabsorbed: 1 },
-  flex: { absorbed: 0, unabsorbed: 23 },
-  index: { absorbed: 0, unabsorbed: 13 },
+  flex: { absorbed: 30, unabsorbed: 0 },
+  index: { absorbed: 13, unabsorbed: 0 },
   method: { absorbed: 0, unabsorbed: 14 },
   national_annex: { absorbed: 0, unabsorbed: 18 },
   publicly_available_specification: { absorbed: 56, unabsorbed: 0 },
-  published_document: { absorbed: 74, unabsorbed: 2 },
+  published_document: { absorbed: 74, unabsorbed: 3 },
   section: { absorbed: 0, unabsorbed: 11 },
   set: { absorbed: 0, unabsorbed: 1 },
   standalone_amendment: { absorbed: 4, unabsorbed: 0 },
-  supplement_document: { absorbed: 0, unabsorbed: 18 },
+  supplement_document: { absorbed: 0, unabsorbed: 33 },
   supplementary_index: { absorbed: 0, unabsorbed: 1 },
   technical_specification: { absorbed: 3, unabsorbed: 0 },
-  test_method: { absorbed: 0, unabsorbed: 6 },
+  test_method: { absorbed: 6, unabsorbed: 0 },
   value_added_publication: { absorbed: 0, unabsorbed: 6 },
 };
 
@@ -154,7 +154,7 @@ test("the fixture itself is sound: ruby absorbed/unabsorbed split matches the pi
     assert.equal(absorbed.get(fname) ?? 0, counts.absorbed, `the absorbed count for ${fname} moved`);
     if (counts.unabsorbed > 0) unabsorbedFiles.add(fname);
   }
-  // The ledger rows must exist and reject-count up to the pinned 653
+  // The ledger rows must exist and reject-count up to the pinned 603
   // (the probe already keyed them against the Ruby spec's own ledger).
   assert.equal(fixture.ledger.length, LEDGER_SIZE);
   assert.equal(unabsorbedFiles.size, Object.keys(LEDGER).length, "the ledger must cover every payload file");
@@ -246,27 +246,17 @@ for (const face of fixture.faces) {
   });
 }
 
-// The wave reclassifications (pubid-grammar#187): the widened bsi
-// grammar admits both faces — "BS 2X 26:2001" is the attested
-// aerospace-series form (round bsi.aerospace_standard.0074, prefix 2X;
-// cf. 0075) and "BS 1000[9]:1971" a supplement positive — so the
-// fixture's pre-wave negative rows now parse in the coded flavor the
-// way current Ruby Bsi parses them, while the composed bsi_pfs flavor
-// still refuses both (the boundary leg holds unchanged).
-const WAVE_RECLASSIFIED: readonly string[] = ["BS 2X 26:2001", "BS 1000[9]:1971"];
-
-// The Tranche A reclassification (pubid#912, pubid-grammar#201): the
-// catalogue's mixed-case letter editions ("BS 381Wd:1945") made `number`
-// admit a trailing lower-case run, so the fixture's negative row now
-// parses in the coded flavor exactly as Ruby Bsi parses it at v2.0.97
-// (PD 854a:1951, number "854a"), while the compiled composition still
-// refuses it.
-const TRANCHE_A_RECLASSIFIED: readonly string[] = ["PD 854a:1951"];
-
-const RECLASSIFIED: readonly string[] = [...WAVE_RECLASSIFIED, ...TRANCHE_A_RECLASSIFIED];
+// The wave reclassifications (pubid-grammar#187) and the Tranche A
+// reclassification (pubid#912, pubid-grammar#201): the coded grammar
+// admits these faces — "BS 2X 26:2001" is the attested aerospace-series
+// form, "BS 1000[9]:1971" a supplement positive, and "PD 854a:1951" the
+// mixed-case letter edition — so they moved out of the declared
+// negatives block into the boundary block: the coded flavor parses them
+// back to the printed face while the compiled composition still
+// refuses them.
+const RECLASSIFIED: readonly string[] = ["BS 2X 26:2001", "BS 1000[9]:1971", "PD 854a:1951"];
 
 for (const row of fixture.negatives) {
-  if (RECLASSIFIED.includes(row.input)) continue;
   test(`both TS flavors reject ${row.input} like the Ruby flavors`, () => {
     assert.equal(row.ruby.bsi, "rejected");
     assert.equal(row.ruby.bsi_pfs, "rejected");
@@ -279,10 +269,10 @@ for (const row of fixture.negatives) {
 }
 
 for (const input of RECLASSIFIED) {
-  test(`the wave reclassifies ${input}: coded parses, composed refuses`, () => {
+  test(`the reclassified face ${input} parses coded, refuses composed`, () => {
     assert.ok(
-      fixture.negatives.some((row) => row.input === input),
-      "the fixture carries the pre-wave negative row",
+      fixture.boundary.some((row) => row.input === input),
+      "the fixture carries the reclassified row in the boundary block",
     );
     assert.equal(coded.parse(input).toHuman(), input);
     assert.throws(() => pfs.parse(input), ParseFailed);

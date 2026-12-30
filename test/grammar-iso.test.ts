@@ -208,3 +208,19 @@ test("iso builds the +A<n>:<year> consolidated identifier (pubid#918)", () => {
     "ISO/IEC 23090-18:2024+AMD1:2024",
   );
 });
+
+test("a publisher-carried ISO document with copublishers round-trips through fromHash", () => {
+  const impl = grammarImplementation("iso")!;
+  for (const input of [
+    "IEC/ISO AWI 63712",
+    "IEC/ISO AWI 63712(E)",
+    "IEC/ISO AWI TR 18157",
+  ]) {
+    const id = impl.parse(input);
+    const hash = id.toHash();
+    assert.equal(hash["publisher"], "IEC", input);
+    assert.deepEqual(hash["copublishers"], ["ISO"], input);
+    assert.deepEqual(id.fromHash(hash).toHash(), hash, input);
+    assert.equal(id.fromHash(hash).toHuman(), input, input);
+  }
+});
