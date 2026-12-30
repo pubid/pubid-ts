@@ -301,3 +301,41 @@ test("oiml dual-published identifiers (gem #441)", () => {
   assert.equal(flipped.toHuman(), "OIML R 49-1:2024|ISO 4064-1:2024");
   assert.equal(flipped.toUrn(), "urn:oiml:r:49-1:2024");
 });
+
+test("ieee adoption parenthetical tails (pubid#981)", () => {
+  const impl = grammarImplementation("ieee")!;
+  // A trailing Redline marker stays on the AdoptedStandard (distinct id).
+  const redline = impl.parse(
+    "IEEE Std C37.111-2013 (IEC 60255-24 Edition 2.0 2013-04) - Redline",
+  );
+  assert.equal(
+    redline.toHuman(),
+    "IEEE Std C37.111-2013 (IEC 60255-24:2013-04 ED2.0) - Redline",
+  );
+  assert.equal(redline.toUrn(), "urn:ieee:ieee:C37.111:2013:redline");
+  assert.equal(redline.toHash().redline, true);
+  const plain = impl.parse(
+    "IEEE Std C37.111-2013 (IEC 60255-24 Edition 2.0 2013-04)",
+  );
+  assert.notDeepEqual(redline.toHash(), plain.toHash());
+  // A trailing "(Revision of …)" relationship stays on the result.
+  const revision = impl.parse(
+    "IEEE Std 588-1976 (ANSI C37.86-1975) (Revision of IEEE Std 288-1969 and IEEE Std 328-1971)",
+  );
+  assert.equal(revision.toHuman(), "IEEE Std 588-1976 (ANSI C37.86-1975)");
+  assert.equal(
+    revision.toUrn(),
+    "urn:ieee:ieee:588:1976:rel.Revision of IEEE Std 288-1969 and IEEE Std 328-1971",
+  );
+  assert.equal((revision.toHash().relationships as unknown[]).length, 1);
+  // A trailing printed parenthetical is kept and rendered back.
+  const paren = impl.parse("IEEE Std 588-1976 (ANSI C37.86-1975) (IPCEA P46-426)");
+  assert.equal(
+    paren.toHuman(),
+    "IEEE Std 588-1976 (ANSI C37.86-1975) (IPCEA P46-426)",
+  );
+  // Unreadable trailing text raises instead of vanishing.
+  assert.throws(() =>
+    impl.parse("IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)/FOO"),
+  );
+});

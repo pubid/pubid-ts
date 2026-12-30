@@ -82,6 +82,30 @@ function nonAdoptionKeyword(adoptionPart: string): boolean {
   return new RegExp(`^\\s*(${alternation})`, "i").test(adoptionPart);
 }
 
+interface AdoptionTail {
+  valid: boolean;
+  redline: boolean;
+  parenthetical?: string;
+}
+
+// A redline marker trailing the adoption parenthetical is identity-bearing.
+const REDLINE_TAIL_RE = /^(?:-\s*)?Redline$/i;
+// A parenthetical after the adoption parenthetical ("(Revision of …)"),
+// with an optional trailing redline marker. The standard grammar reads it
+// in buildAdopted — never dropped silently (pubid#981).
+const RELATIONSHIP_TAIL_RE = /^(\(.*\))(?:\s+(?:-\s*)?Redline)?$/i;
+
+function adoptionTail(tail: string): AdoptionTail {
+  const rest = tail.trim();
+  if (rest === "") return { valid: true, redline: false };
+  if (REDLINE_TAIL_RE.test(rest)) return { valid: true, redline: true };
+
+  const match = RELATIONSHIP_TAIL_RE.exec(rest);
+  if (match === null) return { valid: false, redline: false };
+  const redline = match[0].trim() !== match[1]!;
+  return { valid: true, redline, parenthetical: match[1]! };
+}
+
 function adoptionPattern(input: string): boolean {
   if (!input.includes("(") || !input.includes(")")) return false;
   if (input.startsWith("IEC/IEEE ")) return false;
@@ -91,14 +115,16 @@ function adoptionPattern(input: string): boolean {
   const adoptionPart = adoptionMatch?.[1];
   if (mainPart === undefined || mainPart === "" || adoptionPart === undefined) return false;
 
-  // A corrigendum suffix riding after the parenthetical ("… (IEEE
-  // P802.3bb)/Cor. 1") is a corrigendum on a parenthetical-tagged base,
-  // not an adoption — the adoption split would drop the suffix
-  // (pubid#963). Let the :standard route read it; preprocessIeee
-  // re-spells the suffix before the paren.
+  // Only an empty tail, a redline marker or a parenthetical relationship
+  // clause is an adoption tail (pubid#981). A corrigendum suffix riding
+  // after the parenthetical ("… (IEEE P802.3bb)/Cor. 1") is a corrigendum
+  // on a parenthetical-tagged base, not an adoption — the adoption split
+  // would drop the suffix (pubid#963). Any other trailing text (/FOO) is
+  // refused here too, so the standard route raises ParseError instead of
+  // dropping it.
   if (adoptionMatch !== null) {
     const after = input.slice(adoptionMatch.index + adoptionMatch[0].length);
-    if (/^\s*\/Cor/i.test(after)) return false;
+    if (!adoptionTail(after).valid) return false;
   }
 
   if (nonAdoptionKeyword(adoptionPart)) return false;
@@ -218,10 +244,15 @@ function buildAdopted(input: string): PreParseResult {
   const mainPart = input.split("(")[0]?.trim();
   const adoptionMatch = /\(([^)]+)\)/.exec(input);
   const adoptionPart = adoptionMatch?.[1];
-  if (!mainPart || adoptionPart === undefined) {
+  if (!mainPart || adoptionMatch === null || adoptionPart === undefined) {
     return { dispatch: "standard", input, parts: [], metadata: {} };
   }
-  return { dispatch: "adopted", input, parts: [mainPart, adoptionPart], metadata: {} };
+  const tail = adoptionTail(input.slice(adoptionMatch.index + adoptionMatch[0].length));
+  if (!tail.valid) return { dispatch: "standard", input, parts: [], metadata: {} };
+  const metadata: Record<string, string> = {};
+  if (tail.redline) metadata["redline"] = "true";
+  if (tail.parenthetical !== undefined) metadata["trailing_parenthetical"] = tail.parenthetical;
+  return { dispatch: "adopted", input, parts: [mainPart, adoptionPart], metadata };
 }
 
 export function preParse(input: string): PreParseResult {

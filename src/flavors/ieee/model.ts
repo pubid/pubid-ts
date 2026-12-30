@@ -1368,6 +1368,11 @@ export const AdoptedStandardClass = ieeeClass(
       if (adopted !== undefined && adopted.length > 0) {
         result += ` (${adopted.map((a) => a.toHuman()).join(" and ")})`;
       }
+      const parenthetical = id.parenthetical_content;
+      if (parenthetical !== undefined && parenthetical !== "") {
+        result += ` (${parenthetical})`;
+      }
+      if (id.redline === true) result += " - Redline";
       return result;
     },
     rootOf: childOf("ieee_identifier"),
