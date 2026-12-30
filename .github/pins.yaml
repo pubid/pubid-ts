@@ -1,12 +1,14 @@
-# pubid-testsuite main ff738992 (pubid-testsuite#193, the bsi_pfs corpus
+# pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
-# corpus round for ansi, iso, ieee, itu and wmo): the bsi_pfs corpus
-# grows 873 -> 1,041 cases (the #190 AddendumDocument / Flex / Index /
-# TestMethod families join as new payload files) and the coded bsi
-# corpus is 1,644 rows (the parity ledger: 1,040 absorbed, 1 classified,
-# 603 unabsorbed, 57 negatives). The bundled corpus (132,705 identified
-# rows), the pubid-urn parity fixture, the vendored bsi/bsi_pfs
-# artifacts and the bsi_pfs parity fixture regenerate against this ref.
+# corpus round for ansi, iso, ieee, itu and wmo; #194 re-pins the
+# testsuite provenance oracle to grammar main faeb435c): the bsi_pfs
+# corpus grows 873 -> 1,041 cases (the #190 AddendumDocument / Flex /
+# Index / TestMethod families join as new payload files) and the coded
+# bsi corpus is 1,644 rows (the parity ledger: 1,040 absorbed, 1
+# classified, 603 unabsorbed, 57 negatives). The bundled corpus
+# (132,705 identified rows), the pubid-urn parity fixture, the vendored
+# bsi/bsi_pfs artifacts and the bsi_pfs parity fixture regenerate
+# against this ref.
 # The thin-flavor rows carry a publisher with copublishers on an ISO
 # document ("IEC/ISO AWI 63712"), which surfaced an iso fromHash
 # round-trip bug (the copublishers mapping read the Publisher object the
@@ -20,7 +22,11 @@
 # print_code_sep, reaffirmation_year, addendum_number, addendum_year,
 # index_format, issue_number, test_id, test_series; new types: the
 # addendum-document wrapper, flex, index, test-method).
-testsuite_ref: ff738992fdd47cbc6e0b31b1e3ad8957c267b5f6
+testsuite_ref: e3f2e6ea7d51da0e2332ce462d42f57f81f47c64
+#
+# Previous pin — pubid-testsuite main ff738992 (pubid-testsuite#193, the
+# bsi_pfs corpus round): superseded by #194's provenance re-pin (same
+# fixtures; only tests/provenance.yaml moved).
 #
 # Previous pin — pubid-testsuite main cc7b78c (the 2026-12-29 wave, over pubid 67bc74fd =
 # gem 2.0.106): the corpus rounds sync the wave's rows — iso (pubid#918:
