@@ -3,15 +3,15 @@
 # The ruby-side parity-fixture generator for the bsi_pfs TS port
 # (pubid/pubid#706 §4, the module-composition proof flavor; pubid-ts#227).
 # The SSOT of the inventory is the Ruby harness itself —
-# spec/pubid/bsi_pfs/parity_spec.rb: the FULL bsi corpus gate (the 1,500
+# spec/pubid/bsi_pfs/parity_spec.rb: the FULL bsi corpus gate (the 1,644
 # payload rows over every bsi payload file in a pubid-testsuite checkout
 # — the harness's own corpus source and row filters), the pinned
-# BSI_PFS_LEDGER extracted fail-loud from the spec (843 absorbed /
-# 657 unabsorbed / 0 classified), the harness's declared negatives and
+# BSI_PFS_LEDGER extracted fail-loud from the spec (1,040 absorbed /
+# 603 unabsorbed / 1 classified), the harness's declared negatives and
 # boundary rows lifted straight out of the spec, and the constructed
 # composition faces the harness's module-composition block asserts on.
 #
-# The 657 unabsorbed rows are the CONTRACT, not an omission: the bsi_pfs
+# The 603 unabsorbed rows are the CONTRACT, not an omission: the bsi_pfs
 # composition refuses what its model cannot represent, and the rows
 # leave the surface as parse failures — never wrong classes. This script
 # exports exactly that set, plus the reference outputs both RUBY flavors
@@ -174,8 +174,11 @@ if actual_ledger != LEDGER
   raise "the measured boundary moved off the pinned ledger: " +
         actual_ledger.reject { |k, v| LEDGER[k] == v }.inspect
 end
-unless measured.values.sum { |g| g[:classified].values.map(&:size).sum }.zero?
-  raise "the harness pins zero classified rows — a divergence signature appeared"
+expected_classified = LEDGER.values.sum { |g| g[:classified].values.sum }
+measured_classified = measured.values.sum { |g| g[:classified].values.map(&:size).sum }
+unless measured_classified == expected_classified
+  raise "the measured classified rows (#{measured_classified}) differ from " \
+        "the pinned ledger (#{expected_classified})"
 end
 wrong_class = measured.values.flat_map { |g| g[:unabsorbed] }
                            .select { |r| r[2].to_s.start_with?("NON-PARSE-ERROR") }
@@ -289,7 +292,8 @@ fixture = {
       "fixture records it. The coded flavor here is Pubid::Bsi; the " \
       "compiled flavor carries the same scheme-canonical wire tags, so " \
       "to_pubid_urn rides hash parity through the coded schema. The " \
-      "ledger rows are the 657-row unabsorbed boundary, fail-closed " \
+      "ledger rows are the unabsorbed boundary the gem's parity_spec " \
+      "pins, fail-closed " \
       "exactly as the gem pins them: each must stay a parse rejection in " \
       "the TS engine, never a wrong class. The faces are the harness's " \
       "constructed composition inputs (no frozen list in the spec to " \
