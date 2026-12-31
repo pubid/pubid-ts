@@ -87,6 +87,19 @@ const UPPER_CASE_NA_TO = /^NA TO\s+(?=BS\b)/;
 const TYPOGRAPHIC_HYPHENS = /[‐‑‒–−]/gu;
 const SPACE_SEPARATED_YEAR = /^(BS\s+\d+)\s+(\d{4})$/;
 
+/** Tranche C — the residual catalogue spellings (pubid#912) folded onto the
+ *  spelling the grammar reads; each is the same document printed another
+ *  way and renders the canonical (normalized) form. */
+const AU_SECTION = /^(BS AU\s+\d+):Part\s+([0-9A-Za-z.]+):Section\s+([0-9A-Za-z.]+)(:\d{4})$/;
+const CP_RANGE_YEAR = /^(CP\s+\d+(?:-\d+)?)\/(\d+(?:-\d+)?)\s+\((\d{4})\)$/;
+const ISO_PARTS_WORD = /^(BS ISO\/IEC\s+\d+)\s+PARTS\s+(\d+-\d+)(:\d{4})$/;
+const ISO_PART_LIST = /^(BS ISO\/IEC\s+\d+)\s+(\d+-\d+(?:,\s?\d+-\d+)+)(:\d{4})$/;
+const REVISIONED_PARTS = /^(BS(?:\s+[A-Z0-9]+)?\s+\d+)\s+\((\d+R)\)\s+parts\s+([0-9A-Za-z]+)\s+and\s+([0-9A-Za-z]+)(:\d{4})$/;
+const CEN_PART_AND = /^(BS EN(?: ISO)?\s+\d+(?:[-.]\d+)+)\s+and\s+(\d+)(:\d{4})$/;
+const CEN_ISSUE = /^(BS EN\s+\d+(?:[-.]\d+)*)\/Issue\s+(\d+)(:\d{4})$/;
+const CEN_SERIES_PART = /^(BS EN\s+\d+):(\d{4})\s+Series\s+Part\s+(\d+)-(\d+)$/;
+const PAS_CORR_DATE = /^(PAS\s+\d+(?:-\d+)*)\s+Corr\s+(\d+)\s+\((\d{2})\/(\d{2})\)$/;
+
 /** A peel is a judgment about inputs — the CODEGEN-SPEC section 3 residue. */
 export function preprocessBsi(input: string): string {
   let string = input.replace(BSI_PREFIX, "");
@@ -94,7 +107,19 @@ export function preprocessBsi(input: string): string {
   string = string.replace(GLUED_EN_ISO, "BS EN ISO ");
   string = string.replace(UPPER_CASE_NA_TO, "NA to ");
   string = string.replace(TYPOGRAPHIC_HYPHENS, "-");
-  return string.replace(SPACE_SEPARATED_YEAR, "$1:$2");
+  string = string.replace(SPACE_SEPARATED_YEAR, "$1:$2");
+  string = string.replace(AU_SECTION, "$1-$2-$3$4");
+  string = string.replace(CP_RANGE_YEAR, "$1, $2:$3");
+  string = string.replace(ISO_PARTS_WORD, "$1-$2$3");
+  string = string.replace(
+    ISO_PART_LIST,
+    (_m: string, a: string, list: string, y: string) => `${a}-${list.replace(/, ?/g, "-")}${y}`,
+  );
+  string = string.replace(REVISIONED_PARTS, "$1-($2)-$3 and $4$5");
+  string = string.replace(CEN_PART_AND, "$1 to $2$3");
+  string = string.replace(CEN_ISSUE, "$1/$2$3");
+  string = string.replace(CEN_SERIES_PART, "$1-$3 to $4:$2");
+  return string.replace(PAS_CORR_DATE, "$1:20$4+C$2:20$4");
 }
 
 const isObj = (v: unknown): v is TreeObject =>

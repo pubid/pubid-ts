@@ -30,6 +30,9 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.atom("draft_amendment_stage", "damdstage");
   s.atom("draft_amendment_number", "damdnum");
   s.atom("draft_amendment_year", "damdyear");
+  s.atom("range_sep", "rangesep");
+  s.atom("range_end", "rangeend");
+  s.atom("sheet_number", "sheetnum");
 
   s.facet("part_separator", "partsep");
   s.facet("interpretation_sheet_separator", "issep");
@@ -55,4 +58,6 @@ export const cencenelecSchema = define("cencenelec", (s) => {
   s.type("pubid:cencenelec:identifier", "id");
   s.type("pubid:cencenelec:technical-report", "tr");
   s.type("pubid:cencenelec:technical-specification", "ts");
+  s.type("pubid:cencenelec:sheet-range", "srange");
+  s.type("pubid:cencenelec:sheet-identifier", "sheet");
 });
