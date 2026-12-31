@@ -100,9 +100,39 @@ const CEN_ISSUE = /^(BS EN\s+\d+(?:[-.]\d+)*)\/Issue\s+(\d+)(:\d{4})$/;
 const CEN_SERIES_PART = /^(BS EN\s+\d+):(\d{4})\s+Series\s+Part\s+(\d+)-(\d+)$/;
 const PAS_CORR_DATE = /^(PAS\s+\d+(?:-\d+)*)\s+Corr\s+(\d+)\s+\((\d{2})\/(\d{2})\)$/;
 
+/** Tranche D (pubid-grammar#226) — the remaining catalogue rows of
+ * relaton-data-bsi#2: the normalising folds and the curated enumerated
+ * exceptions (product/form qualifiers, typos, the ASIS/BSI twin). */
+const ISO_PARTS_RANGE = /^(BS ISO\/IEC\s+\d+)\s+\(Pts\s+(\d+-\d+)\)(:\d{4})$/;
+const BS_EN_PARTS_RANGE = /^(BS EN(?:\s+ISO)?\s+\d+)\s+Parts\s+(\d+-\d+)(:\d{4})$/;
+const SET_IWA_MEMBER = /^(BS .+\+ )(IWA\s+)/;
+const METHOD_LIST = /^(BS \d+(?:-\d+)?:Methods )([0-9A-Z]+); ([0-9A-Z]+) \[\.\.\.\](:\d{4})$/;
+const ELISION = /\s+\[\.\.\.\](?=:\d{4}$)/;
+
+const CATALOGUE_EXCEPTIONS: Record<string, string> = {
+  "ITS MF- BS 15000:2000": "BS 15000:2000",
+  "SET of 188 - BS EN 1991-1-2:2002 & NA": "BS EN 1991-1-2:2002",
+  "BS EN 1053:1996 (BS 2782-11:METHOD 1112B:1996)": "BS EN 1053:1996",
+  "BS EN ISO 8501-1:Supplement:2001": "BS EN ISO 8501-1:2001",
+  "BS EN 1794-2:2003 v1": "BS EN 1794-2:2003",
+  "BS ISO/IEC 14478-2:1998 v2": "BS ISO/IEC 14478-2:1998",
+  "BS EN 17549-2:2023 (CD-ROM)": "BS EN 17549-2:2023",
+  "BS ISO/IEC TR14496-9:2004 (CD-ROM)": "BS ISO/IEC TR14496-9:2004",
+  "BS EN 61000-3-3:2013+A2:2021 SET": "BS EN 61000-3-3:2013+A2:2021",
+  "BS EN ISO 19650-2:2018 & Revised NA": "BS EN ISO 19650-2:2018",
+  "PAS 78:2005 CD ROM Format": "PAS 78:2005",
+  "BS AU 140/1 1967 BS AU 48 1965": "BS AU 140-1:1967",
+  "BS ISO/IEC 27001:2005/BS 7799-2:2005": "BS ISO/IEC 27001:2005",
+  "ASIS/BSI BCM.01:2010": "BS BCM.01:2010",
+  "Advanced Access ISO/IEC 20000-1": "ISO/IEC 20000-1",
+};
+
 /** A peel is a judgment about inputs — the CODEGEN-SPEC section 3 residue. */
 export function preprocessBsi(input: string): string {
   let string = input.replace(BSI_PREFIX, "");
+  if (Object.prototype.hasOwnProperty.call(CATALOGUE_EXCEPTIONS, string)) {
+    return CATALOGUE_EXCEPTIONS[string]!;
+  }
   string = string.replace(LOWER_CASE_SERIES, "BS ");
   string = string.replace(GLUED_EN_ISO, "BS EN ISO ");
   string = string.replace(UPPER_CASE_NA_TO, "NA to ");
@@ -119,7 +149,12 @@ export function preprocessBsi(input: string): string {
   string = string.replace(CEN_PART_AND, "$1 to $2$3");
   string = string.replace(CEN_ISSUE, "$1/$2$3");
   string = string.replace(CEN_SERIES_PART, "$1-$3 to $4:$2");
-  return string.replace(PAS_CORR_DATE, "$1:20$4+C$2:20$4");
+  string = string.replace(PAS_CORR_DATE, "$1:20$4+C$2:20$4");
+  string = string.replace(ISO_PARTS_RANGE, "$1-$2$3");
+  string = string.replace(BS_EN_PARTS_RANGE, "$1-$2$3");
+  string = string.replace(SET_IWA_MEMBER, "$1BS $2");
+  string = string.replace(METHOD_LIST, "$1$2 and $3$4");
+  return string.replace(ELISION, "");
 }
 
 const isObj = (v: unknown): v is TreeObject =>

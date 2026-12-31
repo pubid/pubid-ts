@@ -503,6 +503,15 @@ export function makeCsaGrammarImplementation(
 
     input = input.replaceAll("CEI/IEC", "IEC").replaceAll(/\bCEI\b/g, "IEC");
 
+    // The BSI storefront's CSA/ASME dual designations are CSA-led
+    // ("CSA B44.1-11/ASME A17.5:2011"); the ASME flavour owns the ASME-led
+    // canonical (relaton-data-bsi#2, pubid-grammar#226).
+    const csaAsme = /^(CSA .+?)\/(ASME .+)$/.exec(input);
+    if (csaAsme !== null) {
+      const asme = tryForeign("asme", `${csaAsme[2]}/${csaAsme[1]}`, resolver);
+      if (asme !== undefined) return asme;
+    }
+
     // CAN/ wrapper (Canadian adoption).
     if (input.startsWith("CAN/")) {
       const wrappedInput0 = input.replace(/^CAN\//, "");
