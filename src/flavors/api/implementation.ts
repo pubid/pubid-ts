@@ -115,11 +115,13 @@ export function makeApiGrammarImplementation(
 }
 
 /** Parser#parse normalization: the MPMP typo, and the catalogue's year-less
- * trailing colon (`API STD 6AV1:`, relaton-data-bsi#2 / pubid-grammar#226). */
+ * trailing colon (`API STD 6AV1:`, relaton-data-bsi#2 / pubid-grammar#226),
+ * a curated exact-id exception. */
+const NO_YEAR_COLON_EXCEPTION: Record<string, string> = {
+  "API STD 6AV1:": "API STD 6AV1",
+};
+
 export function preprocessApi(input: string): string {
-  let normalized = input.replaceAll("API MPMP", "API MPMS");
-  if (normalized.endsWith(":") && !/:\d{4}$/.test(normalized)) {
-    normalized = normalized.slice(0, -1);
-  }
-  return normalized;
+  const normalized = input.replaceAll("API MPMP", "API MPMS");
+  return NO_YEAR_COLON_EXCEPTION[normalized] ?? normalized;
 }

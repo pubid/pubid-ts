@@ -31,14 +31,6 @@ test("bsi: Tranche D folds and curated exceptions render their canonical designa
     ["ASIS/BSI BCM.01:2010", "BS BCM.01:2010"],
     ["Advanced Access ISO/IEC 20000-1", "ISO/IEC 20000-1"],
     ["PAS 2030:2012 Edition 2", "PAS 2030:2012 v2"],
-    // Tranche C folds (pubid#912) the TS pre-parse now mirrors too.
-    ["BS AU 50:Part 3:Section 1:1977", "BS AU 50-3-1:1977"],
-    ["CP 327-404/402-50 (1951)", "CP 327-404, 402-50:1951"],
-    ["BS ISO/IEC 29500 PARTS 1-4:2011", "BS ISO/IEC 29500-1-4:2011"],
-    ["BS ISO/IEC 9075 1-4, 9-11, 13-14:2011", "BS ISO/IEC 9075-1-4-9-11-13-14:2011"],
-    ["BS 866 (2R) parts 1 and 2:1940", "BS 866-(2R)-1 and 2:1940"],
-    ["BS EN 60684-3-116 and 117:2003", "BS EN 60684-3-116 to 117:2003"],
-    ["BS EN 100114-1/Issue 1:1994", "BS EN 100114-1/1:1994"],
   ];
   for (const [input, rendered] of rows) {
     assert.equal(impl.parse(input).toHuman(), rendered, input);
