@@ -72,6 +72,10 @@ export const bsiSchema = define("bsi", (s) => {
   s.atom("bundle_type", "btype");
   s.atom("identifiers", "ids", "ids");
   s.atom("na_supplements", "nasup", "ids");
+  s.atom("dc_tail", "dctail");
+  s.atom("dc_prefix", "dcprefix");
+  s.atom("slash_subpart", "ssub");
+  s.atom("chapter_id", "chapid");
   s.atom("relations", "edges", "edges");
 
   s.type("pubid:bsi:addendum-document", "ad");
