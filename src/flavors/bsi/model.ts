@@ -59,6 +59,8 @@ export const TYPED_STAGES_REGISTRY: BsiTypedStage[] = [
   { code: "pubdisc", stageCode: "published", typeCode: "disc", abbr: ["DISC"], name: "DISC", harmonizedStages: ["60.00", "60.60"] },
   { code: "pubdetailed_spec", stageCode: "published", typeCode: "detailed_specification", abbr: ["DETAILED SPEC"], name: "Detailed Specification", harmonizedStages: ["60.00", "60.60"] },
   { code: "standalone_amendment", stageCode: "published", typeCode: "amendment", abbr: ["AMD"], name: "Amendment", harmonizedStages: ["60.00", "60.60"] },
+  // pubid#912 Tranche B — EP resolves to the ElectronicBook class.
+  { code: "pubep", stageCode: "published", typeCode: "ep", abbr: ["EP"], name: "Electronic Publication", harmonizedStages: ["60.00", "60.60"] },
   { code: "pubts", stageCode: "published", typeCode: "ts", abbr: ["TS"], name: "Technical Specification", harmonizedStages: ["60.00", "60.60"] },
 ];
 
@@ -119,13 +121,51 @@ export class BsiTypedStageRef {
   }
 }
 
+/** pubid#912 Tranche B — the BSI wrappers whose gem `#publisher` delegates
+ *  to the wrapped document (`base&.publisher`, or the first member for a
+ *  consolidated bundle). The URN generator reads the delegated publisher
+ *  so a CP-based supplement keys under `urn:bsi:cp:…`, not the wrapper's
+ *  default `bs`. */
+const PUBLISHER_DELEGATING_KINDS = new Set([
+  "pubid:bsi:amendment",
+  "pubid:bsi:corrigendum",
+  "pubid:bsi:supplement-document",
+  "pubid:bsi:addendum-document",
+  "pubid:bsi:expert-commentary",
+  "pubid:bsi:value-added-publication",
+  "pubid:bsi:consolidated-identifier",
+]);
+
+function delegatedPublisher(id: unknown, seen = 0): Publisher | undefined {
+  if (seen > 6 || id === null || typeof id !== "object") return undefined;
+  const rec = id as Record<string, unknown>;
+  for (const key of ["base", "adopted"]) {
+    const next = rec[key];
+    if (next !== null && typeof next === "object") {
+      const found = delegatedPublisher(next, seen + 1);
+      if (found !== undefined) return found;
+    }
+  }
+  const members = rec["identifiers"];
+  if (Array.isArray(members) && members.length > 0) {
+    const found = delegatedPublisher(members[0], seen + 1);
+    if (found !== undefined) return found;
+  }
+  if (rec["publisher"] instanceof Publisher) return rec["publisher"] as Publisher;
+  return undefined;
+}
+
 class BsiUrnGenerator extends BaseUrnGenerator<BsiIdentifier> {
   generate(): string {
     const id = this.identifier;
     const parts = ["urn", "bsi"];
 
-    if (id.publisher !== undefined) {
-      parts.push(id.publisher.render("urn"));
+    const kind = (id.constructor as unknown as { polymorphicName?: string }).polymorphicName ?? "";
+    const publisher = PUBLISHER_DELEGATING_KINDS.has(kind)
+      ? (delegatedPublisher(id) ?? id.publisher)
+      : id.publisher;
+    if (publisher !== undefined) {
+      parts.push(publisher.render("urn"));
     } else {
       parts.push("bs");
     }
@@ -219,6 +259,7 @@ export class BsiIdentifier extends BaseIdentifier {
     revision: { type: "string" }, // BS 1048-(1R):1942 -> "1R"
     revision_sep: { type: "string" }, // "-" or " "
     dotted_part: { type: "boolean", default: false }, // BS 6002.2:2007
+    slash_subpart: { type: "string" }, // pubid#912 Tranche B: BS 1673-5/5.1:1963 -> "/5.1"
     // The reaffirmation marker "(R2004)"/"(R12)" — the printed digits, kept
     // verbatim. Declared here because the plain BS series carries it too
     // (pubid#912); the adoption wrappers read the same attribute.
@@ -263,6 +304,7 @@ export class BsiIdentifier extends BaseIdentifier {
     { wire: "revision", to: "revision" },
     { wire: "revision_sep", to: "revision_sep" },
     { wire: "dotted_part", to: "dotted_part" },
+    { wire: "slash_subpart", to: "slash_subpart" },
     { wire: "reaffirmation_year", to: "reaffirmation_year" },
     {
       wire: "typed_stage",
@@ -316,6 +358,7 @@ export class BsiIdentifier extends BaseIdentifier {
   declare readonly revision: string | undefined;
   declare readonly revision_sep: string | undefined;
   declare readonly dotted_part: boolean | undefined;
+  declare readonly slash_subpart: string | undefined;
   declare readonly reaffirmation_year: string | undefined;
 
   constructor(attrs: Record<string, unknown> = {}) {
@@ -366,6 +409,8 @@ function renderSingleIdentifier(id: BsiIdentifier): string {
     if (id.subpart !== undefined) {
       numberStr += `-${id.subpart.trim()}`;
     }
+    // pubid#912 Tranche B — the slash sub-part face (BS 1673-5/5.1:1963).
+    if (id.slash_subpart !== undefined) numberStr += id.slash_subpart;
     if (id.iteration !== undefined && id.iteration !== "") {
       numberStr += `[${id.iteration}]`;
     }
@@ -670,11 +715,12 @@ export const TestMethodClass = bsiClassWith(
 interface SectionLike extends BsiIdentifier {
   section_id: string | undefined;
   section_format: string | undefined;
+  chapter_id: string | undefined;
 }
 
 export const SectionClass = bsiClassWith(
   { kind: "section", typeCode: "section" },
-  { section_id: { type: "string" }, section_format: { type: "string" } },
+  { section_id: { type: "string" }, section_format: { type: "string" }, chapter_id: { type: "string" } },
   (id: SectionLike) => {
     const parts: string[] = [];
     if (id.publisher !== undefined) parts.push(id.publisher.render());
@@ -683,6 +729,8 @@ export const SectionClass = bsiClassWith(
     result += id.section_format === "colon"
       ? `:Section ${id.section_id}`
       : ` Section ${id.section_id}`;
+    // pubid#912 Tranche B — the Chapter suffix (BS 1133 Section 7 Chapter 7.5:1981).
+    if (id.chapter_id !== undefined) result += ` Chapter ${id.chapter_id}`;
     if (id.date?.present()) result += `:${id.date.render()}`;
     return result;
   },
@@ -731,12 +779,18 @@ export const StandaloneAmendmentClass = bsiClassWith(
   },
 );
 
+interface CommitteeDocumentLike extends BsiIdentifier {
+  dc_tail: string | undefined;
+  dc_prefix: string | undefined;
+}
+
 export const CommitteeDocumentClass = bsiClassWith(
   { kind: "committee-document", typeCode: "committee_document" },
-  {},
-  (id: BsiIdentifier) => {
-    if (!id.date?.present()) return `${id.number} DC`;
-    return `${id.date.render()!.slice(-2)}/${id.number} DC`;
+  { dc_tail: { type: "string" }, dc_prefix: { type: "string" } },
+  (id: CommitteeDocumentLike) => {
+    const datePart = id.date?.present() ? `${id.date.render()!.slice(-2)}/` : "";
+    const tail = id.dc_tail === "DC" ? "DC" : id.dc_prefix !== undefined ? "" : " DC";
+    return `${id.dc_prefix ?? ""}${datePart}${id.number ?? ""}${tail}`;
   },
 );
 

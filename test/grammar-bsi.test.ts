@@ -6,7 +6,7 @@ import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
 import { preprocessBsi } from "../src/flavors/bsi/implementation.js";
 
-// bsi — 1,500 corpus rows, clean: the port mirrors the gem's
+// bsi — 1,916 corpus rows, clean: the port mirrors the gem's
 // typed-stage wire (the full registry trio on documents, the type
 // block on consolidated wrappers), the addendum/supplement render
 // seams, and the adopted-base URN walks.
@@ -234,4 +234,50 @@ test("bsi rejects the bare abbreviated NA token (pubid#951)", () => {
     assert.equal(id.toHash()["_type"], "pubid:bsi:national-annex", input);
     assert.equal(id.toHuman(), input, input);
   }
+});
+
+// The Tranche B catalogue faces (pubid#912, pubid-grammar#225): the
+// British series tokens (CP, CSM, QMH, QPL, bare OHSAS), the CP chapter
+// faces, the EP edition face, the DC suffix/prefix, slash sub-parts, the
+// section Chapter suffix and the detailed-spec lists. One assertion per
+// face, beyond the corpus rows.
+test("bsi reads the Tranche B catalogue faces and replays them verbatim", () => {
+  const impl = grammarImplementation("bsi")!;
+  for (const [input, rendered] of [
+    ["CP 1001:1947", "CP 1001:1947"],
+    ["CP 1003-1:1964", "CP 1003-1:1964"],
+    ["CP 123.101:1951", "CP 123.101:1951"],
+    ["CP 326C:1965", "CP 326C:1965"],
+    ["CP 341.300-307:1956", "CP 341.300-307:1956"],
+    ["CP 3 Chapter IV-1:1964", "CP 3 Chapter IV-1:1964"],
+    ["CP 3:Chapter I(B):1945", "CP 3:Chapter I(B):1945"],
+    ["CP 3 Chapter IV Part 2:1968", "CP 3 Chapter IV Part 2:1968"],
+    ["CP3 Chapter IV:1948", "CP 3 Chapter IV:1948"],
+    ["CSM A:1996", "CSM A:1996"],
+    ["QMH 100:1995", "QMH 100:1995"],
+    ["QPL 9002:1999", "QPL 9002:1999"],
+    ["OHSAS 18001:1999", "OHSAS 18001:1999"],
+    ["EP 200 Version 3.0", "EP 200 Version 3.0"],
+    ["17/30342695DC", "17/30342695DC"],
+    ["DC17/30366495", "DC17/30366495"],
+    ["BS 1673-5/5.1:1963", "BS 1673-5/5.1:1963"],
+    ["BS 1673-5/5.2 to 5.4:1964", "BS 1673-5/5.2 to 5.4:1964"],
+    ["BS 1133 Section 7 Chapter 7.5:1981", "BS 1133 Section 7 Chapter 7.5:1981"],
+    ["DD 75 Section 2-2.1:1982", "DD 75 Section 2-2.1:1982"],
+    ["BS 5012 Divisions VI VII and VIII:1927", "BS 5012 Divisions VI VII and VIII:1927"],
+    ["BS 9300 C083-086 and C494:1971", "BS 9300 C083-086 and C494:1971"],
+  ] as const) {
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), rendered, input);
+  }
+  // EP resolves to the ElectronicBook class carrying the printed edition.
+  const ep = impl.parse("EP 200 Version 3.0");
+  assert.equal(ep.toHash()["_type"], "pubid:bsi:electronic-book");
+  assert.equal(ep.toHash()["edition"], "3.0");
+  // The slash sub-part and the Chapter suffix ride their own wire keys.
+  assert.equal(impl.parse("BS 1673-5/5.1:1963").toHash()["slash_subpart"], "/5.1");
+  assert.equal(impl.parse("BS 1133 Section 7 Chapter 7.5:1981").toHash()["chapter_id"], "7.5");
+  // The DC suffix and prefix forms are distinct wire fields.
+  assert.equal(impl.parse("17/30342695DC").toHash()["dc_tail"], "DC");
+  assert.equal(impl.parse("DC17/30366495").toHash()["dc_prefix"], "DC");
 });

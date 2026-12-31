@@ -307,6 +307,8 @@ function assignAttributes(data: TreeObject): Record<string, unknown> {
   // The dotted-part capture is the "." itself; the attribute is the flag,
   // and the dotted tail the grammar bound as `part` keeps its place.
   if (data["dotted_part"] !== undefined) attrs["dotted_part"] = true;
+  // pubid#912 Tranche B — the slash sub-part face (BS 1673-5/5.1:1963).
+  if (data["slash_subpart"] !== undefined) attrs["slash_subpart"] = strv(data["slash_subpart"]);
   // The space-separated second number of the CECC series (BS CECC 30201
   // 001:1981): the capture is the space, the attribute the flag.
   if (data["space_sep_part"] !== undefined) attrs["space_separated_part"] = true;
@@ -522,6 +524,9 @@ function buildSection(data: TreeObject): Identifier {
     section_id: strv(suffix["section_id"]),
     section_format: suffix["colon_sep"] !== undefined ? "colon" : "space",
   };
+  // pubid#912 Tranche B — the Chapter suffix (BS 1133 Section 7 Chapter 7.5:1981).
+  const chapterId = strv(suffix["chapter_id"]);
+  if (chapterId !== undefined) attrs["chapter_id"] = chapterId;
   if (publisherVal !== undefined) attrs["publisher"] = pub(publisherVal);
   const date = yearDate(data["year"]);
   if (date !== undefined) attrs["date"] = date;
@@ -619,6 +624,12 @@ function buildCommitteeDocument(data: TreeObject): Identifier {
     number: strv(data["document_number"]),
   };
   if (fullYear !== undefined) attrs["date"] = new PubidDate({ year: String(Number(fullYear)) });
+  // pubid#912 Tranche B — the unspaced suffix ("17/30342695DC") and the
+  // prefix form ("DC17/30366495"); the canonical spaced face carries the
+  // captured " DC" (leading space) and stays key-free.
+  if (rawSep(data["dc_tail"]) === "DC") attrs["dc_tail"] = "DC";
+  const dcPrefix = rawSep(data["dc_prefix"]);
+  if (dcPrefix !== undefined) attrs["dc_prefix"] = dcPrefix;
   return new (ctor(CommitteeDocumentClass))(attrs) as unknown as Identifier;
 }
 
