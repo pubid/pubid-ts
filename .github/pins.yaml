@@ -1,14 +1,14 @@
-# pubid-testsuite main 5589bb90 (pubid-testsuite#196, the ieee corpus
-# round over gem 6eb1ef07 = pubid#994, the ™/® trademark round-trip of
-# pubid#223): the IEEE corpus gains the 12,865 marked identifiers
-# attested in relaton-data-ieee (the identifier hash carries
-# `trademark: true`; the rendered human prints the symbol the fixed
-# list gives the number). The bundled corpus (145,571 rows) and the
-# pubid-urn parity fixture regenerate against this ref; vendor/parg
-# moves with the grammar pin below (ieee, aiee, ire, nesc re-vendor and
-# the ieee substrate re-emits; the ieee pubid-urn schema table gains
-# the `tm` facet).
-testsuite_ref: 5589bb90f8de3086996a52d899a538917e2d2806
+# pubid-testsuite main 6f8f704b (pubid-testsuite#197, the BSI Tranche B
+# round over gem 5571f6a9 = pubid#997): the BSI corpus gains the Tranche B
+# forms (CP/CSM/QMH/QPL/OHSAS tokens, CP chapter faces, dotted part ranges,
+# EP Version N.N, DC prefix/suffix, slash subpart and section chapter
+# suffixes, the detailed-spec and-list) and moves to 1,916 pass / 56 fail
+# rows (bsi_pfs 1,058); corpus total 145,860. The bundled corpus and the
+# pubid-urn parity fixture regenerate against this ref; vendor/parg moves
+# with the grammar pin below (bsi re-vendors and the bsi substrate
+# re-emits).
+# Previous testsuite_ref: 5589bb90f8de3086996a52d899a538917e2d2806
+testsuite_ref: 6f8f704b1a438f39b23b0c960841896e905cf993
 #
 # Previous pin — pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
@@ -106,11 +106,11 @@ testsuite_ref: 5589bb90f8de3086996a52d899a538917e2d2806
 # (#206 #211), asme (#206), astm (#214), csa (#210), iec (#209) and sae —
 # and their substrates re-emit with them. The rest are byte-identical to the
 # previous pin.
-# Previous grammar_ref: cefb24136c4dae589cf01750ba34bfb9fc7e9978
-# pubid-grammar main d896c258 (pubid-grammar#224, the IEEE family
-# trademark round of pubid#223): four artifacts move — ieee, aiee, ire
-# and nesc each accept the ™/® mark after the document number (and at
-# the attested trailing positions) as a `trademark` string binding.
-# vendor/parg re-vendors the four; the ieee worker artifact module and
-# the ts substrate re-emit.
-grammar_ref: d896c258bf5af040b7a7c597810ece849680bd49
+# Previous grammar_ref: d896c258bf5af040b7a7c597810ece849680bd49
+# pubid-grammar main a21b18be (pubid-grammar#225, the BSI Tranche B round
+# of pubid#912): the bsi artifact gains CP/CSM/QMH/QPL/OHSAS tokens, CP
+# chapter faces, dotted part ranges, EP `Version N.N`, DC prefix/suffix,
+# slash subparts and section chapter suffixes, plus the dc_tail, dc_prefix,
+# slash_subpart and chapter_id bindings. vendor/parg re-vendors bsi; the
+# bsi substrate re-emits.
+grammar_ref: a21b18beee6936c0beecaafd6df905a3a66e715e

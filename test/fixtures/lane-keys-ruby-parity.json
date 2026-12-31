@@ -1,7 +1,7 @@
 {
  "provenance": {
   "generator": "scripts/gen-lane-keys-ruby-parity.mjs",
-  "pubid_ref": "6eb1ef0723c687f1cc3198d28e21e666c163ed35",
+  "pubid_ref": "5571f6a9d084da68b9fe0056b792f36931621a99",
   "rows_per_flavor": 20,
   "extra_inputs": "test/fixtures/lane-keys-ruby-parity-extra.tsv"
  },
@@ -1534,136 +1534,136 @@
   },
   {
    "flavor": "bsi",
-   "input": "BS EN 2240-090:2011",
-   "dated": "BSEN2240-090:2011",
-   "undated": "BSEN2240-090",
-   "all_parts": "BSEN2240"
+   "input": "BS EN 355:2002",
+   "dated": "BSEN355:2002",
+   "undated": "BSEN355",
+   "all_parts": "BSEN355"
   },
   {
    "flavor": "bsi",
-   "input": "BS EN ISO 4519:2016",
-   "dated": "BSENISO4519:2016",
-   "undated": "BSENISO4519",
-   "all_parts": "BSENISO4519"
+   "input": "DD CEN ISO/TS 14907-1:2005",
+   "dated": "DDCENISO/TS14907-1:2005",
+   "undated": "DDCENISO/TS14907-1",
+   "all_parts": "DDCENISO/TS14907"
   },
   {
    "flavor": "bsi",
-   "input": "DD CLC/TS 50457-1:2008",
-   "dated": "DDCLC/TS50457-1:2008",
-   "undated": "DDCLC/TS50457-1",
-   "all_parts": "DDCLC/TS50457"
+   "input": "PD CR 12953-14:2002",
+   "dated": "PDCR12953-14:2002",
+   "undated": "PDCR12953-14",
+   "all_parts": "PDCR12953"
   },
   {
    "flavor": "bsi",
-   "input": "BS ISO 20662:2020",
-   "dated": "BSISO20662:2020",
-   "undated": "BSISO20662",
-   "all_parts": "BSISO20662"
+   "input": "PD IEC TR 63400:2025",
+   "dated": "PDIECTR63400:2025",
+   "undated": "PDIECTR63400",
+   "all_parts": "PDIECTR63400"
   },
   {
    "flavor": "bsi",
-   "input": "BS 2G 124-2:1966",
-   "dated": "BS2G124-2:1966",
-   "undated": "BS2G124-2",
-   "all_parts": "BS2G124"
+   "input": "BS 2TA 39:2009",
+   "dated": "BS2TA39:2009",
+   "undated": "BS2TA39",
+   "all_parts": "BS2TA39"
   },
   {
    "flavor": "bsi",
-   "input": "BS 3G 100-2.3.12:199",
-   "dated": "BS3G100-2.3.12:199",
-   "undated": "BS3G100-2.3.12",
-   "all_parts": "BS3G100"
+   "input": "BS A 246-A 249:1974",
+   "dated": "BSA246-A249:1974",
+   "undated": "BSA246-A249",
+   "all_parts": "BSA246"
   },
   {
    "flavor": "bsi",
-   "input": "BS AU 223a:2006",
-   "dated": "BSAU223A:2006",
-   "undated": "BSAU223A",
-   "all_parts": "BSAU223"
+   "input": "BS CECC 40101 019:1977",
+   "dated": "BSCECC40101019:1977",
+   "undated": "BSCECC40101019",
+   "all_parts": "BSCECC40101"
   },
   {
    "flavor": "bsi",
-   "input": "BS E 9113:1975",
-   "dated": "BSE9113:1975",
-   "undated": "BSE9113",
-   "all_parts": "BSE9113"
+   "input": "BS QC 960301:1992",
+   "dated": "BSQC960301:1992",
+   "undated": "BSQC960301",
+   "all_parts": "BSQC960301"
   },
   {
    "flavor": "bsi",
-   "input": "BS S 163:1990",
-   "dated": "BSS163:1990",
-   "undated": "BSS163",
-   "all_parts": "BSS163"
+   "input": "BS 13:1905",
+   "dated": "BS13:1905",
+   "undated": "BS13",
+   "all_parts": "BS13"
   },
   {
    "flavor": "bsi",
-   "input": "BS 1428-B2:1960",
-   "dated": "BS1428-B2:1960",
-   "undated": "BS1428-B2",
-   "all_parts": "BS1428"
+   "input": "BS 3456-B2:1963",
+   "dated": "BS3456-B2:1963",
+   "undated": "BS3456-B2",
+   "all_parts": "BS3456"
   },
   {
    "flavor": "bsi",
-   "input": "BS 29:1907",
-   "dated": "BS29:1907",
-   "undated": "BS29",
-   "all_parts": "BS29"
+   "input": "BS 4794-2 Sections 2.5 and 2.6:1978",
+   "dated": "BS4794-2SECTIONS2.5AND2.6:1978",
+   "undated": "BS4794-2SECTIONS2.5AND2.6",
+   "all_parts": "BS4794"
   },
   {
    "flavor": "bsi",
-   "input": "BS 4300-16:1984",
-   "dated": "BS4300-16:1984",
-   "undated": "BS4300-16",
-   "all_parts": "BS4300"
+   "input": "BS 5772-8 Supplement No. 2:1982",
+   "dated": "BS5772-8SUPPLEMENTNO.2:1982",
+   "undated": "BS5772-8SUPPLEMENTNO.2",
+   "all_parts": "BS5772"
   },
   {
    "flavor": "bsi",
-   "input": "BS 5350-H3:1984",
-   "dated": "BS5350-H3:1984",
-   "undated": "BS5350-H3",
-   "all_parts": "BS5350"
+   "input": "CP 143-15:1973",
+   "dated": "CP143-15:1973",
+   "undated": "CP143-15",
+   "all_parts": "CP143"
   },
   {
    "flavor": "bsi",
-   "input": "BS 9:1909",
-   "dated": "BS9:1909",
-   "undated": "BS9",
-   "all_parts": "BS9"
+   "input": "CP 412:1953",
+   "dated": "CP412:1953",
+   "undated": "CP412",
+   "all_parts": "CP412"
   },
   {
    "flavor": "bsi",
-   "input": "BS EN 55016-1-5:2004+A1:2012",
-   "dated": "BSEN55016-1-5:2004+A1:2012",
-   "undated": "BSEN55016-1-5+A1:2012",
-   "all_parts": "BSEN55016+A1:2012"
+   "input": "BS EN 13390:2002+A1:2009",
+   "dated": "BSEN13390:2002+A1:2009",
+   "undated": "BSEN13390+A1:2009",
+   "all_parts": "BSEN13390+A1:2009"
   },
   {
    "flavor": "bsi",
-   "input": "BS 9300 C155-168:1971",
-   "dated": "BS9300C155-168:1971",
-   "undated": "BS9300C155-168",
-   "all_parts": "BS9300C155-168"
+   "input": "BS 9111 N002:1974",
+   "dated": "BS9111N002:1974",
+   "undated": "BS9111N002",
+   "all_parts": "BS9111N002"
   },
   {
    "flavor": "bsi",
-   "input": "BSI Flex 45005 v1.0:2020-05",
-   "dated": "BSIFLEX45005V1.0:2020-05",
-   "undated": "BSIFLEX45005V1.0",
-   "all_parts": "BSIFLEX45005"
+   "input": "BSI Flex 1965 v2.0:2023-04",
+   "dated": "BSIFLEX1965V2.0:2023-04",
+   "undated": "BSIFLEX1965V2.0",
+   "all_parts": "BSIFLEX1965"
   },
   {
    "flavor": "bsi",
-   "input": "PAS 29:1999",
-   "dated": "PAS29:1999",
-   "undated": "PAS29",
-   "all_parts": "PAS29"
+   "input": "PAS 2161:2024",
+   "dated": "PAS2161:2024",
+   "undated": "PAS2161",
+   "all_parts": "PAS2161"
   },
   {
    "flavor": "bsi",
-   "input": "PD 6504:1983",
-   "dated": "PD6504:1983",
-   "undated": "PD6504",
-   "all_parts": "PD6504"
+   "input": "PD 6534:1993",
+   "dated": "PD6534:1993",
+   "undated": "PD6534",
+   "all_parts": "PD6534"
   },
   {
    "flavor": "calconnect",

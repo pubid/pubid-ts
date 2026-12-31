@@ -625,9 +625,11 @@ function buildCommitteeDocument(data: TreeObject): Identifier {
   };
   if (fullYear !== undefined) attrs["date"] = new PubidDate({ year: String(Number(fullYear)) });
   // pubid#912 Tranche B — the unspaced suffix ("17/30342695DC") and the
-  // prefix form ("DC17/30366495"); the canonical spaced face stays key-free.
-  if (strv(data["dc_tail"]) === "DC") attrs["dc_tail"] = "DC";
-  if (data["dc_prefix"] !== undefined) attrs["dc_prefix"] = strv(data["dc_prefix"]);
+  // prefix form ("DC17/30366495"); the canonical spaced face carries the
+  // captured " DC" (leading space) and stays key-free.
+  if (rawSep(data["dc_tail"]) === "DC") attrs["dc_tail"] = "DC";
+  const dcPrefix = rawSep(data["dc_prefix"]);
+  if (dcPrefix !== undefined) attrs["dc_prefix"] = dcPrefix;
   return new (ctor(CommitteeDocumentClass))(attrs) as unknown as Identifier;
 }
 
