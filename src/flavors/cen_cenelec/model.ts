@@ -752,6 +752,7 @@ export const SheetRangeClass = (() => {
     static urnGenerator = CenUrnGenerator;
     static get attributes() {
       return extendAttributes(CenIdentifier, {
+        publisher: { type: "string", default: "EN" },
         range_sep: { type: "string" },
         range_end: { type: "string" },
       });
@@ -786,6 +787,7 @@ export const SheetIdentifierClass = (() => {
     static urnGenerator = CenUrnGenerator;
     static get attributes() {
       return extendAttributes(CenIdentifier, {
+        publisher: { type: "string", default: "EN" },
         sheet_number: { type: "string" },
       });
     }

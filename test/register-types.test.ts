@@ -164,7 +164,10 @@ test("the worker entry's import graph is worker-safe", () => {
 // schema declares the AddendumDocument wrapper, the Flex designation
 // face and the Index / TestMethod select leaves, all of which resolve
 // through the coded bsi classes — +4.
-const REGISTERED_TYPES = 358;
+// pubid#912 Tranche C: the cencenelec schema declares the wave-2
+// SheetRange and SheetIdentifier classes (pubid:cencenelec:sheet-range
+// and sheet-identifier) — +2.
+const REGISTERED_TYPES = 360;
 
 test("every registered identifier type resolves under the worker entry", () => {
   let registered = 0;

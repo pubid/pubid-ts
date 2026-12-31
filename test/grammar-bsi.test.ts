@@ -281,3 +281,34 @@ test("bsi reads the Tranche B catalogue faces and replays them verbatim", () => 
   assert.equal(impl.parse("17/30342695DC").toHash()["dc_tail"], "DC");
   assert.equal(impl.parse("DC17/30366495").toHash()["dc_prefix"], "DC");
 });
+
+// Tranche C (pubid#912) — the residual catalogue spellings folded by the
+// pre-parse onto the spelling the baked grammar reads.
+test("bsi folds the Tranche C catalogue spellings onto the grammar forms", () => {
+  const impl = grammarImplementation("bsi")!;
+  for (const [input, rendered] of [
+    ["BS AU 50:Part 3:Section 1:1977", "BS AU 50-3-1:1977"],
+    ["CP 327-404/402-50 (1951)", "CP 327-404, 402-50:1951"],
+    ["BS ISO/IEC 29500 PARTS 1-4:2011", "BS ISO/IEC 29500-1-4:2011"],
+    ["BS ISO/IEC 29500 PARTS 1-4:2012", "BS ISO/IEC 29500-1-4:2012"],
+    ["BS ISO/IEC 9075 1-4, 9-11, 13-14:2011", "BS ISO/IEC 9075-1-4-9-11-13-14:2011"],
+    ["BS ISO/IEC 9075 1-4,9-11,13-14:2003", "BS ISO/IEC 9075-1-4-9-11-13-14:2003"],
+    ["BS ISO/IEC 9075 1-4,9-11,13-14:2010", "BS ISO/IEC 9075-1-4-9-11-13-14:2010"],
+    ["BS 866 (2R) parts 1 and 2:1940", "BS 866-(2R)-1 and 2:1940"],
+    ["BS EN 60684-3-116 and 117:2003", "BS EN 60684-3-116 to 117:2003"],
+    ["BS EN 60684-3-123 and 124:1995", "BS EN 60684-3-123 to 124:1995"],
+    ["BS EN 100114-1/Issue 1:1994", "BS EN 100114-1/1:1994"],
+    ["BS EN 100114-1/Issue 2:1994", "BS EN 100114-1/2:1994"],
+    ["BS EN 17988:2024 Series Part 1-6", "BS EN 17988-1 to 6:2024"],
+    ["PAS 1192-2 Corr 1 (03/13)", "PAS 1192-2:2013+C1:2013"],
+  ] as const) {
+    assert.equal(preprocessBsi(input), rendered, input);
+    const id = impl.parse(input);
+    assert.equal(id.toHuman(), rendered, input);
+  }
+  // The government-section Section face is the grammar's own: only BS AU folds.
+  assert.equal(
+    preprocessBsi("BS 142:Part 1:Section 1.4:1983"),
+    "BS 142:Part 1:Section 1.4:1983",
+  );
+});
