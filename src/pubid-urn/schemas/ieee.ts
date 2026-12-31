@@ -91,6 +91,7 @@ export const ieeeSchema = define("ieee", (s) => {
   s.facet("year_sep", "yearsep");
   s.facet("date_separator", "datesep");
   s.facet("original_format", "format");
+  s.facet("trademark", "tm", "bool");
   s.facet("languages.*.original_code", "langsrc");
 
   s.type("pubid:ieee:standard", "std");

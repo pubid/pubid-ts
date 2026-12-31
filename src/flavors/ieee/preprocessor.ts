@@ -557,8 +557,10 @@ export function preprocessIeee(input: string): string {
     "$1$2",
   );
 
-  cleaned = cleaned.replaceAll("™", "");
-  cleaned = cleaned.replaceAll("®", "");
+  // The IEEE trademark mark (™ / ®) is round-trippable: the grammar
+  // captures it after the number (and at the trailing positions) and the
+  // builder stores `trademark: true`; the renderer prints the symbol the
+  // fixed list gives the number. Do not strip it here.
   cleaned = cleaned.replace(/\b19969\b/g, "1969");
   cleaned = cleaned.replace(/(\d{4}),(\d{3})/g, "$1, $2");
   cleaned = cleaned.replaceAll("/lNT", "/INT");

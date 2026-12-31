@@ -507,6 +507,11 @@ export abstract class IeeeIdentifier extends BaseIdentifier {
     month: { type: "string" },
     day: { type: "string" },
     redline: { type: "boolean", default: false },
+    // The IEEE trademark mark (™ / ®) the input printed after the number
+    // ("IEEE Std 802.3®-2018"): round-trippable, rendered back by the symbol
+    // the fixed list gives the number (802/8802/2030 are ®, every other
+    // series ™). Equality skips it (spelling facet).
+    trademark: { type: "boolean", default: false, equalityIgnored: true },
     // Provenance (gem#520): the month arrived glued to the identity year
     // on the code ("ANSI/IEEE 21-1976-11") rather than as a trailing
     // print date. The render keys on the month being numeric; this
@@ -543,6 +548,7 @@ export abstract class IeeeIdentifier extends BaseIdentifier {
     { wire: "month", to: "month" },
     { wire: "day", to: "day" },
     { wire: "redline", to: "redline" },
+    { wire: "trademark", to: "trademark" },
     { wire: "month_glued", to: "month_glued" },
     { wire: "edition_month", to: "edition_month" },
     { wire: "space_before_draft", to: "space_before_draft" },
@@ -590,6 +596,7 @@ export abstract class IeeeIdentifier extends BaseIdentifier {
   declare readonly month: string | undefined;
   declare readonly day: string | undefined;
   declare readonly redline: boolean | undefined;
+  declare readonly trademark: boolean | undefined;
   declare readonly month_glued: boolean | undefined;
   declare readonly edition_month: string | undefined;
   declare readonly space_before_draft: boolean | undefined;
@@ -638,6 +645,31 @@ export abstract class IeeeIdentifier extends BaseIdentifier {
   static fromHash(hash: Record<string, unknown>): BaseIdentifier {
     return super.fromHash(expandIeeeHash(hash));
   }
+}
+
+// --- trademark symbol (mirror of Pubid::Ieee.trademark_symbol_for) ----------
+
+const REGISTERED_SERIES = ["802", "8802", "2030"];
+const ISO_ADOPTED_SERIES = "8802";
+
+export function registeredSeries(
+  number: string | undefined,
+  prefix?: string,
+  publishers?: ReadonlyArray<string | undefined>,
+): boolean {
+  if (prefix !== undefined && prefix !== "" && prefix !== "P") return false;
+  const bare = (number ?? "").replace(/^P/, "");
+  if (!REGISTERED_SERIES.includes(bare)) return false;
+  if (bare === ISO_ADOPTED_SERIES || publishers === undefined) return true;
+  return publishers.some((p) => (p ?? "").split("/").includes("IEEE"));
+}
+
+export function trademarkSymbolFor(
+  number: string | undefined,
+  prefix?: string,
+  publishers?: ReadonlyArray<string | undefined>,
+): string {
+  return registeredSeries(number, prefix, publishers) ? "®" : "™";
 }
 
 // --- render_base (the shared renderer core) ----------------------------------
@@ -705,6 +737,11 @@ export function renderIeeeBase(id: IeeeIdentifier): string {
       !result.startsWith("P")
     ) {
       result = `P${result}`;
+    }
+    // Trademark mark — right after the number and its parts, before the
+    // year, the revision, the draft and every other suffix.
+    if (id.trademark === true) {
+      result += trademarkSymbolFor(codeObj.number, codeObj.prefix, [id.publisher, ...(id.copublisher ?? [])]);
     }
     // A base year dash-attaches to the code when nothing else carries
     // it: no edition, no identity-month date - and either no draft at
@@ -1201,6 +1238,9 @@ export const SiStandardClass = ieeeClass(
       // Canonical code: the PSI code is reassembled from parse-tree
       // captures (synthetic separators), so the face spells uniformly.
       let codePart = codeObj?.canonicalRender() ?? "";
+      if (id.trademark === true && codeObj !== undefined) {
+        codePart += trademarkSymbolFor(codeObj.number, codeObj.prefix, [id.publisher, ...(id.copublisher ?? [])]);
+      }
       const draftObj = id.draftObject();
       if (draftObj !== undefined) codePart += `/D${draftObj.version}`;
       if (codeObj !== undefined) parts.push(codePart);
@@ -1213,10 +1253,11 @@ export const SiStandardClass = ieeeClass(
         }
       }
       if (id.month !== undefined && id.year !== undefined) {
-        // Short format (numeric month) renders glued; the comma marks a
-        // month name (the long format).
-        if (/^\d{1,2}$/.test(id.month)) result += `-${id.year}-${id.month}`;
-        else result += `, ${id.month} ${id.year}`;
+        // The date always prints ", <month> <year>" — the month is
+        // verbatim (numeric or named), as the reference's
+        // render_si_standard prints it ("IEEE PSI.10/D-1-2010-05" →
+        // "IEEE/ASTM PSI 10/D1, 05 2010").
+        result += `, ${id.month} ${id.year}`;
       } else if (id.year !== undefined) result += `-${id.year}`;
       return result;
     },
@@ -1490,6 +1531,9 @@ export const JointDevelopmentClass = ieeeClass(
       const isoStage = id["iso_stage"] as string | undefined;
       const ieeeDraft = id["ieee_draft"] as string | undefined;
       const codeObj = id.codeObj;
+      const tmMark = id.trademark === true
+        ? trademarkSymbolFor(codeObj?.number, codeObj?.prefix, publishers)
+        : "";
       // ISO-led renders the ISO format (the stage-less published
       // form "ISO/IEC/IEEE 12207.2:2020" prints colon-year, no stage).
       // IEEE semantics: P = project (a draft); no P = a standard. The
@@ -1525,6 +1569,7 @@ export const JointDevelopmentClass = ieeeClass(
         // ISO face ("ISO/IEEE DIS P15500.1"), whatever separator the
         // parse captured ("IEC/IEEE FDIS P60214-2-2018(E)" aliases in).
         if (codeStr.startsWith("P")) codeStr = codeStr.replaceAll("-", ".");
+        if (codeStr !== "") codeStr += tmMark;
         if (hasPlainIeeeDraft(isoStage, ieeeDraft)) codeStr += `/${ieeeDraft}`;
         if (codeStr !== "") parts.push(codeStr);
         // The ISO-face date, in the spelling that parses back to the
@@ -1567,6 +1612,7 @@ export const JointDevelopmentClass = ieeeClass(
       // standard). Never added or stripped. Canonical code for the same
       // both-faces reason as the ISO face above.
       let codeStr = codeObj?.canonicalRender() ?? "";
+      if (codeStr !== "") codeStr += tmMark;
       let designatorCarriesYear = false;
       if (ieeeDraft !== undefined && ieeeDraft.startsWith("D=") && id.year !== undefined) {
         // The ordinal-less stage draft's canonical face (the
@@ -1617,6 +1663,29 @@ export const JointDevelopmentClass = ieeeClass(
   },
 );
 
+// The mark spliced at the end of the printed code proper (mirror of
+// IecIeeeCopublished#marked_code): some copublished references carry an
+// edition, a colon year, a stage word or a "- Redline" tail inside
+// number/parts rather than in dedicated attributes.
+const IEC_IEEE_STAGE_PREFIX = /^[A-Z]+\d*\s+(?=P?\d)/;
+const IEC_IEEE_CODE_END = /:\d{4}|[-.](?:19|20)\d{2}$|\(/;
+
+function iecIeeeCodeEndIndex(code: string): number {
+  const stage = IEC_IEEE_STAGE_PREFIX.exec(code);
+  const start = stage !== null ? stage[0].length : 0;
+  const sp = code.indexOf(" ", start);
+  const tokenEnd = sp === -1 ? code.length : sp;
+  const section = code.slice(start, tokenEnd);
+  const boundary = IEC_IEEE_CODE_END.exec(section);
+  return boundary !== null ? start + boundary.index : tokenEnd;
+}
+
+function iecIeeeMarkedCode(code: string, mark: string): string {
+  if (mark === "") return code;
+  const at = iecIeeeCodeEndIndex(code);
+  return `${code.slice(0, at)}${mark}${code.slice(at)}`;
+}
+
 export const IecIeeeCopublishedClass = ieeeClass(
   { kind: "iec-ieee-copublished" },
   {
@@ -1648,6 +1717,9 @@ export const IecIeeeCopublishedClass = ieeeClass(
         separators.forEach((sep, i) => {
           code += `${sep}${parts[i] ?? ""}`;
         });
+        if (id.trademark === true) {
+          code = iecIeeeMarkedCode(code, trademarkSymbolFor(number, undefined, ["IEC", "IEEE"]));
+        }
         if (id.year !== undefined) code += `${id["year_sep"] ?? "-"}${id.year}`;
         result += ` ${code}`;
       }
@@ -1683,6 +1755,9 @@ export const AieeClass = ieeeClass(
       if (id.type !== undefined && id.type !== "") result.push(id.type);
       if (id.codeObj !== undefined) result.push(id.codeObj.render());
       let base = result.join(" ");
+      if (id.trademark === true) {
+        base += trademarkSymbolFor(id.codeObj?.number, id.codeObj?.prefix, [id.publisher]);
+      }
       const format = id["original_format"] as string | undefined;
       if (id.year !== undefined) {
         const month = id.month;
@@ -1715,9 +1790,13 @@ export const IreClass = ieeeClass(
         const value = Number.parseInt(id.year, 10);
         return String(value >= 1900 && value <= 1999 ? value - 1900 : value);
       })();
-      const result = [shortYear, id.publisher, id.type, id.codeObj?.render()]
-        .filter((p): p is string => p !== undefined && p !== "");
-      return result.join(" ");
+      let result = [shortYear, id.publisher, id.type, id.codeObj?.render()]
+        .filter((p): p is string => p !== undefined && p !== "")
+        .join(" ");
+      if (id.trademark === true) {
+        result += trademarkSymbolFor(id.codeObj?.number, id.codeObj?.prefix, [id.publisher]);
+      }
+      return result;
     },
   },
 );
@@ -1741,8 +1820,11 @@ export const NescEditionClass = ieeeClass(
     codeColumns: true,
     extraDefs: NescDefs,
     extraMappings: NescMappings,
-    render: (id) =>
-      ["IEEE Std", id.year, nescNamePortion(id)].filter((p) => p !== undefined).join(" "),
+    render: (id) => {
+      let result = ["IEEE Std", id.year, nescNamePortion(id)].filter((p) => p !== undefined).join(" ");
+      if (id.trademark === true) result += nescTrademarkSymbol(id);
+      return result;
+    },
   },
 );
 
@@ -1756,7 +1838,9 @@ export const NescHandbookClass = ieeeClass(
       const abbr = id.registered === true ? "NESC(R)" : "NESC";
       const parts = [["IEEE Std", id.year, `${abbr} Handbook`].filter((p) => p !== undefined).join(" ")];
       if (id.edition !== undefined) parts.push(`, ${id.edition}`);
-      return parts.join("");
+      let result = parts.join("");
+      if (id.trademark === true) result += nescTrademarkSymbol(id);
+      return result;
     },
   },
 );
@@ -1767,7 +1851,11 @@ export const NescRedlineClass = ieeeClass(
     codeColumns: true,
     extraDefs: NescDefs,
     extraMappings: NescMappings,
-    render: (id) => [id.year, "NESC Redline"].filter((p) => p !== undefined).join(" "),
+    render: (id) => {
+      let result = [id.year, "NESC Redline"].filter((p) => p !== undefined).join(" ");
+      if (id.trademark === true) result += nescTrademarkSymbol(id);
+      return result;
+    },
   },
 );
 
@@ -1779,6 +1867,7 @@ export const NescStandardClass = ieeeClass(
     extraMappings: NescMappings,
     render: (id) => {
       let codePart = "C2";
+      if (id.trademark === true) codePart += nescTrademarkSymbol(id);
       if (id.year !== undefined) codePart += `-${id.year}`;
       return `${codePart} National Electrical Safety Code`;
     },
@@ -1797,7 +1886,9 @@ export const NescDraftClass = ieeeClass(
         if (/^\d{1,2}$/.test(id.month)) parts.push(` ${id.number}-${id.year}-${id.month}`);
         else parts.push(`, ${id.month} ${id.year}`);
       }
-      return parts.join("");
+      let result = parts.join("");
+      if (id.trademark === true) result += nescTrademarkSymbol(id);
+      return result;
     },
   },
 );
@@ -1812,10 +1903,17 @@ export const NescPreprintClass = ieeeClass(
     codeColumns: true,
     extraDefs: NescDefs,
     extraMappings: NescMappings,
-    render: (id) =>
-      `IEEE Std ${["C2", id.year, "Preprint"].filter((p) => p !== undefined).join(".")}`,
+    render: (id) => {
+      let result = `IEEE Std ${["C2", id.year, "Preprint"].filter((p) => p !== undefined).join(".")}`;
+      if (id.trademark === true) result += nescTrademarkSymbol(id);
+      return result;
+    },
   },
 );
+
+function nescTrademarkSymbol(id: IeeeIdentifier & Record<string, unknown>): string {
+  return trademarkSymbolFor(id.codeObj?.number, id.codeObj?.prefix, [id.publisher]);
+}
 
 function nescNamePortion(id: IeeeIdentifier & Record<string, unknown>): string {
   let name = "National Electrical Safety Code";

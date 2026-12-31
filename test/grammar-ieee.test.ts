@@ -4,6 +4,7 @@ import { loadCorpus } from "../src/corpus/loader.js";
 import { runFlavor } from "../src/conformance/runner.js";
 import { PendingRegistry } from "../src/conformance/pending.js";
 import { grammarImplementation } from "../src/flavors/index.js";
+import type { BaseIdentifier } from "../src/model/identifier.js";
 
 // ieee — the largest ledger flavor. Against the CURRENT Ruby main the
 // testsuite's own verify loop documents the residual alias-family
@@ -83,37 +84,44 @@ test("ieee parses open-ended beyond the corpus", () => {
   );
   // The trademark-less plain render is additive-safe (no ™/® without the flag).
   assert.equal(impl.parse("IEEE Std 802.3-2018").toHuman(), "IEEE Std 802.3-2018");
-  // relaton-api-js#188: the registered mark strips like the trademark.
-  assert.equal(impl.parse("IEEE Std 1003.1®-2017").toHuman(), "IEEE Std 1003.1-2017");
-  assert.equal(impl.parse("IEEE Std 802.3™-2018").toHuman(), "IEEE Std 802.3-2018");
+  // The mark is round-trippable and the symbol comes from the fixed list
+  // (802/8802/2030 → ®, every other series → ™).
+  assert.equal(impl.parse("IEEE Std 1003.1®-2017").toHuman(), "IEEE Std 1003.1™-2017");
+  assert.equal(impl.parse("IEEE Std 802.3™-2018").toHuman(), "IEEE Std 802.3®-2018");
 });
 
-test("the registered mark strips before the parse on every route (gem#813)", () => {
+test("the trademark mark round-trips on every route (pubid-grammar#223)", () => {
   const impl = grammarImplementation("ieee")!;
-  // The preprocessor strips ™ and ® in one pass before the grammar, the
-  // same place the reference's Parser.normalize_input does it (pubid#813),
-  // so every route inherits the normalization.
   const marked = impl.parse("IEEE Std 1003.1®-2017");
-  assert.equal(marked.toHuman(), "IEEE Std 1003.1-2017");
-  // The mark is not identity: the marked spelling parses to the same
-  // identifier as the unmarked twin.
-  assert.deepStrictEqual(marked.toHash(), impl.parse("IEEE Std 1003.1-2017").toHash());
-  // The registered-series forms (802 / 2030 / 8802) strip both marks;
-  // the corpus rows attest them as aliases.
-  assert.equal(impl.parse("IEEE Std 802.3®-2018").toHuman(), "IEEE Std 802.3-2018");
-  assert.equal(impl.parse("IEEE Std 802.11®-2012").toHuman(), "IEEE Std 802.11-2012");
-  assert.equal(impl.parse("IEEE Std 2030.1®-2018").toHuman(), "IEEE Std 2030.1-2018");
-  assert.equal(impl.parse("IEEE Std 1619™-2007").toHuman(), "IEEE Std 1619-2007");
-  // The joint route and the historical sub-parsers strip through the
-  // same preprocessor pass.
-  assert.equal(impl.parse("ISO/IEC/IEEE 8802-11®:2012").toHuman(), "ISO/IEC/IEEE 8802-11:2012");
-  assert.equal(impl.parse("AIEE No 13®-1930").toHuman(), "AIEE No 13-1930");
+  assert.equal(marked.toHuman(), "IEEE Std 1003.1™-2017");
+  assert.equal((marked.toHash() as Record<string, unknown>)["trademark"], true);
+  // The mark is a spelling facet: the marked spelling equals the unmarked
+  // twin, and the unmarked hash carries no trademark key.
+  assert.equal(
+    (marked as unknown as BaseIdentifier).equals(
+      impl.parse("IEEE Std 1003.1-2017") as unknown as BaseIdentifier,
+    ),
+    true,
+  );
+  assert.equal(
+    (impl.parse("IEEE Std 1003.1-2017").toHash() as Record<string, unknown>)["trademark"],
+    undefined,
+  );
+  // The registered-series forms (802 / 2030 / 8802) print ®, every other
+  // series ™.
+  assert.equal(impl.parse("IEEE Std 802.3®-2018").toHuman(), "IEEE Std 802.3®-2018");
+  assert.equal(impl.parse("IEEE Std 802.11®-2012").toHuman(), "IEEE Std 802.11®-2012");
+  assert.equal(impl.parse("IEEE Std 2030.1®-2018").toHuman(), "IEEE Std 2030.1®-2018");
+  assert.equal(impl.parse("IEEE Std 1619™-2007").toHuman(), "IEEE Std 1619™-2007");
+  // The joint route and the historical sub-parsers carry the mark too.
+  assert.equal(impl.parse("ISO/IEC/IEEE 8802-11®:2012").toHuman(), "ISO/IEC/IEEE 8802-11®:2012");
+  assert.equal(impl.parse("AIEE No 13®-1930").toHuman(), "AIEE No 13™-1930");
   assert.equal(
     impl.parse("2017 NESC® Handbook, Premier Edition").toHuman(),
-    "IEEE Std 2017 NESC Handbook, Premier Edition",
+    "IEEE Std 2017 NESC Handbook, Premier Edition™",
   );
   // The (R) spelling is a different string (the registered NESC form);
-  // the strip never touches it.
+  // the trademark mark never touches it.
   assert.equal(
     impl.parse("2017 NESC(R) Handbook, Premier Edition").toHuman(),
     "IEEE Std 2017 NESC(R) Handbook, Premier Edition",

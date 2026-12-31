@@ -165,6 +165,7 @@ class IeeeBuilder {
     }
     if (flat["part"] !== undefined) node["part"] = flat["part"];
     if (flat["year"] !== undefined) node["year"] = flat["year"];
+    if (flat["trademark"] !== undefined) node["trademark"] = flat["trademark"];
     if (node["subpart"] === undefined) {
       const collected = this.collectSubparts(run);
       if (collected.length > 0) node["subpart"] = collected;
@@ -724,12 +725,16 @@ class IeeeBuilder {
     }
     if (parsed["interpretation"] !== undefined) attributes["interpretation"] = true;
     if (parsed["redline"] !== undefined) attributes["redline"] = true;
+    // Trademark mark (™ / ®) captured after the number.
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
 
     // Glued identity year-month provenance (gem#520): the input tail is
-    // the glued "-YYYY-MM" on a draft-free, revision-free identity.
+    // the glued "-YYYY-MM" on a draft-free, revision-free identity. The
+    // trademark mark is not part of the date spelling, so read the input
+    // with it removed.
     if (attributes["month"] !== undefined && attributes["year"] !== undefined &&
         attributes["draft"] === undefined && attributes["revision"] === undefined &&
-        /-\d{4}-\d{2}$/.test(this.originalInput ?? "")) {
+        /-\d{4}-\d{2}$/.test((this.originalInput ?? "").replace(/[™®]/g, ""))) {
       attributes["month_glued"] = true;
     }
 
@@ -1117,6 +1122,10 @@ class IeeeBuilder {
         if (v !== undefined) numberStr += /^[._-]/.test(v) ? v : `${baseSep}${v}`;
       }
     }
+    // The trademark mark the base printed after its number.
+    if (baseData["trademark"] !== undefined) {
+      numberStr += extractValue(baseData["trademark"]) ?? "";
+    }
     if (baseData["year"] !== undefined) {
       numberStr += `-${extractValue(baseData["year"]) ?? ""}`;
     }
@@ -1207,6 +1216,9 @@ class IeeeBuilder {
 
   buildJointDevelopment(parsed: TreeObject): Identifier {
     const attributes: Record<string, unknown> = {};
+
+    // The trademark mark (™ / ®) after the number.
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
 
     if (parsed["joint_publishers"] !== undefined) {
       const jointPubStr = extractValue(parsed["joint_publishers"]) ?? "";
@@ -1509,6 +1521,7 @@ class IeeeBuilder {
         copublisher: attributes["copublisher"],
         typed_stage: locateStage("Std") !== undefined ? new IeeeTypedStage(locateStage("Std")!) : undefined,
       };
+      if (parsed["trademark"] !== undefined) printedAttrs["trademark"] = true;
       let printedDraft = attributes["ieee_draft"] as string | undefined;
       let finalCode = printedCode;
       if (parsed["printed_dash_year"] !== undefined && parsed["month"] !== undefined) {
@@ -1687,6 +1700,7 @@ class IeeeBuilder {
       // spelling printed -- the marker rides the identifier even when
       // the row reached it without one.
       projectAttrs["project_marker"] = true;
+      if (parsed["trademark"] !== undefined) projectAttrs["trademark"] = true;
       if (pubs.length > 0) {
         projectAttrs["publisher"] = pubs[0];
         if (pubs.length > 1) projectAttrs["copublisher"] = pubs.slice(1);
@@ -1784,6 +1798,7 @@ class IeeeBuilder {
 
     const stageRecord = SI_STAGES.find((ts) => siType !== undefined && ts.abbr.includes(siType));
     if (stageRecord !== undefined) attributes["typed_stage"] = new IeeeTypedStage(stageRecord);
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
     if (siType === "PSI" && parsed["draft_version"] !== undefined) {
       attributes["draft"] = new IeeeDraft({ version: extractValue(parsed["draft_version"]) ?? "" }).render();
     }
@@ -1846,6 +1861,7 @@ class IeeeBuilder {
     if (parsed["ipcea_copub"] !== undefined) {
       attributes["crossref"] = extractValue(parsed["ipcea_copub"]);
     }
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
     this.handleParameters(parsed, attributes);
     return new StandardClass(attributes) as unknown as Identifier;
   }
@@ -1860,7 +1876,12 @@ class IeeeBuilder {
   }
 
   buildIecIeeCopublished(parsed: TreeObject): Identifier {
-    const contentRaw = extractValue(parsed["content"]);
+    let contentRaw = extractValue(parsed["content"]);
+    // The copublished rule slurps the whole tail into `content`; a
+    // trademark mark inside it is round-tripped as the identifier's
+    // `trademark` flag, not kept in the tokenised number columns.
+    const trademark = contentRaw !== undefined && /[™®]/.test(contentRaw);
+    if (contentRaw !== undefined && trademark) contentRaw = contentRaw.replace(/[™®]/g, "");
     let copublishedNumber: string | undefined;
     let draftInfo: string | undefined;
     let iecYear: string | undefined;
@@ -1928,6 +1949,7 @@ class IeeeBuilder {
     }
 
     const attrs: Record<string, unknown> = {};
+    if (trademark === true) attrs["trademark"] = true;
     if (draftInfo !== undefined) attrs["draft_info"] = draftInfo;
     if (iecYear !== undefined) attrs["iec_year"] = iecYear;
     if (dateInfo !== undefined) attrs["date_info"] = dateInfo;
@@ -1970,6 +1992,7 @@ class IeeeBuilder {
     const separatorStr = extractValue(parsed["separator"]);
     if (separatorStr !== undefined) attributes["date_separator"] = separatorStr;
     attributes["original_format"] = separatorStr !== undefined || monthStr !== undefined ? "long" : "short";
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
     const aieeBuilt = new AieeClass(attributes) as unknown as Record<string, unknown>;
     if (attributes["__code_obj"] instanceof IeeeCode) {
       aieeBuilt["__code_obj"] = attributes["__code_obj"];
@@ -1998,6 +2021,7 @@ class IeeeBuilder {
     }
     const fullYearStr = extractValue(parsed["full_year"]);
     if (fullYearStr !== undefined) attributes["year"] = String(Number.parseInt(fullYearStr, 10));
+    if (parsed["trademark"] !== undefined) attributes["trademark"] = true;
     return new IreClass(attributes) as unknown as Identifier;
   }
 
@@ -2032,6 +2056,7 @@ class IeeeBuilder {
     if (parsedHash["variant"] !== undefined) attrs["variant"] = String(parsedHash["variant"]);
     if (parsedHash["edition"] !== undefined) attrs["edition"] = String(parsedHash["edition"]);
     if (parsedHash["month"] !== undefined) attrs["month"] = String(parsedHash["month"]);
+    if (parsedHash["trademark"] !== undefined) attrs["trademark"] = true;
     if (parsedHash["name_registered"] !== undefined || parsedHash["abbr_registered"] !== undefined) {
       attrs["registered"] = true;
     }
