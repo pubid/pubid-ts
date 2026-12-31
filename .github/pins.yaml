@@ -1,12 +1,14 @@
-# pubid-testsuite main d420a709 (pubid-testsuite#195, the ieee corpus
-# round over gem 0d5552cc = pubid#992, the #981 fix): text after an ieee
-# adoption parenthetical is kept or rejected — the C37.111 redline
-# adoption keeps its " - Redline" marker (a new canonical case, urn
-# ...:redline) and a "/FOO" tail is a new negative. The bundled corpus
-# (132,706 identified rows) regenerates against this ref; the grammar
-# artifacts are unchanged at pubid-grammar main faeb435c, so vendor/parg
-# does not move.
-testsuite_ref: d420a7093d8dca6d3ee5990c6472206c443bb007
+# pubid-testsuite main 5589bb90 (pubid-testsuite#196, the ieee corpus
+# round over gem 6eb1ef07 = pubid#994, the ™/® trademark round-trip of
+# pubid#223): the IEEE corpus gains the 12,865 marked identifiers
+# attested in relaton-data-ieee (the identifier hash carries
+# `trademark: true`; the rendered human prints the symbol the fixed
+# list gives the number). The bundled corpus (145,571 rows) and the
+# pubid-urn parity fixture regenerate against this ref; vendor/parg
+# moves with the grammar pin below (ieee, aiee, ire, nesc re-vendor and
+# the ieee substrate re-emits; the ieee pubid-urn schema table gains
+# the `tm` facet).
+testsuite_ref: 5589bb90f8de3086996a52d899a538917e2d2806
 #
 # Previous pin — pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
@@ -105,11 +107,10 @@ testsuite_ref: d420a7093d8dca6d3ee5990c6472206c443bb007
 # and their substrates re-emit with them. The rest are byte-identical to the
 # previous pin.
 # Previous grammar_ref: cefb24136c4dae589cf01750ba34bfb9fc7e9978
-# pubid-grammar main faeb435c (pubid-grammar#221 #222, the bsi spaced
-# adopted chain and the bsi_pfs #190 faces): artifacts bsi.json and
-# bsi_pfs.json re-bake; vendor/parg re-vendors both, and the bsi worker
-# artifact module re-emits. pubid-testsuite main ff738992 (pubid-testsuite#193)
-# regenerates the bundled corpus and the bsi_pfs parity fixture (1,040
-# absorbed / 603 unabsorbed); the bsi_pfs pubid-urn schema table is
-# regenerated from gem 654f6e20.
-grammar_ref: faeb435c02066e057aa897f707fd24fb27701b2d
+# pubid-grammar main d896c258 (pubid-grammar#224, the IEEE family
+# trademark round of pubid#223): four artifacts move — ieee, aiee, ire
+# and nesc each accept the ™/® mark after the document number (and at
+# the attested trailing positions) as a `trademark` string binding.
+# vendor/parg re-vendors the four; the ieee worker artifact module and
+# the ts substrate re-emit.
+grammar_ref: d896c258bf5af040b7a7c597810ece849680bd49
