@@ -112,4 +112,10 @@ testsuite_ref: efab319ee92fff4ecb6599650f6cdb8ecc8c33d4
 # slash subparts and section chapter suffixes, plus the dc_tail, dc_prefix,
 # slash_subpart and chapter_id bindings. vendor/parg re-vendors bsi; the
 # bsi substrate re-emits.
-grammar_ref: a21b18beee6936c0beecaafd6df905a3a66e715e
+# pubid-grammar main a09fdc95 (pubid-grammar#227, the BSI Tranche D round
+# of pubid-grammar#226): astm gains the BP letter family (tried before the
+# single material letter), asme the RA-Sc designator and bsi the Edition
+# token. vendor/parg re-vendors astm, asme and bsi; their substrates and
+# bundled artifact modules re-emit. The rest are byte-identical.
+# Previous grammar_ref: a21b18beee6936c0beecaafd6df905a3a66e715e
+grammar_ref: a09fdc95d56a038f5619071ab7f28139b4424adc

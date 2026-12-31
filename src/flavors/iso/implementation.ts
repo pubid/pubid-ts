@@ -62,6 +62,21 @@ function flatten(data: Tree): TreeObject {
 
 const DAD_PATTERN = /^(.+?)\/(F?DAD)\s+(\d+)(?::(\d{4}))?$/;
 
+// The catalogue product/form spellings (relaton-data-bsi#2,
+// pubid-grammar#226): curated enumerated exceptions mirroring
+// CATALOGUE_FOLDS in lib/pubid/iso/normalizer.rb.
+const CATALOGUE_FOLDS: Record<string, string> = {
+  "ISO/IEC 55002 Advanced Access": "ISO/IEC 55002",
+  "ISO/IEC 55001 Advanced Access": "ISO/IEC 55001",
+  "Advanced Access ISO/IEC 20000-1": "ISO/IEC 20000-1",
+  "ISO 10303-108:2005 CD-ROM Ed 1": "ISO 10303-108:2005",
+  "ISO/IEC 27001:2022 - SME": "ISO/IEC 27001:2022",
+  "ISO/IEC T0-4:2010 Ed 1": "ISO/IEC TR 0-4:2010",
+  "ISO/IEC T2:2012 ED1": "ISO/IEC TR 2:2012",
+  "ISO 22301 Features and benefits-2016": "ISO 22301",
+  "ISO 9001:2000 Insight Guidance CD": "ISO 9001:2000",
+};
+
 // ---- The reseller print tails (pubid#918) -----------------------------------
 
 // "(R07)" / "(R2004)" reaffirmation tail, with the edition it can follow
@@ -86,8 +101,7 @@ const HALF_DATE_CHAIN_PATTERN =
   /^(?<base>.+?)\s+(?<chain>(?:(?:AMD|CORR|COR|SUPP|SUP|ADD)\s*\d+\s*)+)\((?<month>0[1-9]|1[0-2])\/(?<year>\d{2})\)\s*$/i;
 
 const CHAIN_TOKENS: Record<string, string> = {
-  AMD: "Amd",
-  CORR: "Cor",
+  AMD: "Amd",  CORR: "Cor",
   COR: "Cor",
   SUPP: "Suppl",
   SUP: "Suppl",
@@ -954,6 +968,9 @@ export function makeIsoGrammarImplementation(
     },
 
     parse(input: string): Identifier {
+      if (Object.prototype.hasOwnProperty.call(CATALOGUE_FOLDS, input)) {
+        input = CATALOGUE_FOLDS[input]!;
+      }
       const dad = DAD_PATTERN.exec(input);
       if (dad !== null) {
         // "ISO 2631/DAD 1[:1987]" — parsed manually; the grammar treats "/"

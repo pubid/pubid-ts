@@ -136,6 +136,16 @@ class AstmBuilder {
   }
 }
 
+/** The BSI catalogue's residual ASTM spellings (relaton-data-bsi#2,
+ * pubid-grammar#226), folded onto a spelling the grammar reads. */
+const AIIM_BP = "ASTM AIIMASTM - BP-01-08";
+const UNBALANCED_REAPPROVAL = /^(ASTM .+\(\d{4})$/;
+
+export function preprocessAstm(input: string): string {
+  if (input === AIIM_BP) return "ASTM BP01-08";
+  return input.replace(UNBALANCED_REAPPROVAL, "$1)");
+}
+
 /** The bound → wire lane is injected so the node entry (the generated
  * substrate over the wasm artifact runtime) and the worker entry (the
  * pure-TS worker engine) share this delta byte for byte. */
@@ -145,7 +155,7 @@ export function makeAstmGrammarImplementation(
   const builder = new AstmBuilder();
   return {
     parse(input: string): Identifier {
-      return builder.build(parseWire(input));
+      return builder.build(parseWire(preprocessAstm(input)));
     },
   };
 }

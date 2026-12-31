@@ -206,6 +206,18 @@ const SUBDIVISION = new RegExp(
 /** Pre-parse ingestion normalization: every parse path feeds the grammar
  *  the same normalized string. */
 export function normalizeAsmeInput(input: string): string {
+  let string = normalizeBpvc(input);
+  // The BSI catalogue's residual ASME spellings (relaton-data-bsi#2,
+  // pubid-grammar#226).
+  string = string.replace(/ Special Notice$/, " Notice");
+  string = string.replace(/^ASME OMa Code\b/, "ASME OM Code");
+  string = string.replace(/\bInterpret NO\.(\d+)(?:\s+\d{4}-\d{4})?$/, "Interpret $1");
+  string = string.replace(/(\d)\.\s+(?=\d)/g, "$1.");
+  string = string.replace(/^(ASME [A-Z0-9.]+): (\d{4})M(.*)$/, "$1M:$2$3");
+  return string;
+}
+
+function normalizeBpvc(input: string): string {
   const match = VERBOSE_SECTION.exec(input) ?? SUBDIVISION.exec(input);
   if (match === null) return input;
   const groups = match.groups ?? {};

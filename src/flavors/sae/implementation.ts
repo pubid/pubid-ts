@@ -61,11 +61,21 @@ const JOINT_J3097_ANSI = /^SAE ?J3097\/ANSIZ26\.1/;
 const GLUED_NUMERIC = /^SAE ?(?=\d)/;
 const GLUED_MARK = /^SAE(?=[A-Z])/;
 const AMENDMENT_RECORD = /^(SAE )AS ?(\d+)AR-(\d+)(?=[_:]|$)/;
+// relaton-data-bsi#2 / pubid-grammar#226 — the catalogue's residual SAE
+// spellings normalized to the canonical form.
+const GEIAS_STD = /^SAE GEIAS E(\d{4})\b/;
+const AIR_TWO_DIGIT_YEAR = /^(SAE AIR \d+[A-Z]*):(\d{2})$/;
+const JSTD_STABILISED = "SAE JSTD016_1995:2015";
+const ANSI_SPACED = /^SAE ANSI (?=[A-Z])/;
 
 export function preparseSae(input: string): string {
   let string = input.replace(JOINT_J3097_ANSI, "SAE J3097Z26");
   string = string.replace(GLUED_NUMERIC, "SAE SAE");
   string = string.replace(GLUED_MARK, "SAE ");
+  string = string.replace(GEIAS_STD, "SAE GEIA-STD-$1");
+  if (string === JSTD_STABILISED) string = "SAE STD016:2015";
+  string = string.replace(AIR_TWO_DIGIT_YEAR, "$1:20$2");
+  string = string.replace(ANSI_SPACED, "SAE ANSI");
   return string.replace(AMENDMENT_RECORD, "$1AS$2-$3AR");
 }
 
