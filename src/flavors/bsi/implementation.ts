@@ -213,6 +213,10 @@ const CATALOGUE_EXCEPTIONS: Record<string, string> = {
   "PAS 78:2006 WELSH TRANSLATION": "PAS 78:2006",
   "PAS 9980:2022 - Digital": "PAS 9980:2022",
   "PAS 9980:2022 - Hardcopy": "PAS 9980:2022",
+  // Graduated from the testsuite negative ledger (pubid-testsuite round).
+  "BS 5499-11:2002 (AMD 16783)": "BS 5499-11:2002",
+  "PD ISO 22000:2018 Handbook": "PD ISO 22000:2018",
+  "PD ISO 45001:2018 Handbook": "PD ISO 45001:2018",
 };
 
 /** A peel is a judgment about inputs — the CODEGEN-SPEC section 3 residue. */

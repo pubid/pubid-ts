@@ -90,6 +90,10 @@ test("bsi: Tranche E catalogue product forms render their base designation", () 
     ["PAS 78:2006 WELSH TRANSLATION", "PAS 78:2006"],
     ["PAS 9980:2022 - Digital", "PAS 9980:2022"],
     ["PAS 9980:2022 - Hardcopy", "PAS 9980:2022"],
+    // graduated from the testsuite negative ledger
+    ["BS 5499-11:2002 (AMD 16783)", "BS 5499-11:2002"],
+    ["PD ISO 22000:2018 Handbook", "PD ISO 22000:2018"],
+    ["PD ISO 45001:2018 Handbook", "PD ISO 45001:2018"],
   ];
   for (const [input, rendered] of rows) {
     assert.equal(impl.parse(input).toHuman(), rendered, input);
