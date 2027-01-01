@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { grammarImplementation } from "../src/flavors/index.js";
+import { parse, parseOk } from "../src/index.js";
 import { preprocessAstm } from "../src/flavors/astm/implementation.js";
 import { preprocessAami } from "../src/flavors/aami/implementation.js";
 import { normalizeAsmeInput } from "../src/flavors/asme/implementation.js";
@@ -152,4 +153,27 @@ test("asme: the stuck-space STP-NU designation folds and hashes like the printed
   ]) {
     assert.equal(normalizeAsmeInput(untouched), untouched, untouched);
   }
+});
+
+test("live-API spot checks: the residual inputs parse through the published parse surface", () => {
+  const rows: readonly (readonly [string, string, string])[] = [
+    ["ASTM R0028", "astm", "ASTM R0028"],
+    ["ASTM NACE/ASTM G0031-12", "astm", "NACE/ASTM G0031-12"],
+    ["ANSI/AAMI/IEC 62304:2006 and A1:2016", "aami", "ANSI/AAMI/IEC 62304:2006 and A1:2016"],
+    ["ASTM ISO/ASTM 51026-15", "astm", "ISO/ASTM 51026-15"],
+    ["ASTM A0199/A0199M", "astm", "ASTM A0199/A0199M"],
+  ];
+  for (const [input, flavor, canonical] of rows) {
+    const result = parse(input, flavor);
+    assert.equal(result.flavor, flavor, input);
+    assert.equal(result.canonical, canonical, input);
+    assert.equal(parseOk(input, flavor), true, input);
+  }
+  const r0028 = parse("ASTM R0028", "astm");
+  assert.equal(r0028.components["_type"], "pubid:astm:standard");
+  assert.equal(r0028.components["letter"], "R");
+  assert.equal(r0028.components["number"], "0028");
+  const andChain = parse("ANSI/AAMI/IEC 62304:2006 and A1:2016", "aami");
+  assert.equal(andChain.flavor, "aami");
+  assert.equal((andChain.components["amendments"] as Record<string, unknown>[])[0]?.["separator"], " and ");
 });
