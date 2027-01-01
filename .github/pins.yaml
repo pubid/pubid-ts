@@ -1,13 +1,12 @@
-# pubid-testsuite main 2894c34a (pubid-testsuite#199, the BSI product-form
-# graduation corpus round over gem 55414308 = pubid#1014 / pubid#912): the
-# three product-form rows move from the negative ledgers to pass cases
-# (bsi 1,930 -> 1,933 cases, 54 -> 51 negatives; bsi_pfs 1,069 -> 1,072
-# cases, 54 -> 51 negatives; corpus total 145,891). The bundled corpus and
-# the pubid-urn parity fixture regenerate against this ref; grammar_ref
-# is unchanged (a09fdc95), so vendor/parg and the substrates are
-# byte-identical.
-# Previous testsuite_ref: efab319ee92fff4ecb6599650f6cdb8ecc8c33d4
-testsuite_ref: 2894c34aea2d7d659fbdc1ebcc1c67623c7e877b
+# pubid-testsuite main 102429d9 (pubid-testsuite#200, the IEC flywheel
+# graduation corpus round over gem bd3ceed7 = pubid#1015 / testsuite#179):
+# 2,500 ungraduated parses_clean IEC candidate rows enter the corpus (iec
+# 15,883 -> 18,383 cases, aliases 70, negatives 133, debt 130); corpus
+# total 145,891 -> 148,391. The bundled corpus and the pubid-urn parity
+# fixture regenerate against this ref; grammar_ref is unchanged
+# (a09fdc95), so vendor/parg and the substrates are byte-identical.
+# Previous testsuite_ref: 2894c34aea2d7d659fbdc1ebcc1c67623c7e877b
+testsuite_ref: 102429d9e23fd54f806bf38f8962ad069d35945e
 #
 # Previous pin — pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
