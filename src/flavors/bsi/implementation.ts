@@ -75,6 +75,8 @@ const BSI_PREFIX = new RegExp(`^BSI\\s+(?=(?:${BSI_PREFIXED_SERIES.join("|")})\\
  *
  * - `Bs 434:1931`: the lower-case series spelling of `BS`
  * - `BS ENISO 14951-10:1999`: the glued `EN ISO` copublisher tokens
+ * - `NA+A1:2014 to BS EN1991-1-7:2006+A1:2014`: the glued `EN` of the
+ *   catalogue's amendment-mapping national annex (pubid#1009)
  * - `NA TO BS EN 1990-2:2026`: the upper-case `TO` of the national annex
  *   form (the grammar spells it `NA to BS EN …`)
  * - `BS EN 13445‐3:2021`: a typographic hyphen (U+2010 …) in a part
@@ -83,6 +85,7 @@ const BSI_PREFIX = new RegExp(`^BSI\\s+(?=(?:${BSI_PREFIXED_SERIES.join("|")})\\
  */
 const LOWER_CASE_SERIES = /^Bs\s+(?=\d)/;
 const GLUED_EN_ISO = /^BS ENISO\s+(?=\d)/;
+const GLUED_EN = /\bBS\s+EN(?=\d)/;
 const UPPER_CASE_NA_TO = /^NA TO\s+(?=BS\b)/;
 const TYPOGRAPHIC_HYPHENS = /[‐‑‒–−]/gu;
 const SPACE_SEPARATED_YEAR = /^(BS\s+\d+)\s+(\d{4})$/;
@@ -219,6 +222,7 @@ export function preprocessBsi(input: string): string {
   }
   string = string.replace(LOWER_CASE_SERIES, "BS ");
   string = string.replace(GLUED_EN_ISO, "BS EN ISO ");
+  string = string.replace(GLUED_EN, "BS EN ");
   string = string.replace(UPPER_CASE_NA_TO, "NA to ");
   string = string.replace(TYPOGRAPHIC_HYPHENS, "-");
   string = string.replace(SPACE_SEPARATED_YEAR, "$1:$2");
@@ -1368,7 +1372,18 @@ function buildAdoptedIdentifier(
     adoptedId = tryForeign("iec", adoptedStr, resolveForeign);
   }
 
-  if (isBare && adoptedId !== undefined) return adoptedId;
+  if (isBare && adoptedId !== undefined) {
+    // relaton-fetch#62 — the reaffirmation marker extracted above belongs on
+    // the bare foreign identifier's own `reaffirmation_year` slot (ISO
+    // declares it): dropping it made the render lose the marker and re-parse
+    // to a different identity (`ISO 5815-2:2003 (R08) Ed 1`).
+    const reaffirmed = strv(data["reaffirmation_year"]);
+    const bareAttrs = (adoptedId.constructor as IdentifierStatic).attributes;
+    if (reaffirmed !== undefined && bareAttrs?.["reaffirmation_year"] !== undefined) {
+      (adoptedId as unknown as Record<string, unknown>)["reaffirmation_year"] = reaffirmed;
+    }
+    return adoptedId;
+  }
 
   if (adoptedId !== undefined) {
     // AdoptedEuropeanNorm for CEN documents, else AdoptedInternational.
