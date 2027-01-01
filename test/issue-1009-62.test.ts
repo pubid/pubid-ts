@@ -3,16 +3,21 @@ import assert from "node:assert/strict";
 import { grammarImplementation } from "../src/flavors/index.js";
 
 // pubid#1009 — the catalogue's amendment-mapping national annex prints the
-// adopted EN token glued to its number; the preparse fold re-spaces
-// `BS EN<digit>` to `BS EN <digit>`.
+// adopted EN token glued to its number (`BS EN1991`, later `BSEN1991`); the
+// preparse fold re-spaces it to `BS EN 1991`.
 test("bsi: glued EN national annex (pubid#1009)", () => {
   const impl = grammarImplementation("bsi")!;
   const printed = "NA+A1:2014 to BS EN1991-1-7:2006+A1:2014";
+  const bsen = "NA+A1:2014 to BSEN1991-1-7:2006+A1:2014";
   const canonical = "NA+A1:2014 to BS EN 1991-1-7:2006+A1:2014";
 
   assert.equal(impl.parse(printed).toHuman(), canonical);
   assert.deepEqual(impl.parse(printed).toHash(), impl.parse(canonical).toHash());
+  assert.equal(impl.parse(bsen).toHuman(), canonical);
+  assert.deepEqual(impl.parse(bsen).toHash(), impl.parse(canonical).toHash());
   assert.equal(impl.parse("BS EN1991-1-7:2006+A1:2014").toHuman(), "BS EN 1991-1-7:2006+A1:2014");
+  assert.equal(impl.parse("BSEN1991-1-7:2006+A1:2014").toHuman(), "BS EN 1991-1-7:2006+A1:2014");
+  assert.equal(impl.parse(canonical).toHuman(), canonical);
 });
 
 // relaton-fetch#62 — bare adopted (resold) designations keep the catalogue's

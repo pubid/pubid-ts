@@ -76,7 +76,8 @@ const BSI_PREFIX = new RegExp(`^BSI\\s+(?=(?:${BSI_PREFIXED_SERIES.join("|")})\\
  * - `Bs 434:1931`: the lower-case series spelling of `BS`
  * - `BS ENISO 14951-10:1999`: the glued `EN ISO` copublisher tokens
  * - `NA+A1:2014 to BS EN1991-1-7:2006+A1:2014`: the glued `EN` of the
- *   catalogue's amendment-mapping national annex (pubid#1009)
+ *   catalogue's amendment-mapping national annex (pubid#1009), both the
+ *   `BS EN<digit>` and `BSEN<digit>` glued prints folded to `BS EN <digit>`
  * - `NA TO BS EN 1990-2:2026`: the upper-case `TO` of the national annex
  *   form (the grammar spells it `NA to BS EN …`)
  * - `BS EN 13445‐3:2021`: a typographic hyphen (U+2010 …) in a part
@@ -85,7 +86,7 @@ const BSI_PREFIX = new RegExp(`^BSI\\s+(?=(?:${BSI_PREFIXED_SERIES.join("|")})\\
  */
 const LOWER_CASE_SERIES = /^Bs\s+(?=\d)/;
 const GLUED_EN_ISO = /^BS ENISO\s+(?=\d)/;
-const GLUED_EN = /\bBS\s+EN(?=\d)/;
+const GLUED_EN = /\bBS\s*EN\s*(?=\d)/;
 const UPPER_CASE_NA_TO = /^NA TO\s+(?=BS\b)/;
 const TYPOGRAPHIC_HYPHENS = /[‐‑‒–−]/gu;
 const SPACE_SEPARATED_YEAR = /^(BS\s+\d+)\s+(\d{4})$/;
