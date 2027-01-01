@@ -1,13 +1,13 @@
-# pubid-testsuite main efab319e (pubid-testsuite#198, the BSI Tranche C
-# corpus round over gem 9b8df03 = pubid#1000 / pubid#912): the BSI
-# corpus gains the 14 Tranche C fold rows and moves to 1,930 cases / 54
-# negatives (the two /Issue rows leave the negative ledger); bsi_pfs
-# re-mirrors the coded parent and moves to 1,069 cases; corpus total
-# 145,885. The bundled corpus and the pubid-urn parity fixture regenerate
-# against this ref; grammar_ref is unchanged (no artifact moved), so
-# vendor/parg and the substrates are byte-identical.
-# Previous testsuite_ref: 6f8f704b1a438f39b23b0c960841896e905cf993
-testsuite_ref: efab319ee92fff4ecb6599650f6cdb8ecc8c33d4
+# pubid-testsuite main 2894c34a (pubid-testsuite#199, the BSI product-form
+# graduation corpus round over gem 55414308 = pubid#1014 / pubid#912): the
+# three product-form rows move from the negative ledgers to pass cases
+# (bsi 1,930 -> 1,933 cases, 54 -> 51 negatives; bsi_pfs 1,069 -> 1,072
+# cases, 54 -> 51 negatives; corpus total 145,891). The bundled corpus and
+# the pubid-urn parity fixture regenerate against this ref; grammar_ref
+# is unchanged (a09fdc95), so vendor/parg and the substrates are
+# byte-identical.
+# Previous testsuite_ref: efab319ee92fff4ecb6599650f6cdb8ecc8c33d4
+testsuite_ref: 2894c34aea2d7d659fbdc1ebcc1c67623c7e877b
 #
 # Previous pin — pubid-testsuite main e3f2e6ea (pubid-testsuite#193, the bsi_pfs corpus
 # round over gem 654f6e20 = pubid 2.0.109, on top of #192's thin-flavor
