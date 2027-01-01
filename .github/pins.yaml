@@ -3,8 +3,8 @@
 # 2,500 ungraduated parses_clean IEC candidate rows enter the corpus (iec
 # 15,883 -> 18,383 cases, aliases 70, negatives 133, debt 130); corpus
 # total 145,891 -> 148,391. The bundled corpus and the pubid-urn parity
-# fixture regenerate against this ref; grammar_ref is unchanged
-# (a09fdc95), so vendor/parg and the substrates are byte-identical.
+# fixture regenerate against this ref; grammar_ref was a09fdc95 at this
+# corpus round (now bumped to ebaa8502 below for the astm/aami artifacts).
 # Previous testsuite_ref: 2894c34aea2d7d659fbdc1ebcc1c67623c7e877b
 testsuite_ref: 102429d9e23fd54f806bf38f8962ad069d35945e
 #
@@ -116,5 +116,10 @@ testsuite_ref: 102429d9e23fd54f806bf38f8962ad069d35945e
 # single material letter), asme the RA-Sc designator and bsi the Edition
 # token. vendor/parg re-vendors astm, asme and bsi; their substrates and
 # bundled artifact modules re-emit. The rest are byte-identical.
-# Previous grammar_ref: a21b18beee6936c0beecaafd6df905a3a66e715e
-grammar_ref: a09fdc95d56a038f5619071ab7f28139b4424adc
+# pubid-grammar main ebaa8502 (pubid-grammar#228, the relaton-data-astm#1 /
+# relaton-data-aami#1 grammar round over gem pubid#1017): astm gains the
+# R-series letter family ("ASTM R0028") and aami the deposit's " and "
+# amendment separator. vendor/parg re-vendors astm and aami; their bundled
+# artifact modules re-emit. The other 57 envelopes are byte-identical.
+# Previous grammar_ref: a09fdc95d56a038f5619071ab7f28139b4424adc
+grammar_ref: ebaa8502930a310d98ebe571fbf13631cefc263b

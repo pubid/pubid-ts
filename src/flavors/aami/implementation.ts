@@ -87,12 +87,24 @@ export function buildAamiIdentifier(tree: Tree): Identifier {
   return new (AamiStandard as unknown as Ctor)(extractAttributes(parsed));
 }
 
+// The AAMI deposit's residual title spellings (relaton-data-aami#1, pubid#1017):
+// the performance-specification mark printed with a space before it and a
+// corrigendum printed in words before its base designation, where the grammar
+// reads the mark unspaced and the corrigendum as a tail.
+const PS_SPACE = /\s+(?=\(PS\))/g;
+const CORRIGENDUM_PREFIX = /^Corrigendum (\d+) to (.+)$/;
+
+export function preprocessAami(input: string): string {
+  const folded = input.replace(PS_SPACE, "");
+  return folded.replace(CORRIGENDUM_PREFIX, "$2 Corrigendum $1");
+}
+
 export function makeAamiGrammarImplementation(
   parseWire: (input: string) => unknown,
 ): FlavorImplementation {
   return {
     parse(input: string): Identifier {
-      return buildAamiIdentifier(parseWire(input) as Tree);
+      return buildAamiIdentifier(parseWire(preprocessAami(input)) as Tree);
     },
   };
 }

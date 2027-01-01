@@ -141,9 +141,47 @@ class AstmBuilder {
 const AIIM_BP = "ASTM AIIMASTM - BP-01-08";
 const UNBALANCED_REAPPROVAL = /^(ASTM .+\(\d{4})$/;
 
+/** The DOI-slug spellings of relaton-data-astm (relaton-data-astm#1): the
+ * ASTM Crossref deposit encodes the designation in its DOI suffix, and the
+ * crawler read that suffix back verbatim. Each folds onto the printed form
+ * the grammar reads — a normalising parse whose hash equals the printed
+ * form's (the gem's Pubid::Astm::Identifier.preparse, pubid#1017). */
+const DOI_PREFIX = /^ASTM (?:10\.1520\/)+/i;
+const ISO_ASTM_GLUED = /^ASTM ISOASTM(\d+)/i;
+const ANSI_ASTM_ISO_GLUED = /^ASTM ANSIASTMISO(\d+)/i;
+const NACE_ASTM_GLUED = /^ASTM NACEASTM([A-Z]\d+)/i;
+const IEC_ASTM_PART_GLUED = /^ASTM IEC\/ASTM(\d+)\.(\d+)/i;
+const DUAL_UNIT_GLUED = /^ASTM ([A-G])(\d{3,4})\1\2M(-\d{2}.*)$/;
+const DUAL_UNIT_MISSING_M = /^ASTM ([A-G])(\d{3,4})\/\1\2(-\d{2}.*)?$/;
+const BARE_REAPPROVAL = /^ASTM ([A-G]\d{4}-\d{2})([A-E])(\d{2})E(\d+)$/;
+const REAPPROVAL_SUB_YEAR = /^ASTM ([A-G]\d{4}-\d{2})R(\d{2})([A-Za-z])$/;
+
+/** A two-digit ASTM year: the 1900s from 51 (ASTM's 1951 floor) and the
+ * 2000s below it. */
+function expandYear(two: string): string {
+  const n = Number.parseInt(two, 10);
+  return String((n >= 51 ? 1900 : 2000) + n);
+}
+
 export function preprocessAstm(input: string): string {
   if (input === AIIM_BP) return "ASTM BP01-08";
-  return input.replace(UNBALANCED_REAPPROVAL, "$1)");
+  let str = input.replace(UNBALANCED_REAPPROVAL, "$1)");
+  str = str.replace(DOI_PREFIX, "ASTM ");
+  str = str.replace(ISO_ASTM_GLUED, "ASTM ISO/ASTM $1");
+  str = str.replace(ANSI_ASTM_ISO_GLUED, "ASTM ANSI/ASTM/ISO $1");
+  str = str.replace(NACE_ASTM_GLUED, "ASTM NACE/ASTM $1");
+  str = str.replace(IEC_ASTM_PART_GLUED, "ASTM IEC/ASTM $1-$2");
+  str = str.replace(DUAL_UNIT_GLUED, "ASTM $1$2/$1$2M$3");
+  str = str.replace(DUAL_UNIT_MISSING_M, "ASTM $1$2/$1$2M$3");
+  const bare = BARE_REAPPROVAL.exec(str);
+  if (bare !== null) {
+    str = `ASTM ${bare[1] ?? ""}${bare[2] ?? ""}(${expandYear(bare[3] ?? "")})E${bare[4] ?? ""}`;
+  }
+  const subYear = REAPPROVAL_SUB_YEAR.exec(str);
+  if (subYear !== null) {
+    str = `ASTM ${subYear[1] ?? ""}(${expandYear(subYear[2] ?? "")}${subYear[3] ?? ""})`;
+  }
+  return str;
 }
 
 /** The bound → wire lane is injected so the node entry (the generated
