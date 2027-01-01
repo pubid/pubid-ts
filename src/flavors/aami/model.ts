@@ -76,6 +76,22 @@ export abstract class AamiIdentifier extends BaseIdentifier {
   declare readonly copublishers: { body: string }[] | undefined;
   declare readonly accreditors: { body: string }[] | undefined;
 
+  /** Ruby ==: the amendment separator is spelling-only (the gem's
+   * equality_ignored :separator), like the adoption/notes/historical facets. */
+  protected override equalityHash(): Record<string, unknown> {
+    const hash = super.equalityHash();
+    const amendments = hash["amendments"];
+    if (Array.isArray(amendments)) {
+      hash["amendments"] = amendments.map((entry) => {
+        if (entry === null || typeof entry !== "object") return entry;
+        const stripped = { ...(entry as Record<string, unknown>) };
+        delete stripped["separator"];
+        return stripped;
+      });
+    }
+    return hash;
+  }
+
   render(): string {
     const group = [
       ...(this.accreditors ?? []).map((a) => a.body),

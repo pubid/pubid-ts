@@ -207,6 +207,9 @@ const SUBDIVISION = new RegExp(
  *  the same normalized string. */
 export function normalizeAsmeInput(input: string): string {
   let string = normalizeBpvc(input);
+  // The asme.org catalogue's stuck-space designation (relaton-data-asme#1,
+  // pubid#1017): "STP- NU-015" -> "STP-NU-015".
+  string = string.replace(/^(ASME [A-Z]{2,})-\s+(?=[A-Z0-9])/, "$1-");
   // The BSI catalogue's residual ASME spellings (relaton-data-bsi#2,
   // pubid-grammar#226).
   string = string.replace(/ Special Notice$/, " Notice");
