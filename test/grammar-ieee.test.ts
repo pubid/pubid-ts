@@ -195,12 +195,47 @@ test("ieee joint stage-draft notation (docs/IEEE-DRAFT-STAGES.md)", () => {
     "ISO/IEC/IEEE 8802-1AC-2018",
   );
   // The glued WD iteration folds its year into the draft designator in
-  // one parse (the gem's fold_wd_iteration_year, pubid#955).
+  // one parse (the gem's fold_project_draft_year, pubid#955).
   const wdIteration = impl.parse("ISO/IEC/IEEE P42010.WD4:2019(E)");
   assert.equal(wdIteration.toHuman(), "ISO/IEC/IEEE Draft P42010/D4, 2019");
   assert.equal(wdIteration.toHash()["draft"], "D4, 2019");
   assert.equal(wdIteration.toHash()["stage"], undefined);
   assert.equal(wdIteration.toHash()["year"], undefined);
+  // The dotted-year joint draft aliases fold the same way, trademark and
+  // project marker preserved (testsuite P23026 rows).
+  for (const [spelling, canonical, urn, draft] of [
+    [
+      "ISO/IEC/IEEE P23026.2013™/D2",
+      "ISO/IEC/IEEE Draft P23026™/D2, 2013",
+      "urn:ieee:iso-iec-ieee:23026:draft./D2, 2013",
+      "D2, 2013",
+    ],
+    [
+      "ISO/IEC/IEEE P23026.2014™/D3",
+      "ISO/IEC/IEEE Draft P23026™/D3, 2014",
+      "urn:ieee:iso-iec-ieee:23026:draft./D3, 2014",
+      "D3, 2014",
+    ],
+  ] as const) {
+    const id = impl.parse(spelling);
+    assert.equal(id.toHuman(), canonical);
+    assert.equal(id.toUrn(), urn);
+    const hash = id.toHash();
+    assert.equal(hash["draft"], draft);
+    assert.equal(hash["trademark"], true);
+    assert.equal(hash["project_marker"], true);
+    assert.equal(hash["stage"], undefined);
+    assert.equal(hash["year"], undefined);
+  }
+  // A single-publisher IEEE dotted/dash-year draft folds the year while
+  // keeping its type/stage columns.
+  const plain = impl.parse("IEEE P802.3-2013/D2");
+  assert.equal(plain.toHuman(), "IEEE P802.3/D2, 2013");
+  assert.equal(plain.toUrn(), "urn:ieee:ieee:p:802.3:draft./D2, 2013");
+  assert.equal(plain.toHash()["draft"], "D2, 2013");
+  assert.equal(plain.toHash()["type"], "P");
+  assert.equal(plain.toHash()["stage"], "D2");
+  assert.equal(plain.toHash()["year"], undefined);
 });
 
 // pubid#963: the adopted-project corrigendum spellings ("IEEE Unapproved
