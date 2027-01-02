@@ -1,7 +1,7 @@
 //! GENERATED FILE — do not edit. Emitted by pubid-grammar
 //! `scripts/codegen` (pubid/pubid-grammar#158) from
 //! artifacts/gb.json (checksum
-//! sha256:1a789d1e17419599b275811fefeb9be7fc479b440673805da47f5ee26e6b82b8, source_hash 4cc2eac8acc688ef9c4c2317e672ddd7058965095d766d0165c5d114f6506915,
+//! sha256:a5343fd5f0844dea2158de738d093af6b1a77df5b9fa057d17b8f4bb4fb99bf5, source_hash 1a24b1814cd2a90cd5226f45dc40e1d9741656a6b02ff20abadba03a98a41a72,
 //! compiler_version 1.5.1.0).
 //!
 //! The parse lane runs the baked artifact through the
@@ -16,8 +16,8 @@ export const GRAMMAR = "PubidGb";
 export const ENTRY = "identifier";
 export const SHAPE = "parsanol-tree/v2";
 export const EDITION = 2;
-export const ARTIFACT_CHECKSUM = "sha256:1a789d1e17419599b275811fefeb9be7fc479b440673805da47f5ee26e6b82b8";
-export const SOURCE_HASH = "4cc2eac8acc688ef9c4c2317e672ddd7058965095d766d0165c5d114f6506915";
+export const ARTIFACT_CHECKSUM = "sha256:a5343fd5f0844dea2158de738d093af6b1a77df5b9fa057d17b8f4bb4fb99bf5";
+export const SOURCE_HASH = "1a24b1814cd2a90cd5226f45dc40e1d9741656a6b02ff20abadba03a98a41a72";
 export const COMPILER_VERSION = "1.5.1.0";
 
 /** The artifact's entries; ENTRY is the substrate's parse lane. */
@@ -50,7 +50,7 @@ export const DERIVE_DECLARED = [] as const;
 
 /** The artifact's ordered-choice advisories (lint), verbatim —
  * ordering is semantic in an ordered-choice grammar. */
-export const ORDER_WARNINGS = ["rule industry_code: branches 2 and 14 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 5 and 9 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 6 and 11 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 15 and 16 are order-dependent (shared first bytes; ordered choice is decisive)"] as const;
+export const ORDER_WARNINGS = ["rule industry_code: branches 1 and 17 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 2 and 14 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 5 and 9 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 6 and 11 are order-dependent (shared first bytes; ordered choice is decisive)","rule industry_code: branches 15 and 16 are order-dependent (shared first bytes; ordered choice is decisive)"] as const;
 
 /** The engine surface the substrate drives (structurally the
  * parsanol runtime; declared here so the substrate carries no
