@@ -47,6 +47,16 @@ test("gb parses open-ended beyond the corpus", () => {
     mandate: "T",
     number: "9999",
   });
+  // Cryptography industry code GM/T.
+  const gmt = impl.parse("GM/T 0062—2018");
+  assert.equal(gmt.toHuman(), "GM/T 0062-2018");
+  assert.deepEqual(gmt.toHash(), {
+    _type: "pubid:gb:standard",
+    publisher: "GM",
+    mandate: "T",
+    number: "0062",
+    year: "2018",
+  });
 });
 
 test("gb all parts is a wrapper class, not a flag (gem #433)", () => {
