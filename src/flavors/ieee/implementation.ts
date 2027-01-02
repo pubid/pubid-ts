@@ -459,7 +459,7 @@ class IeeeBuilder {
     }
     delete attributes["__code"];
     this.renameSupplementKeys(attributes);
-    this.foldWdIterationYear(attributes, klass);
+    this.foldProjectDraftYear(attributes, klass);
     // The parse path carries the freshly parsed Code (per-part
     // separators — the reference's `code:` string → Components::Code.parse
     // in base #initialize); the column-only rebuild stays the from_hash
@@ -471,26 +471,32 @@ class IeeeBuilder {
     return built as unknown as Identifier;
   }
 
-  // The glued WD iteration ("ISO/IEC/IEEE P42010.WD4:2019(E)"): UpdateCodes
-  // re-spells it to the ".YYYY/Dn" joint face, which parses to a project
-  // draft carrying `year` and a bare D-ordinal beside the draft-derived
-  // stage. The canonical identity — the plainer "P42010/D4, 2019"
-  // spelling's — folds the year into the draft designator ("D4, 2019")
-  // and carries neither year nor stage. Fold here so the spelling
-  // normalizes in one parse (the gem's fold_wd_iteration_year, pubid#955).
-  foldWdIterationYear(
+  // A project draft carrying a separate `year` and a bare D-ordinal
+  // ("ISO/IEC/IEEE P23026.2013™/D2", "ISO/IEC/IEEE P42010.2019/D4", and
+  // the ".YYYY/Dn" face UpdateCodes produces for the glued WD iteration
+  // "ISO/IEC/IEEE P42010.WD4:2019(E)"): the canonical identity — the
+  // plainer "P23026™/D2, 2013" spelling's — folds the year into the
+  // draft designator ("D2, 2013") and, on a joint multi-publisher draft,
+  // carries neither year nor type/stage columns. A single-publisher IEEE
+  // draft keeps its type/stage columns (the renderer drops the type word
+  // via the stage's project_status). Fold here so these spellings
+  // normalize in one parse (the gem's fold_project_draft_year, pubid#955;
+  // P23026 alias rows).
+  foldProjectDraftYear(
     attributes: Record<string, unknown>,
     klass: (new (attrs?: Record<string, unknown>) => unknown) & { polymorphicName: string },
   ): void {
     if ((klass as unknown as IdentifierStatic) !== ProjectDraftIdentifierClass) return;
-    if (!/\.WD\d+(?:\.\d+)?:\d{4}\(E\)$/i.test(this.originalInput)) return;
     const year = attributes["year"];
     const draft = String(attributes["draft"] ?? "").replace(/^\//, "");
     if (typeof year !== "string" || !/^D\d+(?:\.\d+)?$/.test(draft)) return;
     attributes["draft"] = `/${draft}, ${year}`;
     delete attributes["year"];
-    delete attributes["typed_stage"];
-    delete attributes["type"];
+    const copublishers = attributes["copublisher"];
+    if (Array.isArray(copublishers) && copublishers.length > 0) {
+      delete attributes["typed_stage"];
+      delete attributes["type"];
+    }
   }
 
   renameSupplementKeys(attributes: Record<string, unknown>): void {
